@@ -5,6 +5,64 @@ import Image from "next/image";
 export function ExperienceSection() {
   const timelineData = [
     {
+      title: "SEP 2025 - DEC 2025",
+      content: (
+        <div>
+          <h3 className="mb-1 flex flex-col text-2xl font-medium text-zinc-800 md:flex-row md:items-baseline md:gap-2 dark:text-zinc-200">
+            Full Stack Developer 
+            <span className="text-base font-light text-zinc-400 md:text-lg">
+              Full time
+            </span>
+          </h3>
+          <p className="text-secondary mb-3 text-lg">
+            Scene Coding
+          </p>
+          <ul className="space-y-3">
+            <li className="inline-flex items-start gap-2">
+              <div className="bg-secondary mt-2 h-2 w-2 flex-none" />
+              Designing and developing scalable full-stack applications using React.js, Next.js, Nest.js, Node.js, Express, PostgreSQL/MongoDB, focusing on performance, clean architecture, and maintainability.
+            </li>
+            <li className="inline-flex items-start gap-2">
+              <div className="bg-secondary mt-2 h-2 w-2 flex-none" />
+          Building and deploying RESTful APIs, integrating third-party services, and improving system reliability through continuous debugging, testing, and CI/CD workflows.
+            </li>
+            <li className="inline-flex items-start gap-2">
+              <div className="bg-secondary mt-2 h-2 w-2 flex-none" />
+Collaborating with clients to gather requirements, deliver tailored solutions, and maintain a high client satisfaction rate through timely updates and quality deliverables.            </li>
+            
+          </ul>
+        </div>
+      ),
+    },
+    {
+      title: "JUN 2025 - JUL 2025",
+      content: (
+        <div>
+          <h3 className="mb-1 flex flex-col text-2xl font-medium text-zinc-800 md:flex-row md:items-baseline md:gap-2 dark:text-zinc-200">
+            React Developer Intern - 
+            <span className="text-base font-light text-zinc-400 md:text-lg">
+              Intern
+            </span>
+          </h3>
+          <p className="text-secondary mb-3 text-lg">
+            Celebal Technologies, Remote
+          </p>
+          <ul className="space-y-3">
+            <li className="inline-flex items-start gap-2">
+              <div className="bg-secondary mt-2 h-2 w-2 flex-none" />
+              Programmed scalable React.js components for an AI-powered analytics dashboard, integrating RESTful APIs for real-time data
+visualization, improving user data interaction speed by 40% and reducing load time by 30%.
+            </li>
+            <li className="inline-flex items-start gap-2">
+              <div className="bg-secondary mt-2 h-2 w-2 flex-none" />
+          Collaborated with cross-functional teams to design prototype solutions, enhancing system scalability and user experience by 25%.
+            </li>
+            
+          </ul>
+        </div>
+      ),
+    },
+    {
       title: "MAR 2025 - MAY 2025",
       content: (
         <div>
@@ -38,41 +96,7 @@ export function ExperienceSection() {
         </div>
       ),
     },
-    {
-      title: "OCT 2024 - NOV 2024",
-      content: (
-        <div>
-          <h3 className="mb-1 text-2xl font-medium text-zinc-800 dark:text-zinc-200">
-            Open Source Develper
-          </h3>
-          <p className="text-secondary mb-3 text-lg">
-            Girl Script Summer of Code 2024 Extended
-          </p>
-          <ul className="mb-3 space-y-3">
-            <li className="inline-flex items-start gap-2">
-              <div className="bg-secondary mt-2 h-2 w-2 flex-none" />
-              Contributed to open source projects by developing clean,
-              responsive, and accessible user interfaces using Vanilla
-              JavaScript.
-            </li>
-            <li className="inline-flex items-start gap-2">
-              <div className="bg-secondary mt-2 h-2 w-2 flex-none" />
-              Enhanced user experience by optimizing UI components and ensuring
-              cross-browser compatibility.
-            </li>
-            <li className="inline-flex items-start gap-2">
-              <div className="bg-secondary mt-2 h-2 w-2 flex-none" />
-              Collaborated with global contributors to fix bugs, implement new
-              features, and maintain code quality across projects.
-            </li>
-          </ul>
-          <div className="mt-2 grid hidden grid-cols-1 gap-4 md:grid-cols-2">
-            <div className="h-40 w-full rounded-lg bg-zinc-200 object-center shadow-[0_0_24px_rgba(34,_42,_53,_0.06),_0_1px_1px_rgba(0,_0,_0,_0.05),_0_0_0_1px_rgba(34,_42,_53,_0.04),_0_0_4px_rgba(34,_42,_53,_0.08),_0_16px_68px_rgba(47,_48,_55,_0.05),_0_1px_0_rgba(255,_255,_255,_0.1)_inset] md:h-44 lg:h-60 dark:bg-zinc-800"></div>
-            <div className="h-40 w-full rounded-lg bg-zinc-200 object-center shadow-[0_0_24px_rgba(34,_42,_53,_0.06),_0_1px_1px_rgba(0,_0,_0,_0.05),_0_0_0_1px_rgba(34,_42,_53,_0.04),_0_0_4px_rgba(34,_42,_53,_0.08),_0_16px_68px_rgba(47,_48,_55,_0.05),_0_1px_0_rgba(255,_255,_255,_0.1)_inset] md:h-44 lg:h-60 dark:bg-zinc-800"></div>
-          </div>
-        </div>
-      ),
-    },
+
 
     {
       title: "FEB 2024 - APR 2024",
@@ -99,6 +123,7 @@ export function ExperienceSection() {
               and usability based on real-time user input and behavior insights.
             </li>
           </ul>
+          
         </div>
       ),
     },
