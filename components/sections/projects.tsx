@@ -50,6 +50,17 @@ const projectsData: IProjectData[] = [
       "https://i.ibb.co/0RCv1Y3m/Insight.jpg",
     url: "https://github.com/TanishSen/InSight",
   },
+  {
+    id: 5,
+    title: "Carsgoo",
+    description:
+      "A luxury car rental platform enabling customers to book premium chauffeur-driven vehicles across 8 Indian cities, with dedicated dashboards for customers, workers, and admins to manage bookings, fleet, and operations seamlesslyy",
+
+
+    image:
+      "https://i.ibb.co/0yLnvSvS/Screenshot-2025-12-08-at-5-50-13-PM.png",
+    url: "https://carsgoo-frontend.vercel.app/",
+  },
 ];
 
 export function ProjectsSection() {
