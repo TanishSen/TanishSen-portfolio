@@ -112,9 +112,9 @@ export const projects: Project[] = [
     title: "LearnScope",
     tagline: "Peer-to-peer learning for college students",
     description:
-      "Ask questions, answer other students and earn points across college subjects. A full-stack TypeScript app with accounts, a community feed and a personal dashboard.",
+      "Students ask questions, answer each other, and get help on a call. A full-stack TypeScript app whose API tests run against both PostgreSQL and an in-memory store.",
     image: "/projects/learnscope.webp",
-    tags: ["React", "TypeScript", "Express", "Drizzle"],
+    tags: ["React", "TypeScript", "Express", "PostgreSQL"],
     live: "https://learn-scope.onrender.com",
     code: "https://github.com/TanishSen/Learn-Scope",
   },
@@ -131,7 +131,7 @@ export const projects: Project[] = [
     title: ".doT",
     tagline: "AI chatbot",
     description:
-      "A chatbot on Google's Gemini API, with the key kept on the server and replies typed out on screen.",
+      "A chatbot on Google's Gemini API in plain JavaScript, with no dependencies. Answers stream in as they are written, and the key stays on the server.",
     image: "/projects/dot.webp",
     tags: ["JavaScript", "Node.js", "Gemini API"],
     live: "https://dot-ten.vercel.app",
