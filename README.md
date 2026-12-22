@@ -1,99 +1,44 @@
-# TanishSen Portfolio
+# tanishsen.com
 
-Welcome to the repository for my personal portfolio website! This project showcases my skills, projects, and experiences as a developer. It is designed to provide an overview of my work, technical expertise, and contact information.
+My portfolio: who I am, where I've worked and the projects I'm proud of.
 
-## Table of Contents
+**Live:** https://www.tanishsen.com
 
-- [About](#about)
-- [Features](#features)
-- [Technologies Used](#technologies-used)
-- [Setup and Installation](#setup-and-installation)
-- [Usage](#usage)
-- [Contributing](#contributing)
-- [Contact](#contact)
+![The projects section](docs/projects.jpg)
 
-## About
+## Stack
 
-This portfolio website serves as a digital resume to highlight my projects, technical skills, and professional journey. It is built with modern web technologies to ensure a responsive and user-friendly experience. The goal is to provide visitors with a clear understanding of my capabilities and the projects I've worked on.
+Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS 4 and Motion. Hosted on Vercel.
 
-## Features
+## Run it
 
-- **Responsive Design**: Optimized for all devices, including desktops, tablets, and mobiles
-- **Project Showcase**: Displays my key projects with descriptions and links to repositories or live demos
-- **Skills Section**: Highlights my technical skills and proficiencies
-- **Contact Form**: Allows visitors to reach out directly through the website (if applicable)
-- **Dynamic Content**: Includes animations or interactive elements to enhance user experience (if applicable)
+```bash
+npm ci
+npm run dev
+```
 
-## Technologies Used
+Open http://localhost:3000.
 
-- **HTML5**: For structuring the content
-- **CSS3**: For styling and responsive design (possibly with frameworks like Tailwind CSS or Bootstrap)
-- **JavaScript**: For interactivity and dynamic content (possibly with frameworks like React or Next.js)
-- **GitHub Pages**: For hosting the live website (if deployed)
-- **Other Tools**: (Add specific tools or libraries used, e.g., Node.js, Sass, Vite, etc., if known)
+| Command | What it does |
+|---|---|
+| `npm run lint` | ESLint |
+| `npm run typecheck` | TypeScript, no output |
+| `npm run build` | Production build |
 
-## Setup and Installation
+CI runs all three on every pull request.
 
-To run this project locally, follow these steps:
+## Update the content
 
-1. **Clone the Repository**:
-   ```bash
-   git clone https://github.com/TanishSen/TanishSen-portfolio.git
-   ```
+Jobs, projects, skills and achievements all live in [`lib/content.ts`](lib/content.ts), newest or
+strongest first. Links and the email address are in [`lib/constants.ts`](lib/constants.ts). Project
+pictures go in `public/projects` at 1200x750.
 
-2. **Navigate to the Project Directory**:
-   ```bash
-   cd TanishSen-portfolio
-   ```
+## Spotify card (optional)
 
-3. **Install Dependencies** (if applicable, e.g., for Node.js-based projects):
-   ```bash
-   npm install
-   ```
+The "Currently Playing" card reads from Spotify through `app/api/now-playing`. Copy `.env.example` to
+`.env.local` and fill in a client id, a client secret and a refresh token with the
+`user-read-currently-playing` scope. Without them the card simply shows that nothing is playing.
 
-4. **Run the Development Server** (if applicable):
-   ```bash
-   npm start
-   ```
-   Or, for static websites, open `index.html` in a browser.
+## Credits
 
-5. **Build for Production** (if applicable):
-   ```bash
-   npm run build
-   ```
-
-6. **Deploy to GitHub Pages** (if applicable):
-   - Ensure the repository name is `TanishSen.github.io` or configure the homepage in `package.json`
-   - Run:
-     ```bash
-     npm run deploy
-     ```
-
-## Usage
-
-- Visit the live site at https://tanish-sen-portfolio.vercel.app/
-- Navigate through sections like About, Projects, Skills, and Contact to explore my work
-- For developers, fork or clone the repository to customize or use as a template for your own portfolio
-
-## Contributing
-
-Contributions are welcome! If you have suggestions or improvements:
-
-1. Fork the repository
-2. Create a new branch (`git checkout -b feature-branch`)
-3. Make your changes and commit (`git commit -m 'Add feature'`)
-4. Push to the branch (`git push origin feature-branch`)
-5. Open a pull request
-
-Please ensure your changes align with the project's coding standards and include relevant documentation.
-
-Feel free to reach out to me:
-
-- **Email**: tanishsen.2520@gmail.com
-- **LinkedIn**: https://www.linkedin.com/in/tanishsen/
-- **GitHub**: https://github.com/TanishSen
-- **Portfolio**: https://tanish-sen-portfolio.vercel.app/
-
----
-
-Thank you for visiting my portfolio repository!
+The layout started from [adityahimaone](https://github.com/adityahimaone)'s music-themed portfolio.

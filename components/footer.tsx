@@ -29,7 +29,7 @@ export function Footer() {
 
           <div className="text-center text-sm text-zinc-500 md:text-right dark:text-zinc-400">
             <TextLoop className="inline-block">
-              <span>© {currentYear}tanishsen</span>
+              <span>© {currentYear} Tanish Sen</span>
               <span>Where code meets canvas.</span>
               <span>Crafting digital symphonies.</span>
             </TextLoop>

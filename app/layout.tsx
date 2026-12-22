@@ -1,51 +1,42 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import "./globals.css";
 import { ThemeProvider } from "next-themes";
-import { CustomCursor } from "@/components/ui/custom-cursor";
-import { MusicPlayer } from "@/components/ui/music-player";
-import { initCursorGlow } from "@/lib/utils";
+import { GITHUB_URL, LINKEDIN_URL, WEBSITE_URL } from "@/lib/constants";
+import "./globals.css";
+
+const title = "Tanish Sen | Full Stack Developer";
+const description =
+  "Full stack developer building web apps, APIs and voice AI. Currently at Rezolve Ai, working with Next.js, TypeScript, FastAPI and LiveKit.";
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#ffffff",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#09090b" },
+  ],
 };
 
 export const metadata: Metadata = {
-  title: "tanish - portfolio",
-  description:
-    "I am a frontend developer who loves to craft beautiful and performant websites.",
-  icons: {
-    icon: [
-      {
-        media: "(prefers-color-scheme: light)",
-        url: "/memoji-1.png",
-        href: "/memoji-1.png",
-      },
-      {
-        media: "(prefers-color-scheme: dark)",
-        url: "/memoji-1.png",
-        href: "/memoji-1.png",
-      },
-    ],
-  },
-  // openGraph: {
-  //   title: "adit — frontend developer",
-  //   type: "website",
-  //   images:
-  //     "https://ucarecdn.com/b624aa7d-978f-44ef-8e45-bf3c12f1e846/memojilaptop1.png", // Same image as above
-  //   url: "https://adityahimaone.tech/",
-  //   description: "adit's personal website",
-  // },
-  // twitter: {
-  //   card: "summary_large_image",
-  //   site: "@adityahimaone",
-  //   title: "adit — frontend developer",
-  //   description: "adit's personal website",
-  //   images:
-  //     "https://ucarecdn.com/b624aa7d-978f-44ef-8e45-bf3c12f1e846/memojilaptop1.png", // Same image as above
-  // },
+  metadataBase: new URL(WEBSITE_URL),
+  title,
+  description,
+  alternates: { canonical: "/" },
+  icons: { icon: "/memoji-1.png" },
+  openGraph: { type: "website", url: "/", siteName: "Tanish Sen", title, description },
+  twitter: { card: "summary_large_image", title, description },
+};
+
+const person = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: "Tanish Sen",
+  url: WEBSITE_URL,
+  image: `${WEBSITE_URL}/photo.jpeg`,
+  jobTitle: "Full Stack Developer",
+  worksFor: { "@type": "Organization", name: "Rezolve Ai" },
+  alumniOf: { "@type": "CollegeOrUniversity", name: "Techno India University" },
+  sameAs: [GITHUB_URL, LINKEDIN_URL],
 };
 
 const geist = Geist({
@@ -68,13 +59,11 @@ export default function RootLayout({
       <body
         className={`${geist.variable} ${geistMono.variable} bg-white tracking-tight antialiased dark:bg-zinc-950`}
       >
-        <ThemeProvider
-          enableSystem={true}
-          attribute="class"
-          storageKey="theme"
-          defaultTheme="dark"
-        >
-          {/* <CustomCursor /> */}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(person) }}
+        />
+        <ThemeProvider enableSystem attribute="class" storageKey="theme" defaultTheme="dark">
           <div className="flex min-h-screen w-full flex-col font-[family-name:var(--font-geist)]">
             <div className="relative flex-1">{children}</div>
           </div>

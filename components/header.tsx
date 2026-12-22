@@ -93,6 +93,7 @@ export function Header() {
           {mounted && (
             <motion.button
               onClick={toggleTheme}
+              aria-label="Switch between light and dark"
               className={`relative z-50 rounded-full p-2 transition-colors ${
                 scrolled
                   ? 'text-zinc-700 hover:bg-zinc-200 dark:text-zinc-300 dark:hover:bg-zinc-800'
@@ -113,6 +114,8 @@ export function Header() {
           <motion.button
             className={`block md:hidden ${!scrolled && 'drop-shadow-sm'}`}
             onClick={toggleMenu}
+            aria-label={isOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={isOpen}
             whileHover={{ scale: 1.1 }}
             whileTap={{ scale: 0.9 }}
           >

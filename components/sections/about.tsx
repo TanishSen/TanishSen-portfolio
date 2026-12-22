@@ -1,5 +1,5 @@
 "use client";
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, useInView } from "motion/react";
 import {
   LightbulbIcon,
@@ -13,6 +13,9 @@ import NowPlaying from "../now-playing";
 export function AboutSection() {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: false, amount: 0.2 });
+  // The floating symbols are random, so they are only drawn in the browser.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -38,7 +41,7 @@ export function AboutSection() {
   };
 
   return (
-    <section id="about" className="py-20" ref={ref}>
+    <section className="py-20" ref={ref}>
       <motion.div
         className="mx-auto max-w-screen-xl px-4"
         variants={containerVariants}
@@ -50,7 +53,7 @@ export function AboutSection() {
           className="mb-16 flex flex-col items-center"
           variants={itemVariants}
         >
-          <span className="bg-primary/10 text-primary mb-4 inline-block rounded-full px-4 py-1.5 text-sm font-medium">
+          <span className="bg-primary/10 text-primary dark:bg-indigo-400/10 dark:text-indigo-300 mb-4 inline-block rounded-full px-4 py-1.5 text-sm font-medium">
             About Me
           </span>
           <h2 className="text-gradient mb-2 text-center text-3xl font-bold tracking-tight sm:text-4xl md:text-5xl">
@@ -97,34 +100,26 @@ export function AboutSection() {
 
                 <div className="space-y-4 text-zinc-700 dark:text-zinc-300">
                   <p>
-                    I'm Tanish Sen, a passionate frontend developer and UI/UX
-                    designer with a strong foundation in HTML, CSS, JavaScript,
-                    and React. I specialize in building responsive,
-                    high-performance web and hybrid applications using React,
-                    Next.js, and React Native.
+                    I&apos;m Tanish Sen, a full stack developer working across the
+                    frontend, the backend and AI. At Rezolve Ai I&apos;m building a
+                    voice concierge for hotels: a Next.js and TypeScript app that
+                    talks with guests in real time over LiveKit, backed by FastAPI
+                    services.
                   </p>
                   <p>
-                    My approach to development blends technical expertise with a
-                    strong sense of design. With experience in UI/UX design, I
-                    focus on creating intuitive interfaces that not only
-                    function smoothly but also deliver visually compelling user
-                    experiences. Whether it's prototyping in Figma or polishing
-                    interfaces with modern aesthetics, I love bringing ideas to
-                    life with creativity and precision.
+                    Before that I built full-stack products at SceneCoding with React,
+                    NestJS and PostgreSQL, and interned as a React and frontend
+                    developer at Celebal Technologies and Carbon Crunch.
                   </p>
                   <p>
-                    From building AI-powered tools and secure communication apps
-                    to image generators and interactive platforms, I enjoy
-                    solving real-world problems through innovative digital
-                    solutions. I'm always exploring new technologies, refining
-                    my DSA skills, and contributing to open source initiatives.
+                    In my own time I build things end to end: Carsgoo, a car rental
+                    platform with its own API; a pathfinding visualizer with a Java
+                    backend; and open-source tools for AI agents. I started out in
+                    design, so I still care how every screen looks and feels.
                   </p>
                   <p>
-                    Outside of tech, I draw inspiration from music,
-                    thought-provoking films, and design communities. Whether I’m
-                    sketching out a new UI concept or jamming to music that
-                    sparks creativity, I'm constantly exploring ways to blend
-                    technology and art.
+                    Outside of tech, I draw inspiration from music, thought-provoking
+                    films and design communities.
                   </p>
                 </div>
 
@@ -143,7 +138,7 @@ export function AboutSection() {
                       ))}
 
                       {/* Random musical symbols with varied animations */}
-                      {Array.from({ length: 24 }).map((_, i) => {
+                      {mounted && Array.from({ length: 24 }).map((_, i) => {
                         const symbols = [
                           "♩",
                           "♪",
@@ -307,7 +302,7 @@ export function AboutSection() {
                   <NowPlaying />
                   <p className="mt-4 text-center text-sm text-zinc-600 dark:text-zinc-400">
                     Music fuels my creativity and coding sessions. This is
-                    what's playing right now on my Spotify.
+                    what&apos;s playing right now on my Spotify.
                   </p>
                 </div>
               </div>
@@ -502,17 +497,17 @@ export function AboutSection() {
                 <div className="relative">
                   {/* Decorative quote marks */}
                   <div className="text-primary/20 absolute -top-4 -left-2 font-serif text-4xl">
-                    "
+                    &ldquo;
                   </div>
                   <div className="text-primary/20 absolute -right-2 -bottom-4 font-serif text-4xl">
-                    "
+                    &rdquo;
                   </div>
 
                   <p className="px-3 text-lg leading-relaxed text-zinc-700 md:text-xl md:leading-relaxed dark:text-zinc-300">
                     I believe impactful digital products are like immersive
                     symphonies — they blend{" "}
-                    <span className="text-primary font-medium">structure</span>,{" "}
-                    <span className="text-secondary font-medium">
+                    <span className="text-primary font-medium dark:text-indigo-300">structure</span>,{" "}
+                    <span className="text-secondary font-medium dark:text-indigo-300">
                       creativity
                     </span>
                     , and{" "}
@@ -520,13 +515,8 @@ export function AboutSection() {
                       emotion
                     </span>
                     . Every line of code is an instrument, and every interaction
-                    a note. Whether I’m building web apps with React and Next.js
-                    or crafting seamless mobile experiences with React Native,
-                    my goal is to create intuitive, high-performance interfaces
-                    that not only work beautifully but resonate deeply. With a
-                    strong foundation in UI/UX design and a passion for
-                    innovation, I design digital experiences that users love
-                    coming back to.
+                    a note. Whether it&apos;s a web app, an API or a voice
+                    agent, I want it to be fast, dependable and a pleasure to use.
                   </p>
                 </div>
               </div>
@@ -540,7 +530,6 @@ export function AboutSection() {
           </div>
         </motion.div>
 
-        {/* Tags */}
         {/* Tags - Modern Look */}
         <motion.div
           className="mt-16 flex flex-wrap justify-center gap-4"
@@ -623,10 +612,9 @@ export function AboutSection() {
           >
             <div className="from-accent via-primary to-secondary absolute inset-0 rounded-full bg-gradient-to-r opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
             <div className="relative z-10 flex items-center gap-2 rounded-full border border-zinc-200/80 bg-white/80 px-5 py-3 text-zinc-800 backdrop-blur-sm transition-all duration-300 group-hover:border-transparent group-hover:text-white dark:border-zinc-700/80 dark:bg-zinc-800/80 dark:text-zinc-200">
-              {/* <MusicIcon className="h-4 w-4 transition-transform duration-500 group-hover:scale-110 group-hover:rotate-12" /> */}
               <Palette className="h-4 w-4 transition-transform duration-500 group-hover:scale-110 group-hover:rotate-12" />
 
-              <span className="text-sm font-medium">Crafting clean </span>
+              <span className="text-sm font-medium">Crafting clean code</span>
             </div>
             <div className="from-accent/20 via-primary/20 to-secondary/20 absolute -inset-[0.5px] -z-10 rounded-full bg-gradient-to-r opacity-0 blur-sm transition-opacity duration-300 group-hover:opacity-100" />
           </motion.div>

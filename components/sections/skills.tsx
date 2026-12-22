@@ -2,52 +2,44 @@
 import { useRef } from "react";
 import { motion, useInView } from "motion/react";
 import { AnimatedCard } from "@/components/ui/animated-card";
-import {
-  Code,
-  Layers,
-  Play,
-  Palette,
-  ClipboardList,
-  Music,
-  FileCode,
-  PenTool,
-  GitBranch,
-  Braces,
-} from "lucide-react";
+import { AudioLines, Database, FileCode, Layers, Music, PenTool, Server } from "lucide-react";
+import { skills } from "@/lib/content";
 import { cn } from "@/lib/utils";
 
-const dataSkills = [
-  {
-    category: "Languages",
-    skills: "HTML • CSS • JavaScript • TypeScript • Java • C",
+const looks: Record<keyof typeof skills, { icon: React.ReactNode; color: string }> = {
+  Languages: {
     icon: <FileCode className="h-10 w-10" />,
     color: "from-blue-500/20 to-cyan-400/20 text-blue-500",
   },
-  {
-    category: "Frameworks",
-    skills: "React • Next • Bootstrap • TailwindCSS",
+  Frontend: {
     icon: <Layers className="h-10 w-10" />,
     color: "from-primary/20 to-secondary/20 text-primary",
   },
-  {
-    category: "Animations",
-    skills: "Framer Motion • Lottie • GSAP",
-    icon: <Play className="h-10 w-10" />,
+  Backend: {
+    icon: <Server className="h-10 w-10" />,
     color: "from-purple-500/20 to-pink-500/20 text-purple-500",
   },
-  {
-    category: "Design & Tools",
-    skills: "Figma • VSCode • Git",
+  "AI & Voice": {
+    icon: <AudioLines className="h-10 w-10" />,
+    color: "from-amber-500/20 to-orange-500/20 text-amber-500",
+  },
+  Data: {
+    icon: <Database className="h-10 w-10" />,
+    color: "from-rose-500/20 to-red-400/20 text-rose-500",
+  },
+  "Design & Tools": {
     icon: <PenTool className="h-10 w-10" />,
     color: "from-emerald-500/20 to-teal-500/20 text-emerald-500",
   },
-  // {
-  //   category: "Project Management",
-  //   skills: "Trello • Taiga",
-  //   icon: <ClipboardList className="h-10 w-10" />,
-  //   color: "from-amber-500/20 to-orange-500/20 text-amber-500",
-  // },
-];
+};
+
+const dataSkills = (Object.keys(skills) as (keyof typeof skills)[]).map((category) => ({
+  category,
+  skills: skills[category],
+  ...looks[category],
+}));
+
+const allSkills = Object.values(skills).flatMap((list) => list.split(" • "));
 
 export function SkillsSection() {
   const ref = useRef(null);
@@ -77,7 +69,7 @@ export function SkillsSection() {
   };
 
   return (
-    <section id="skills" className="py-16" ref={ref}>
+    <section className="py-16" ref={ref}>
       <motion.div
         className="mx-auto max-w-screen-xl"
         variants={containerVariants}
@@ -95,16 +87,15 @@ export function SkillsSection() {
           className="mx-auto mb-12 max-w-2xl text-center text-lg text-zinc-700 dark:text-zinc-300"
           variants={itemVariants}
         >
-          Just as a designer learns new tools to bring ideas to life, I’ve built
-          expertise in various technologies to deliver smooth, high-impact
-          digital solutions.
+          The tools I use to take a product from the first sketch to production,
+          on the frontend, the backend and the AI in between.
         </motion.p>
 
         <motion.div
           className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
           variants={containerVariants}
         >
-          {dataSkills.map((skill, index) => (
+          {dataSkills.map((skill) => (
             <motion.div key={skill.category} variants={itemVariants}>
               <AnimatedCard className="h-full overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-md dark:border-zinc-800 dark:bg-zinc-900/80 dark:backdrop-blur-sm">
                 <div
@@ -156,11 +147,9 @@ export function SkillsSection() {
               </h3>
             </div>
             <p className="text-zinc-700 dark:text-zinc-300">
-              My technical skills are like instruments in an orchestra - each
-              with its own purpose, but working together to create something
-              greater than the sum of its parts. I'm constantly learning new
-              technologies and refining my expertise to ensure I can tackle any
-              challenge with confidence and creativity.
+              Good products need every part playing together: an interface people
+              enjoy, an API that can be trusted, and AI that answers at the
+              speed of a conversation. I like working across all three.
             </p>
           </div>
         </motion.div>
@@ -171,52 +160,22 @@ export function SkillsSection() {
         >
           <div className="marquee bg-zinc-50 py-4 dark:bg-zinc-900/50">
             <div className="marquee-content">
-              {Array(2)
-                .fill(null)
-                .map((_, i) => (
-                  <div key={i} className="inline-flex items-center gap-8">
-                    <span className="text-primary flex items-center gap-2 text-xl">
-                      <Braces className="h-4 w-4" /> HTML
+              {[0, 1].map((copy) => (
+                <div key={copy} aria-hidden={copy === 1} className="inline-flex items-center gap-8">
+                  {allSkills.map((name, i) => (
+                    <span
+                      key={name}
+                      className={cn(
+                        "text-xl",
+                        ["text-primary dark:text-indigo-300", "text-secondary dark:text-indigo-200", "text-accent"][i % 3],
+                      )}
+                    >
+                      {name}
                     </span>
-                    <span className="text-secondary flex items-center gap-2 text-xl">
-                      <Code className="h-4 w-4" /> CSS
-                    </span>
-                    <span className="text-primary-light flex items-center gap-2 text-xl">
-                      <FileCode className="h-4 w-4" /> JavaScript
-                    </span>
-                    <span className="text-primary flex items-center gap-2 text-xl">
-                      <FileCode className="h-4 w-4" /> TypeScript
-                    </span>
-                    <span className="text-secondary flex items-center gap-2 text-xl">
-                      <Layers className="h-4 w-4" /> React
-                    </span>
-                    <span className="text-primary-light flex items-center gap-2 text-xl">
-                      <Layers className="h-4 w-4" /> Next.js
-                    </span>
-                    <span className="text-primary flex items-center gap-2 text-xl">
-                      <PenTool className="h-4 w-4" /> TailwindCSS
-                    </span>
-                    <span className="text-secondary flex items-center gap-2 text-xl">
-                      <Play className="h-4 w-4" /> Framer Motion
-                    </span>
-                    <span className="text-primary-light flex items-center gap-2 text-xl">
-                      <Play className="h-4 w-4" /> Java
-                    </span>
-                    <span className="text-primary-light flex items-center gap-2 text-xl">
-                      <Play className="h-4 w-4" /> C
-                    </span>
-                    <span className="text-primary-light flex items-center gap-2 text-xl">
-                      <Play className="h-4 w-4" /> Python
-                    </span>
-                    <span className="text-primary flex items-center gap-2 text-xl">
-                      <PenTool className="h-4 w-4" /> Figma
-                    </span>
-                    <span className="text-secondary flex items-center gap-2 text-xl">
-                      <GitBranch className="h-4 w-4" /> Git
-                    </span>
-                    <span></span>
-                  </div>
-                ))}
+                  ))}
+                  <span />
+                </div>
+              ))}
             </div>
           </div>
         </motion.div>

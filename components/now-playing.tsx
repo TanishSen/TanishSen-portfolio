@@ -9,10 +9,9 @@ import { motion } from 'motion/react'
 // Properly type the BorderTrail component props
 interface BorderTrailProps {
   className?: string
-  size?: number
 }
 
-export function BorderTrail({ className, size = 100 }: BorderTrailProps) {
+export function BorderTrail({ className }: BorderTrailProps) {
   return (
     <div
       className="absolute inset-0 overflow-hidden rounded-xl"
@@ -80,7 +79,6 @@ export default function NowPlaying() {
           </div>
           <BorderTrail
             className="from-primary/40 via-primary/60 to-primary/40 bg-gradient-to-l"
-            size={150}
           />
         </div>
 
@@ -125,7 +123,6 @@ export default function NowPlaying() {
           </div>
           <BorderTrail
             className="bg-gradient-to-l from-zinc-400/20 via-zinc-400/40 to-zinc-400/20 opacity-50"
-            size={150}
           />
         </div>
 
@@ -187,7 +184,6 @@ export default function NowPlaying() {
 
         <BorderTrail
           className="from-primary/60 via-primary to-primary/60 bg-gradient-to-l"
-          size={150}
         />
 
         {/* Sound wave animation at bottom */}

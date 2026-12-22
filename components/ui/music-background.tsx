@@ -285,9 +285,6 @@ export function MusicBackground({
         }}
       />
 
-      {/* Overlay with subtle noise texture */}
-      <div className="absolute inset-0 bg-[url('/noise.png')] opacity-[0.01] dark:opacity-[0.02]" />
-
       {/* Gradient overlay */}
       <motion.div
         className={`absolute inset-0 ${isDarkMode ? 'bg-zinc-950/5' : 'bg-white/10'}`}
