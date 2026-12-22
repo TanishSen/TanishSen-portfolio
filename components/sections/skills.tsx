@@ -9,27 +9,27 @@ import { cn } from "@/lib/utils";
 const looks: Record<keyof typeof skills, { icon: React.ReactNode; color: string }> = {
   Languages: {
     icon: <FileCode className="h-10 w-10" />,
-    color: "from-blue-500/20 to-cyan-400/20 text-blue-500",
+    color: "from-blue-500/20 to-cyan-400/20 text-blue-700 dark:text-blue-400",
   },
   Frontend: {
     icon: <Layers className="h-10 w-10" />,
-    color: "from-primary/20 to-secondary/20 text-primary",
+    color: "from-primary/20 to-secondary/20 text-primary dark:text-indigo-300",
   },
   Backend: {
     icon: <Server className="h-10 w-10" />,
-    color: "from-purple-500/20 to-pink-500/20 text-purple-500",
+    color: "from-purple-500/20 to-pink-500/20 text-purple-700 dark:text-purple-400",
   },
   "AI & Voice": {
     icon: <AudioLines className="h-10 w-10" />,
-    color: "from-amber-500/20 to-orange-500/20 text-amber-500",
+    color: "from-amber-500/20 to-orange-500/20 text-amber-700 dark:text-amber-400",
   },
   Data: {
     icon: <Database className="h-10 w-10" />,
-    color: "from-rose-500/20 to-red-400/20 text-rose-500",
+    color: "from-rose-500/20 to-red-400/20 text-rose-700 dark:text-rose-400",
   },
   "Design & Tools": {
     icon: <PenTool className="h-10 w-10" />,
-    color: "from-emerald-500/20 to-teal-500/20 text-emerald-500",
+    color: "from-emerald-500/20 to-teal-500/20 text-emerald-700 dark:text-emerald-400",
   },
 };
 
@@ -167,7 +167,7 @@ export function SkillsSection() {
                       key={name}
                       className={cn(
                         "text-xl",
-                        ["text-primary dark:text-indigo-300", "text-secondary dark:text-indigo-200", "text-accent"][i % 3],
+                        ["text-primary dark:text-indigo-300", "text-secondary dark:text-indigo-200", "text-amber-700 dark:text-accent"][i % 3],
                       )}
                     >
                       {name}

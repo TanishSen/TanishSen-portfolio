@@ -50,6 +50,8 @@ export function ProjectsSection() {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: false, amount: 0.1 });
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const opener = useRef<HTMLButtonElement>(null);
+  const dialog = useRef<HTMLDivElement>(null);
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -78,9 +80,24 @@ export function ProjectsSection() {
 
   useEffect(() => {
     if (!selectedProject) return;
-    const closeOnEscape = (e: KeyboardEvent) => e.key === "Escape" && setSelectedProject(null);
-    window.addEventListener("keydown", closeOnEscape);
-    return () => window.removeEventListener("keydown", closeOnEscape);
+    const button = opener.current;
+    dialog.current!.querySelector("button")!.focus();
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSelectedProject(null);
+      if (e.key !== "Tab") return;
+      // Keep focus inside the dialog: from the last link to the first, and back
+      const stops = dialog.current!.querySelectorAll<HTMLElement>("button, a[href]");
+      const [from, to] = e.shiftKey ? [stops[0], stops[stops.length - 1]] : [stops[stops.length - 1], stops[0]];
+      if (document.activeElement === from || !dialog.current!.contains(document.activeElement)) {
+        e.preventDefault();
+        to.focus();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      button?.focus();
+    };
   }, [selectedProject]);
 
   return (
@@ -112,7 +129,10 @@ export function ProjectsSection() {
                   type="button"
                   aria-label={`More about ${project.title}`}
                   className="relative block h-48 w-full cursor-pointer overflow-hidden"
-                  onClick={() => setSelectedProject(project)}
+                  onClick={(e) => {
+                    opener.current = e.currentTarget;
+                    setSelectedProject(project);
+                  }}
                 >
                   <Image
                     src={project.image}
@@ -144,6 +164,7 @@ export function ProjectsSection() {
         <AnimatePresence>
           {selectedProject && (
             <motion.div
+              ref={dialog}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -162,7 +183,6 @@ export function ProjectsSection() {
               >
                 <button
                   type="button"
-                  autoFocus
                   aria-label="Close"
                   className="absolute top-4 right-4 z-10 rounded-full bg-zinc-100 p-2 text-zinc-700 transition-colors hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
                   onClick={closeProject}
