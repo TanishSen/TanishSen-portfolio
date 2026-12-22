@@ -19,7 +19,6 @@ export function MusicPlayer() {
   const [isHovered, setIsHovered] = useState(false)
   const [volume, setVolume] = useState(0.5)
   const [audioError, setAudioError] = useState(false)
-  const [audioLoaded, setAudioLoaded] = useState(false)
   const audioRef = useRef<HTMLAudioElement | null>(null)
   const audioSourceRef = useRef<string>('/music/attention.mp3')
   const hoverTimeoutRef = useRef<NodeJS.Timeout | null>(null)
@@ -30,20 +29,15 @@ export function MusicPlayer() {
     const audio = new Audio()
     audioRef.current = audio
 
-    // Set basic properties
-    audio.preload = 'auto'
+    // The song is only downloaded once someone presses play
+    audio.preload = 'none'
     audio.loop = true
-    audio.volume = volume
+    audio.volume = 0.5
 
     // Set the direct source instead of using blob URL for simplicity
     audio.src = audioSourceRef.current
 
     // Add event listeners with proper error handling
-    const handleCanPlayThrough = () => {
-      console.log('Audio loaded successfully')
-      setAudioLoaded(true)
-    }
-
     const handleError = (e: Event) => {
       const error = (e.target as HTMLMediaElement).error
       console.error(
@@ -55,7 +49,6 @@ export function MusicPlayer() {
       setAudioError(true)
     }
 
-    audio.addEventListener('canplaythrough', handleCanPlayThrough)
     audio.addEventListener('error', handleError)
 
     // Show player after a delay
@@ -65,7 +58,6 @@ export function MusicPlayer() {
 
     // Cleanup
     return () => {
-      audio.removeEventListener('canplaythrough', handleCanPlayThrough)
       audio.removeEventListener('error', handleError)
 
       if (audioRef.current) {
@@ -88,7 +80,7 @@ export function MusicPlayer() {
 
   // Handle play/pause
   const togglePlay = () => {
-    if (!audioRef.current || !audioLoaded) return
+    if (!audioRef.current) return
 
     try {
       if (isPlaying) {
@@ -181,7 +173,7 @@ export function MusicPlayer() {
                 audioError ? 'bg-red-500 hover:bg-red-600' : 'bg-primary'
               }`}
               whileTap={{ scale: 0.95 }}
-              disabled={!audioLoaded && !audioError}
+              aria-label={isPlaying ? 'Pause music' : 'Play music'}
               title={
                 audioError
                   ? 'Retry playing audio'

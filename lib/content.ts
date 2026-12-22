@@ -1,0 +1,168 @@
+export interface Job {
+  period: string;
+  role: string;
+  kind: string;
+  company: string;
+  points: string[];
+  tags: string[];
+}
+
+export interface Project {
+  title: string;
+  tagline: string;
+  description: string;
+  image: string;
+  tags: string[];
+  live?: string;
+  code?: string;
+}
+
+/** Newest first. */
+export const jobs: Job[] = [
+  {
+    period: "JAN 2026 - PRESENT",
+    role: "Full Stack Developer",
+    kind: "Full time",
+    company: "Rezolve Ai",
+    points: [
+      "Building the frontend of an AI-powered hotel voice concierge with Next.js, React, TypeScript and Tailwind CSS, with live voice streamed over LiveKit.",
+      "Connecting it to FastAPI services for real-time agent state, sessions, and room and booking flows, working closely with the backend and prompt engineering teams.",
+      "Keeping quality up with Vitest unit tests, ESLint, Prettier and CI/CD pipelines, alongside UI/UX and QA.",
+    ],
+    tags: ["Next.js", "TypeScript", "LiveKit", "FastAPI", "shadcn/ui", "Vitest"],
+  },
+  {
+    period: "AUG 2025 - DEC 2025",
+    role: "Full Stack Developer",
+    kind: "Full time",
+    company: "SceneCoding, Bangalore",
+    points: [
+      "Designed and developed full-stack applications with React, Next.js, NestJS, Express, PostgreSQL and MongoDB, with a focus on performance and maintainability.",
+      "Built and deployed REST APIs, integrated third-party services, and improved reliability through testing and CI/CD.",
+      "Worked directly with clients to gather requirements and deliver tailored solutions.",
+    ],
+    tags: ["React", "NestJS", "PostgreSQL", "MongoDB", "CI/CD"],
+  },
+  {
+    period: "JUN 2025 - JUL 2025",
+    role: "React Developer",
+    kind: "Intern",
+    company: "Celebal Technologies, Remote",
+    points: [
+      "Built React components for an AI-powered analytics dashboard with real-time data from REST APIs, making data interaction 40% faster and cutting load time by 30%.",
+      "Designed prototypes with cross-functional teams.",
+    ],
+    tags: ["React", "REST APIs", "Data visualisation"],
+  },
+  {
+    period: "MAR 2025 - MAY 2025",
+    role: "Frontend Developer",
+    kind: "Intern",
+    company: "Carbon Crunch (backed by IIML-EIC), Remote",
+    points: [
+      "Designed 15+ SEO-optimised pages following SEBI's BRSR guidelines.",
+      "Built dashboards and 20+ reusable React and Tailwind components, halving development time.",
+      "Led API integration, documented it, and reduced load time by 30%.",
+    ],
+    tags: ["React", "Next.js", "Tailwind CSS", "SEO"],
+  },
+  {
+    period: "FEB 2024 - APR 2024",
+    role: "Freelance Developer",
+    kind: "Freelance",
+    company: "Step to Success",
+    points: [
+      "Delivered responsive websites and web applications for clients, from requirements to feedback and launch.",
+    ],
+    tags: ["Web design", "Frontend"],
+  },
+  {
+    period: "JUL 2023 - SEP 2023",
+    role: "Freelance Developer",
+    kind: "Freelance",
+    company: "AyasyaEco",
+    points: ["Built custom websites as the frontend developer, managing the whole frontend process."],
+    tags: ["Frontend"],
+  },
+];
+
+/** Strongest first. */
+export const projects: Project[] = [
+  {
+    title: "Carsgoo",
+    tagline: "Chauffeur-driven luxury car rental",
+    description:
+      "Browse cars across eight Indian cities, get a price from the published tariff and book. Customers, workers and admins each get their own dashboard, backed by a NestJS API with role-based access.",
+    image: "/projects/carsgoo.webp",
+    tags: ["React", "NestJS", "PostgreSQL", "Prisma", "JWT"],
+    live: "https://carsgoo-frontend.vercel.app",
+    code: "https://github.com/TanishSen/Carsgoo-Frontend",
+  },
+  {
+    title: "Pathfinding Visualizer",
+    tagline: "See how search algorithms think",
+    description:
+      "Draw walls or generate a maze, then watch BFS, DFS, Dijkstra and A* explore the grid step by step and compare what each one costs.",
+    image: "/projects/pathfinding.webp",
+    tags: ["Next.js", "Java", "Spring Boot", "TypeScript"],
+    live: "https://pathfinding-visualizer-tanish.vercel.app",
+    code: "https://github.com/TanishSen/Pathfinding-Visualizer",
+  },
+  {
+    title: "LearnScope",
+    tagline: "Peer-to-peer learning for college students",
+    description:
+      "Ask questions, answer other students and earn points across college subjects. A full-stack TypeScript app with accounts, a community feed and a personal dashboard.",
+    image: "/projects/learnscope.webp",
+    tags: ["React", "TypeScript", "Express", "Drizzle"],
+    live: "https://learn-scope.onrender.com",
+    code: "https://github.com/TanishSen/Learn-Scope",
+  },
+  {
+    title: "logo-maker",
+    tagline: "An agent skill that designs logos",
+    description:
+      "Describe a company in plain words and get three SVG logo concepts, a preview page, a full set of variations and a small brand sheet. Open source.",
+    image: "/projects/logo-maker.webp",
+    tags: ["AI agents", "SVG", "Open source"],
+    code: "https://github.com/TanishSen/logo-maker-skill",
+  },
+  {
+    title: ".doT",
+    tagline: "AI chatbot",
+    description:
+      "A chatbot on Google's Gemini API, with the key kept on the server and replies typed out on screen.",
+    image: "/projects/dot.webp",
+    tags: ["JavaScript", "Node.js", "Gemini API"],
+    live: "https://dot-ten.vercel.app",
+    code: "https://github.com/TanishSen/.doT",
+  },
+];
+
+export const skills = {
+  Languages: "TypeScript • JavaScript • Python • Java • C • SQL",
+  Frontend: "React • Next.js • Tailwind CSS • shadcn/ui • Framer Motion • React Native",
+  Backend: "Node.js • NestJS • Express • FastAPI • Spring Boot • REST APIs",
+  "AI & Voice": "LiveKit • LangGraph • Gemini API • Agent skills",
+  Data: "PostgreSQL • MongoDB • Prisma • Drizzle",
+  "Design & Tools": "Figma • Git • GitHub Actions • Vitest • Postman • Vercel",
+} as const;
+
+export const achievements = [
+  {
+    title: "2nd place, Technothon 2025",
+    detail: "SafeNest: an RFID and BLE newborn-safety system with a live hospital dashboard.",
+  },
+  {
+    title: "Finalist, Grafest Tech-Sprint",
+    detail: "Cardiogram: a wearable ECG monitor with real-time tracking and alerts.",
+  },
+  {
+    title: "Smart India Hackathon 2024",
+    detail: "Selected at national level; built an AI image recognition app with React Native.",
+  },
+  {
+    title: "B.Tech, Computer Science and Engineering (AI)",
+    detail: "Techno India University, West Bengal, 2022 - 2026.",
+  },
+];

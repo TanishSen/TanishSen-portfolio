@@ -4,7 +4,6 @@ import {
   motion,
   useScroll,
   useTransform,
-  useInView,
   useSpring,
 } from 'motion/react'
 import { Header } from '@/components/header'
@@ -14,16 +13,13 @@ import { AboutSection } from '@/components/sections/about'
 import { SkillsSection } from '@/components/sections/skills'
 import { ExperienceSection } from '@/components/sections/experience'
 import { ProjectsSection } from '@/components/sections/projects'
+import { AchievementsSection } from '@/components/sections/achievements'
 import { ContactSection } from '@/components/sections/contact'
 import { SectionDivider } from '@/components/ui/section-divider'
-import { AuroraBackground } from '@/components/ui/aurora-background'
 import { ChevronUp } from 'lucide-react'
-import { initCursorGlow } from '@/lib/utils'
-import { BeamsBackground } from '@/components/ui/beams-background'
 import { MusicPlayer } from '@/components/ui/music-player'
 import { MusicBackground } from '@/components/ui/music-background'
 import { MusicMarquee } from '@/components/ui/music-marquee'
-import { About2Section } from '@/components/sections/about-2'
 
 export default function Home() {
   const { scrollYProgress } = useScroll()
@@ -32,7 +28,6 @@ export default function Home() {
     damping: 30,
   })
   const mainRef = useRef<HTMLDivElement>(null)
-  const isInView = useInView(mainRef, { once: false })
   const [showScrollTop, setShowScrollTop] = useState(false)
 
   // Parallax effect for background elements
@@ -46,23 +41,7 @@ export default function Home() {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
-  // useEffect(() => {
-  //   // Initialize the music-themed cursor
-  //   const cleanupCursor = initCursorGlow()
-
-  //   // Return cleanup function
-  //   return () => {
-  //     if (cleanupCursor) cleanupCursor()
-  //   }
-  // }, [])
-
   useEffect(() => {
-    // Preload any assets or initialize animations
-    const body = document.querySelector('body')
-    if (body) {
-      body.classList.add('cursor-glow')
-    }
-
     // Show scroll-to-top button after scrolling down
     const handleScroll = () => {
       setShowScrollTop(window.scrollY > 500)
@@ -90,7 +69,6 @@ export default function Home() {
         {/* Background elements with parallax effect */}
         <motion.div className="fixed inset-0 -z-10" style={{ y: backgroundY }}>
           <div className="bg-gradient-radial to-background/50 dark:to-background/80 absolute inset-0 from-transparent" />
-          <div className="absolute inset-0 bg-[url('/noise.png')] opacity-[0.02] dark:opacity-[0.03]" />
         </motion.div>
 
         {/* Music notes scattered in background with better positioning */}
@@ -192,6 +170,7 @@ export default function Home() {
               <section id="experience" className="snap-start scroll-mt-20">
                 <SectionDivider />
                 <ExperienceSection />
+                <AchievementsSection />
               </section>
 
               <section id="projects" className="snap-start scroll-mt-20">
@@ -215,6 +194,7 @@ export default function Home() {
       {/* Scroll to top button */}
       <motion.button
         onClick={handleScrollToTop}
+        aria-label="Back to top"
         className="from-primary to-secondary fixed right-7 bottom-24 z-50 flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br text-white shadow-lg transition-transform"
         initial={{ opacity: 0, scale: 0.8 }}
         animate={{
@@ -228,16 +208,6 @@ export default function Home() {
       >
         <ChevronUp size={24} />
       </motion.button>
-
-      {/* Cursor follower effect for musical theme */}
-      {/* <div
-        id="cursor-glow"
-        className="fixed top-0 left-0 z-50 w-16 h-16 transition-all duration-200 -translate-x-1/2 -translate-y-1/2 rounded-full opacity-0 pointer-events-none bg-gradient-radial from-primary/30 to-transparent blur-md"
-        style={{
-          willChange: 'transform',
-          boxShadow: '0 0 15px 3px rgba(39, 50, 129, 0.15)',
-        }}
-      /> */}
 
       {/* Music */}
       <MusicPlayer />

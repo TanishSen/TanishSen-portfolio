@@ -1,7 +1,8 @@
 "use client";
 import { useRef } from "react";
 import { motion, useInView } from "motion/react";
-import { Music, Disc, Headphones, Radio, Mic, Disc3 } from "lucide-react";
+import { Disc3, Headphones, Music, Radio } from "lucide-react";
+import { DRIBBBLE_URL, EMAIL, GITHUB_URL, LINKEDIN_URL } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
 interface FlipLinkProps {
@@ -19,8 +20,8 @@ const FlipLink = ({ children, href, icon }: FlipLinkProps) => {
       initial="initial"
       whileHover="hovered"
       whileTap="hovered"
-      target="_blank"
       href={href}
+      {...(href.startsWith("http") && { target: "_blank", rel: "noopener noreferrer" })}
       className="group relative block overflow-hidden text-3xl font-black whitespace-nowrap uppercase sm:text-5xl md:text-6xl lg:text-7xl"
       style={{
         lineHeight: 0.85,
@@ -99,13 +100,8 @@ const FlipLink = ({ children, href, icon }: FlipLinkProps) => {
 export function ContactSection() {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: false, amount: 0.1 });
-  // const mailtoUrl = `mailto:your@email.com?subject=Contact from Website&body=Name: %0D%0A%0D%0AMessage: `;
-  const email = "tanishsen.2520@gmail.com";
-  // const mailtoUrl = `mailto:${email}`;
-  const mailtoUrl = `mailto:${email}?subject=Hello&body=Hi Tanish, looking forward to connecting with you!`;
-
   return (
-    <section id="contact" className="relative overflow-hidden" ref={ref}>
+    <section className="relative overflow-hidden" ref={ref}>
       {/* Decorative vinyl records background */}
       <div className="absolute inset-0 -z-10 overflow-hidden">
         <div className="bg-primary/20 absolute -top-28 -left-28 h-56 w-56 rounded-full opacity-50 backdrop-blur-3xl" />
@@ -180,37 +176,31 @@ export function ContactSection() {
             animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
             transition={{ duration: 0.5, delay: 0.2 }}
           >
-            Let's Compose Together
+            Let&apos;s Compose Together
           </motion.h2>
 
           <div className="flex flex-col gap-6 md:gap-8">
             <FlipLink
-              href="https://github.com/TanishSen"
+              href={GITHUB_URL}
               icon={<Disc3 className="h-6 w-6" />}
             >
               Github
             </FlipLink>
 
-            {/* <FlipLink
-              href="https://x.com/adityahimaone"
-              icon={<Mic className="h-6 w-6" />}
-            >
-              Twitter
-            </FlipLink> */}
             <FlipLink
-              href="https://linkedin.com/in/tanishsen"
+              href={LINKEDIN_URL}
               icon={<Radio className="h-6 w-6" />}
             >
               Linkedin
             </FlipLink>
             <FlipLink
-              href="https://dribbble.com/TanishSen"
+              href={DRIBBBLE_URL}
               icon={<Music className="h-6 w-6" />}
             >
               Dribbble
             </FlipLink>
             <FlipLink
-              href={mailtoUrl}
+              href={`mailto:${EMAIL}?subject=Hello`}
               icon={<Headphones className="h-6 w-6" />}
             >
               Email • Me
@@ -223,7 +213,7 @@ export function ContactSection() {
             animate={isInView ? { opacity: 1 } : { opacity: 0 }}
             transition={{ duration: 0.5, delay: 0.5 }}
           >
-            <p>Let's create something that resonates.</p>
+            <p>Let&apos;s create something that resonates.</p>
           </motion.div>
         </motion.div>
       </div>
