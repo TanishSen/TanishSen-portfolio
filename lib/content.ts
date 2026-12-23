@@ -93,7 +93,7 @@ export const projects: Project[] = [
     title: "BackPAC",
     tagline: "A travel planner you talk to",
     description:
-      "Tell the app where you want to go and it plans the trip out loud. A LangGraph orchestrator hands each request to a trains, flights or stays agent, over live LiveKit voice. I built the Flutter app, the FastAPI backend and the agents.",
+      "Tell the app where you want to go and it plans the trip out loud. A LangGraph orchestrator hands each request to a train, flight or hotel agent, all in one live voice call. I built the Flutter app, the FastAPI backend and the agents.",
     image: "/projects/backpac.webp",
     tags: ["Flutter", "LangGraph", "Pipecat", "LiveKit", "FastAPI", "RevenueCat"],
     code: "https://github.com/TanishSen/BackPAC-Fe",
