@@ -26,7 +26,7 @@ export const jobs: Job[] = [
     company: "Rezolve Ai",
     points: [
       "Built a deep research agent on my own with LangGraph, LangChain and Deep Agents. Parallel researchers read the sources, and each cited claim is checked against its source.",
-      "Main developer of a React app for eyewear stores, with booking by voice, live camera try-on and a stylist chat. Also joined its booking and stylist agents on one live call and tuned their prompts.",
+      "Main developer of the React app for a Luxottica eyewear demo (Vision Express, Ray-Ban), with booking by voice, live camera try-on and a stylist chat. Also joined its booking and stylist agents on one live call and tuned their prompts.",
       "Main contributor to the front ends of a platform for building voice agents, with a visual flow editor, and of an audit console with a live 3D ledger in Three.js.",
       "Built Next.js front ends for a virtual try-on app and a hotel voice concierge, with live voice over LiveKit.",
     ],
@@ -89,6 +89,15 @@ export const jobs: Job[] = [
 
 /** Strongest first. */
 export const projects: Project[] = [
+  {
+    title: "BackPAC",
+    tagline: "A travel planner you talk to",
+    description:
+      "Tell the app where you want to go and it plans the trip out loud. A LangGraph orchestrator hands each request to a trains, flights or stays agent, over live LiveKit voice. I built the Flutter app, the FastAPI backend and the agents.",
+    image: "/projects/backpac.webp",
+    tags: ["Flutter", "LangGraph", "Pipecat", "LiveKit", "FastAPI", "RevenueCat"],
+    code: "https://github.com/TanishSen/BackPAC-Fe",
+  },
   {
     title: "Carsgoo",
     tagline: "Chauffeur-driven luxury car rental",

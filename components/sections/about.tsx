@@ -113,10 +113,11 @@ export function AboutSection() {
                     developer at Celebal Technologies and Carbon Crunch.
                   </p>
                   <p>
-                    In my own time I build things end to end: Carsgoo, a car rental
-                    platform with its own API; a pathfinding visualizer with a Java
-                    backend; and open-source tools for AI agents. I started out in
-                    design, so I still care how every screen looks and feels.
+                    In my own time I build things end to end: BackPAC, a travel
+                    planner you talk to; Carsgoo, a car rental platform with its own
+                    API; a pathfinding visualizer with a Java backend; and
+                    open-source tools for AI agents. I started out in design, so I
+                    still care how every screen looks and feels.
                   </p>
                   <p>
                     Outside of tech, I draw inspiration from music, thought-provoking
