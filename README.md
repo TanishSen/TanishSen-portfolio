@@ -33,6 +33,24 @@ Jobs, projects, skills and achievements all live in [`lib/content.ts`](lib/conte
 strongest first. Links and the email address are in [`lib/constants.ts`](lib/constants.ts). Project
 pictures go in `public/projects` at 1200x750.
 
+## Orrery and its top players
+
+[Orrery](https://github.com/TanishSen/orrery) is a small game served at `/orrery`. The version is pinned in
+`package.json` and copied into `public/orrery` before each build.
+
+Its scoreboard is `app/api/orrery/scores`. The game sends the moments the player let go, and the server flies
+the same game again to work out the score. Best scores are kept in an [Upstash Redis](https://upstash.com)
+database: connect one to the project in Vercel, under Storage, and redeploy. Until then the game keeps scores
+on each player's device.
+
+To take a name off the board for good, run these in the database's console, with the name in small letters:
+
+```
+ZREM orrery:scores "the name"
+HDEL orrery:players "the name"
+HSET orrery:owners "the name" removed
+```
+
 ## Spotify card (optional)
 
 The "Currently Playing" card reads from Spotify through `app/api/now-playing`. Copy `.env.example` to

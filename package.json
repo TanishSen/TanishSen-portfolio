@@ -10,17 +10,20 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {
     "@radix-ui/react-slider": "^1.2.3",
+    "@upstash/redis": "^1.41.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "lucide-react": "^0.468.0",
     "motion": "^11.15.0",
     "next": "15.5.31",
     "next-themes": "^0.4.4",
-    "orrery": "github:TanishSen/orrery#f29cffed5451b32fbffab46dd394f316abb3e70f",
+    "obscenity": "^0.4.6",
+    "orrery": "github:TanishSen/orrery#3189460ddd6bc91497e1443cf9e72865a6893344",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "tailwind-merge": "^2.6.0",
