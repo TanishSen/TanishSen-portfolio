@@ -33,7 +33,7 @@ const person = {
   name: "Tanish Sen",
   url: WEBSITE_URL,
   image: `${WEBSITE_URL}/photo.jpeg`,
-  jobTitle: "Full Stack Developer",
+  jobTitle: "Full Stack and AI Engineer",
   worksFor: { "@type": "Organization", name: "Rezolve Ai" },
   alumniOf: { "@type": "CollegeOrUniversity", name: "Techno India University" },
   sameAs: [GITHUB_URL, LINKEDIN_URL],
