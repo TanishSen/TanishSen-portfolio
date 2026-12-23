@@ -4,6 +4,9 @@
 # Next.js build output
 /.next
 
+# Copied from the orrery package at build time
+/public/orrery
+
 # System files
 .DS_Store
 
