@@ -99,7 +99,7 @@ const FlipLink = ({ children, href, icon }: FlipLinkProps) => {
 
 export function ContactSection() {
   const ref = useRef(null);
-  const isInView = useInView(ref, { once: false, amount: 0.1 });
+  const isInView = useInView(ref, { once: true, margin: "0px 0px -15% 0px" });
   return (
     <section className="relative overflow-hidden" ref={ref}>
       {/* Decorative vinyl records background */}

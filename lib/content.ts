@@ -25,11 +25,12 @@ export const jobs: Job[] = [
     kind: "Full time",
     company: "Rezolve Ai",
     points: [
-      "Building the frontend of an AI-powered hotel voice concierge with Next.js, React, TypeScript and Tailwind CSS, with live voice streamed over LiveKit.",
-      "Connecting it to FastAPI services for real-time agent state, sessions, and room and booking flows, working closely with the backend and prompt engineering teams.",
-      "Keeping quality up with Vitest unit tests, ESLint, Prettier and CI/CD pipelines, alongside UI/UX and QA.",
+      "Built a deep research agent on my own with LangGraph, LangChain and Deep Agents. Parallel researchers read the sources, and each cited claim is checked against its source.",
+      "Main developer of a React app for eyewear stores, with booking by voice, live camera try-on and a stylist chat. Also joined its booking and stylist agents on one live call and tuned their prompts.",
+      "Main contributor to the front ends of a platform for building voice agents, with a visual flow editor, and of an audit console with a live 3D ledger in Three.js.",
+      "Built Next.js front ends for a virtual try-on app and a hotel voice concierge, with live voice over LiveKit.",
     ],
-    tags: ["Next.js", "TypeScript", "LiveKit", "FastAPI", "shadcn/ui", "Vitest"],
+    tags: ["LangGraph", "LangChain", "Deep Agents", "React", "Next.js", "FastAPI", "LiveKit", "Three.js"],
   },
   {
     period: "AUG 2025 - DEC 2025",
@@ -141,11 +142,11 @@ export const projects: Project[] = [
 
 export const skills = {
   Languages: "TypeScript • JavaScript • Python • Java • C • SQL",
-  Frontend: "React • Next.js • Tailwind CSS • shadcn/ui • Framer Motion • React Native",
+  Frontend: "React • Next.js • Tailwind CSS • shadcn/ui • Framer Motion • Three.js • Flutter • React Native",
   Backend: "Node.js • NestJS • Express • FastAPI • Spring Boot • REST APIs",
-  "AI & Voice": "LiveKit • LangGraph • Gemini API • Agent skills",
+  "AI & Voice": "LangGraph • LangChain • Deep Agents • Prompt engineering • MCP • LiveKit • Pipecat • Gemini API",
   Data: "PostgreSQL • MongoDB • Prisma • Drizzle",
-  "Design & Tools": "Figma • Git • GitHub Actions • Vitest • Postman • Vercel",
+  "Design & Tools": "Figma • Git • Docker • GitHub Actions • Vitest • Postman • Vercel",
 } as const;
 
 export const achievements = [

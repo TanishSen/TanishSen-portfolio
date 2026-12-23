@@ -43,7 +43,7 @@ const allSkills = Object.values(skills).flatMap((list) => list.split(" • "));
 
 export function SkillsSection() {
   const ref = useRef(null);
-  const isInView = useInView(ref, { once: false, amount: 0.1 });
+  const isInView = useInView(ref, { once: true, margin: "0px 0px -15% 0px" });
 
   const containerVariants = {
     hidden: { opacity: 0 },

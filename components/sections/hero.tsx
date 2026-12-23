@@ -57,7 +57,7 @@ export function HeroSection() {
             className="bg-primary/10 text-primary dark:bg-indigo-400/10 dark:text-indigo-300 mb-4 inline-block rounded-full px-4 py-1.5 text-sm font-medium"
             variants={itemVariants}
           >
-            Full Stack Developer · AI · Rezolve Ai
+            Full Stack and AI Engineer · Rezolve Ai
           </motion.div>
 
           <motion.h1

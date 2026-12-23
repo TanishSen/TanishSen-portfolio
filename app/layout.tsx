@@ -4,9 +4,9 @@ import { ThemeProvider } from "next-themes";
 import { GITHUB_URL, LINKEDIN_URL, WEBSITE_URL } from "@/lib/constants";
 import "./globals.css";
 
-const title = "Tanish Sen | Full Stack Developer";
+const title = "Tanish Sen | Full Stack and AI Engineer";
 const description =
-  "Full stack developer building web apps, APIs and voice AI. Currently at Rezolve Ai, working with Next.js, TypeScript, FastAPI and LiveKit.";
+  "Full stack and AI engineer building agents and the products around them. Currently at Rezolve Ai, working with LangGraph, React, Next.js and FastAPI.";
 
 export const viewport: Viewport = {
   width: "device-width",
