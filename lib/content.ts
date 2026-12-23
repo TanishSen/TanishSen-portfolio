@@ -141,7 +141,7 @@ export const projects: Project[] = [
 ];
 
 export const skills = {
-  Languages: "TypeScript • JavaScript • Python • Java • C • SQL",
+  Languages: "TypeScript • JavaScript • Python • Java • Dart • C • SQL",
   Frontend: "React • Next.js • Tailwind CSS • shadcn/ui • Framer Motion • Three.js • Flutter • React Native",
   Backend: "Node.js • NestJS • Express • FastAPI • Spring Boot • REST APIs",
   "AI & Voice": "LangGraph • LangChain • Deep Agents • Prompt engineering • MCP • LiveKit • Pipecat • Gemini API",
