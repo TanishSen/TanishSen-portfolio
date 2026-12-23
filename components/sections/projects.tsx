@@ -48,7 +48,7 @@ function Links({ project }: { project: Project }) {
 
 export function ProjectsSection() {
   const ref = useRef(null);
-  const isInView = useInView(ref, { once: false, amount: 0.1 });
+  const isInView = useInView(ref, { once: true, margin: "0px 0px -15% 0px" });
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const opener = useRef<HTMLButtonElement>(null);
   const dialog = useRef<HTMLDivElement>(null);

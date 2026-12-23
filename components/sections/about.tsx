@@ -12,7 +12,8 @@ import NowPlaying from "../now-playing";
 
 export function AboutSection() {
   const ref = useRef(null);
-  const isInView = useInView(ref, { once: false, amount: 0.2 });
+  // Not a share of the section: on a phone it is many screens tall, so 20% of it never fits.
+  const isInView = useInView(ref, { once: true, margin: "0px 0px -15% 0px" });
   // The floating symbols are random, so they are only drawn in the browser.
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
@@ -100,11 +101,11 @@ export function AboutSection() {
 
                 <div className="space-y-4 text-zinc-700 dark:text-zinc-300">
                   <p>
-                    I&apos;m Tanish Sen, a full stack developer working across the
-                    frontend, the backend and AI. At Rezolve Ai I&apos;m building a
-                    voice concierge for hotels: a Next.js and TypeScript app that
-                    talks with guests in real time over LiveKit, backed by FastAPI
-                    services.
+                    I&apos;m Tanish Sen, a full stack and AI engineer. I build AI agents
+                    and the products around them. At Rezolve Ai I built a deep
+                    research agent with LangGraph, LangChain and Deep Agents that
+                    checks each cited claim against its source, and I work on voice
+                    agents, their prompts and the front ends people use them through.
                   </p>
                   <p>
                     Before that I built full-stack products at SceneCoding with React,
