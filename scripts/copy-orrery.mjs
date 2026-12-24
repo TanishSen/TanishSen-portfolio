@@ -1,6 +1,6 @@
 // Puts the Orrery game (github.com/TanishSen/orrery) in public/orrery, so it is
 // served at /orrery. The version is the one pinned in package.json.
-import { cpSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 
 const from = new URL("../node_modules/orrery/", import.meta.url);
 const to = new URL("../public/orrery/", import.meta.url);
@@ -12,7 +12,9 @@ for (const name of ["index.html", "src", "css", "fonts", "assets"]) {
 
 // The page is at /orrery with no slash after it, so its links need a base. With a
 // database it is also told where live play is: app/api/orrery/live. Without one it
-// says it is offline, and keeps scores on the player's device.
+// says it is offline, and keeps scores on the player's device. Next reads .env.local
+// by itself, but this runs before Next does.
+if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 const { REDIS_URL, KV_URL } = process.env;
 const live = REDIS_URL || KV_URL ? '\n    <meta name="live" content="/api/orrery/live" />' : "";
 const page = new URL("index.html", to);
