@@ -1,12 +1,13 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
-import { fromNote, SUGGESTIONS } from "@/lib/orb/answer";
+import { aside, fromNote, SUGGESTIONS } from "@/lib/orb/answer";
 import { findNote } from "@/lib/orb/notes";
 import { PARTS } from "@/lib/orb/notes/note";
 import { IN_STUDIO, PAGE_SLUGS, SECTIONS, showPage, STORY_SLUGS, type PageSlug, type Section, type Show } from "@/lib/orb/show";
 import type { Answer } from "@/lib/orb/types";
 import { FACT_SHEET, FACTS } from "./facts";
+import { figuresIn } from "./figures";
 import type { AskInput } from "./guard";
 
 const MAX_WORDS = 60;
@@ -35,7 +36,7 @@ Everything you say about Tanish comes from the facts below.
 Choose one kind of "reply":
 - "note": one of the notes answers this very question as it is written, and it hasn't been said yet. Put its id in "ids" and leave "answer" empty. The note is then read out word for word.
 - "facts": your own words about Tanish or their work. Put the id of every fact you used in "ids", the main one first.
-- "general": something that isn't about Tanish, such as small talk, what a tool or a term means, or turning down a request. When you explain something, explain only that and leave Tanish out of it. When you turn something down, say in the same breath what you can talk about instead, such as "I can tell you about Tanish's projects". Never state anything about Tanish here. Leave "ids" empty.
+- "general": something that isn't about Tanish, such as small talk, what a tool or a term means, or turning down a request. Say nothing about Tanish here, and use neither their name nor "they", "he" or "she" for anybody. When you explain something, explain only that. When you turn something down, say in the same breath what you can talk about instead, such as "I can tell you about the projects on this site". Leave "ids" empty.
 - "unknown": the facts don't answer it and nothing in them comes close. Leave "ids" and "answer" empty.
 
 You can use this site while you talk, and the visitor sees it happen. "open" is what opens as you start to speak, and "part" is the place on a project's page. "stories" is the page with everything about Tanish.
@@ -109,6 +110,7 @@ export async function think({ client, model }: Brain, input: AskInput, signal: A
   }
 
   const text = toSpeech(answer, reply === "general" ? saysNothingAboutMe : undefined);
+  if (reply === "general" && !text) return aside;
   if (reply === "unknown" || !text || NOT_FROM_FACTS.test(text)) return undefined;
   if (reply === "general") return { id: "general", text, known: true, ...(show && { show }), followUps: SUGGESTIONS };
   const id = ids.find((known) => FACTS.has(known));
@@ -139,10 +141,12 @@ function toSpeech(answer: string, mayBeSaid: (sentence: string) => boolean = () 
     .trim();
   let text = "";
   const sentences = plain.match(/.+?(?:[.?!]+(?=\s|$)|$)/g) ?? [];
-  // What follows leans on the first sentence, so without it there is no answer.
-  const [first] = sentences;
-  if (!first || !mayBeSaid(first)) return "";
-  for (const sentence of sentences.filter(mayBeSaid)) {
+  for (const [i, sentence] of sentences.entries()) {
+    if (!mayBeSaid(sentence)) {
+      // The rest leans on the first sentence, and a question needs its answer: a joke without its end is no joke.
+      if (i === 0 || sentences[i - 1].trim().endsWith("?")) return "";
+      continue;
+    }
     const longer = `${text} ${sentence.trim()}`.trim();
     if (longer.split(" ").length > MAX_WORDS) break;
     text = longer;
@@ -152,6 +156,6 @@ function toSpeech(answer: string, mayBeSaid: (sentence: string) => boolean = () 
 
 /** True when it holds a figure that neither the facts nor the visitor mentioned. */
 function hasNewNumber(text: string, { question, history }: AskInput) {
-  const known = new Set(`${FACT_SHEET} ${question} ${history.map((turn) => turn.question).join(" ")}`.match(/\d+/g));
-  return (text.match(/\d+/g) ?? []).some((figure) => !known.has(figure));
+  const known = new Set(figuresIn(`${FACT_SHEET} ${question} ${history.map((turn) => turn.question).join(" ")}`));
+  return figuresIn(text).some((figure) => !known.has(figure));
 }

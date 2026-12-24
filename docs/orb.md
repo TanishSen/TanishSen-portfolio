@@ -58,8 +58,9 @@ the key, `POST /api/ask` answers `{"answer": null}` and the browser stops asking
   sensitive variable. Only the server reads it.
 - Claude gets every note, `lib/profile.ts` and what the pages say (`app/api/ask/facts.ts`), the page the visitor is on and
   the last questions. The facts are cached, so a question costs a small part of a cent.
-- An answer has to name the facts it used. One that names none, has a number that is not in them, or takes longer than
-  eight seconds is dropped, and the notes answer. This ties each reply to a real fact. It does not prove that every word is
-  right, so try a new model with real questions before you keep it.
+- An answer has to name the facts it used. One that names none, has a number that is not in them (in digits or in
+  words), or takes longer than eight seconds is dropped, and the notes answer. Small talk may not claim anything about
+  me. This ties each reply to a real fact. It does not prove that every word is right, so try a new model with real
+  questions before you keep it.
 - The route checks the origin and the size of each request and lets one visitor ask 10 times a minute and 60 times an
   hour. This site does not store questions. The small print in the panel says that they may go to Claude.

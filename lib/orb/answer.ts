@@ -31,6 +31,7 @@ export const SAY = {
   shown: "Here it is. Ask me anything about it.",
   back: "Back to where you were.",
   unknown: "That isn't in my notes, so I won't guess. You can ask Tanish by email, at contact at tanishsen dot com.",
+  aside: "That's not something I can help with here. I know about Tanish's projects, agents, jobs and skills, so try one of those.",
   unknownAgain: "I don't have that one either. I know about Tanish's projects, agents, jobs and skills, so try one of those.",
   missed: "I couldn't get to that one just now. Please ask me again in a moment.",
 } as const;
@@ -67,6 +68,9 @@ export const missed = (last?: Turn): Answer => ({
   source: CONTACT,
   followUps: SUGGESTIONS,
 });
+
+/** For small talk that Claude answered with something that can't be said here. */
+export const aside: Answer = { id: "unknown", text: SAY.aside, known: false, followUps: SUGGESTIONS };
 
 export function fromNote(note: Note): Answer {
   const show = showNote(note);
