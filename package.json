@@ -11,28 +11,34 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "node --test tests/*.test.mjs"
+    "test": "vitest run && npm run test:orrery",
+    "test:orrery": "node --test tests/*.test.mjs"
   },
   "dependencies": {
-    "@radix-ui/react-slider": "^1.2.3",
+    "@gsap/react": "^2.1.2",
     "@upstash/redis": "^1.41.1",
+    "@xyflow/react": "^13.1.0",
+    "ai": "^7.1.20",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "gsap": "^3.15.1",
     "lucide-react": "^0.468.0",
     "motion": "^11.15.0",
     "next": "15.5.31",
     "next-themes": "^0.4.4",
     "obscenity": "^0.4.6",
     "orrery": "github:TanishSen/orrery#675aca6a1f4177545a190f1f616e027bf077524a",
+    "radix-ui": "^1.9.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "tailwind-merge": "^2.6.0",
-    "tailwindcss-animate": "^1.0.7"
+    "tailwindcss-animate": "^1.0.7",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
     "@tailwindcss/postcss": "^4.3.5",
-    "@types/node": "^20",
+    "@types/node": "^24",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
@@ -41,7 +47,8 @@
     "prettier": "^3.4.2",
     "prettier-plugin-tailwindcss": "^0.6.10",
     "tailwindcss": "^4.3.5",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^5.1.2"
   },
   "overrides": {
     "postcss": "$postcss"

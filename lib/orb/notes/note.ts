@@ -1,0 +1,36 @@
+/** Projects and employers with their own notes. Written as one word, the way words.ts spells them. */
+export const TOPICS = [
+  "deepresearch",
+  "backpac",
+  "groundwork",
+  "carsgoo",
+  "pathfinding",
+  "learnscope",
+  "logomaker",
+  "orrery",
+  "dotbot",
+  "safenest",
+  "rezolve",
+  "scenecoding",
+  "celebal",
+  "carboncrunch",
+] as const;
+
+export type Topic = (typeof TOPICS)[number];
+
+export const isTopic = (word: string): word is Topic => (TOPICS as readonly string[]).includes(word);
+
+/** One thing the orb can say about Tanish. */
+export interface Note {
+  id: string;
+  /** How a visitor would ask for it. Also shown as a follow-up chip. */
+  question: string;
+  /** Other ways to ask. Matching is by words, so short forms are enough. */
+  asks: string[];
+  about?: Topic;
+  /** Read out loud, so: one to three short sentences, no symbols, no links, sixty words at most. */
+  text: string;
+  source: { label: string; href: string };
+  /** Ids of the two notes that lead on from here. */
+  next: [string, string];
+}

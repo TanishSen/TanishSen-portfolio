@@ -1,60 +1,54 @@
-"use client";
+import Link from "next/link";
+import { Wordmark } from "@/components/site/wordmark";
+import { DRIBBBLE_URL, EMAIL, GITHUB_URL, LINKEDIN_URL } from "@/lib/constants";
+import { cn } from "@/lib/utils";
 
-import { motion } from "motion/react";
-import { TextLoop } from "@/components/ui/text-loop";
-import { Heart } from "lucide-react";
+const links = [
+  { label: "Work", href: "/work" },
+  { label: "Studio", href: "/studio" },
+  { label: "GitHub", href: GITHUB_URL },
+  { label: "LinkedIn", href: LINKEDIN_URL },
+  { label: "Dribbble", href: DRIBBBLE_URL },
+  { label: "Email", href: `mailto:${EMAIL}` },
+];
 
-export function Footer() {
-  const currentYear = new Date().getFullYear();
+const LINK =
+  "inline-flex min-h-11 items-center underline-offset-4 transition-colors duration-200 hover:text-zinc-950 hover:underline dark:hover:text-white";
 
+export function Footer({ className }: { className?: string }) {
   return (
-    <motion.footer
-      className="mt-24 border-t border-zinc-100 px-4 py-8 dark:border-zinc-800"
-      initial={{ opacity: 0 }}
-      whileInView={{ opacity: 1 }}
-      transition={{ duration: 0.5 }}
-      viewport={{ once: true }}
-    >
-      <div className="mx-auto max-w-screen-xl">
-        <div className="flex flex-col items-center justify-between space-y-4 md:flex-row md:space-y-0">
-          <div className="flex items-center space-x-2">
-            <span className="text-gradient text-lg font-bold">Tanish Sen</span>
-            <div className="ml-2 flex h-4 items-end">
-              <div className="music-bar"></div>
-              <div className="music-bar"></div>
-              <div className="music-bar"></div>
-              <div className="music-bar"></div>
-            </div>
-          </div>
-
-          <div className="text-center text-sm text-zinc-500 md:text-right dark:text-zinc-400">
-            <TextLoop className="inline-block">
-              <span>© {currentYear} Tanish Sen</span>
-              <span>Where code meets canvas.</span>
-              <span>Crafting digital symphonies.</span>
-            </TextLoop>
-          </div>
+    <footer className={cn("border-t border-zinc-200 dark:border-zinc-800", className)}>
+      {/* The orb is in this corner, so the text on the right stays clear of it. */}
+      <div className="wrap note grid gap-y-4 py-10 md:grid-cols-[1fr_auto] md:items-end md:pr-28">
+        <div>
+          <Wordmark />
+          <p className="mt-2">Where code meets canvas. Built with Next.js, GSAP and a deep passion for code and design.</p>
+          <p className="mt-1">© {new Date().getFullYear()} Tanish Sen</p>
         </div>
-
-        <motion.div
-          className="mt-6 text-center text-xs text-zinc-400 dark:text-zinc-600"
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          transition={{ delay: 0.2, duration: 0.5 }}
-        >
-          Made with love{" "}
-          <motion.span
-            className="inline-block text-red-500"
-            animate={{ scale: [1, 1.2, 1] }}
-            transition={{ repeat: Infinity, duration: 1.2 }}
-          >
-            <Heart size={12} fill="currentColor" />
-          </motion.span>
-          <br />
-          Built using Next.js, Framer Motion, and a deep passion for code and
-          design.
-        </motion.div>
+        <nav aria-label="Footer">
+          <ul className="flex flex-wrap gap-x-6 md:max-w-sm md:justify-end">
+            {links.map(({ label, href }) => (
+              <li key={label}>
+                <Link
+                  href={href}
+                  {...(href.startsWith("http") && {
+                    target: "_blank",
+                    rel: "me noopener noreferrer",
+                  })}
+                  className={LINK}
+                >
+                  {label}
+                </Link>
+              </li>
+            ))}
+            <li>
+              <a href="#top" className={LINK}>
+                Back to top
+              </a>
+            </li>
+          </ul>
+        </nav>
       </div>
-    </motion.footer>
+    </footer>
   );
 }

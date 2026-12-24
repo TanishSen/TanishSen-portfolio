@@ -1,442 +1,81 @@
-"use client";
-import { useEffect, useRef, useState } from "react";
-import { motion, useInView, useAnimation } from "motion/react";
 import Image from "next/image";
+import type { CSSProperties, ReactNode } from "react";
+import { Record } from "@/components/record/record";
+import { Button } from "@/components/ui/button";
+import { GITHUB_URL, LINKEDIN_URL } from "@/lib/constants";
+
+const step = (i: number) => ({ "--i": i }) as CSSProperties;
 
 export function HeroSection() {
-  const controls = useAnimation();
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: false, amount: 0.2 });
-  const [isMounted, setIsMounted] = useState(false);
-
-  useEffect(() => {
-    setIsMounted(true);
-    if (isInView) {
-      controls.start("visible");
-    }
-  }, [controls, isInView]);
-
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.2,
-        delayChildren: 0.3,
-      },
-    },
-  };
-
-  const itemVariants = {
-    hidden: { y: 20, opacity: 0 },
-    visible: {
-      y: 0,
-      opacity: 1,
-      transition: {
-        type: "spring",
-        stiffness: 100,
-        damping: 10,
-      },
-    },
-  };
-
   return (
-    <section
-      id="home"
-      className="relative flex min-h-[100vh] items-center py-4 pb-4 sm:min-h-[90vh] sm:py-20 sm:pb-20 md:py-24"
-      ref={ref}
-    >
-      <motion.div
-        className="mx-auto grid max-w-screen-xl grid-cols-1 gap-6 px-4 sm:gap-12 sm:px-6 md:grid-cols-2 md:items-center lg:px-8"
-        variants={containerVariants}
-        initial="hidden"
-        animate={isMounted ? controls : "hidden"}
-      >
-        <div className="order-2 mt-3 sm:mt-8 md:order-1 md:mt-0">
-          <motion.div
-            className="bg-primary/10 text-primary dark:bg-indigo-400/10 dark:text-indigo-300 mb-4 inline-block rounded-full px-4 py-1.5 text-sm font-medium"
-            variants={itemVariants}
-          >
-            Full Stack and AI Engineer · Rezolve Ai
-          </motion.div>
+    <div className="wrap relative grid content-start gap-x-8 overflow-x-clip pt-[5.5rem] pb-10 [@media(min-width:1024px)_and_(orientation:landscape)]:min-h-svh lg:grid-cols-12 lg:pt-[clamp(5.25rem,11svh,8rem)] lg:pb-8">
+      <h1 className="display relative -ml-[0.045em] lg:col-span-12">
+        <Line i={0}>Canvas</Line> <Line i={1}>Meets</Line>{" "}
+        <Line i={2} last>
+          Code
+        </Line>
+      </h1>
 
-          <motion.h1
-            className="mb-5 text-2xl font-extrabold tracking-tight sm:text-3xl md:text-5xl lg:text-6xl xl:text-7xl"
-            variants={itemVariants}
-          >
-            <span className="text-gradient from-primary to-secondary">
-              Canvas
-            </span>{" "}
-            <span className="relative inline-block">
-              Meets
-              <motion.svg
-                className="absolute -bottom-0 left-0 w-full"
-                width="100%"
-                height="8"
-                viewBox="0 0 100 8"
-                fill="none"
-                preserveAspectRatio="none"
-                initial={{ pathLength: 0 }}
-                animate={isMounted ? { pathLength: 1 } : { pathLength: 0 }}
-                transition={{ delay: 1, duration: 1.5, ease: "easeInOut" }}
-              >
-                <path
-                  d="M0,5 C25,0 75,10 100,5"
-                  stroke="url(#paint0_linear)"
-                  strokeWidth="3"
-                  strokeLinecap="round"
-                />
-                <defs>
-                  <linearGradient
-                    id="paint0_linear"
-                    x1="0"
-                    y1="5"
-                    x2="100"
-                    y2="5"
-                    gradientUnits="userSpaceOnUse"
-                  >
-                    <stop stopColor="var(--primary)" />
-                    <stop offset="1" stopColor="var(--secondary)" />
-                  </linearGradient>
-                </defs>
-              </motion.svg>
-            </span>{" "}
-            <span className="text-gradient from-secondary to-primary">
-              Code
-            </span>
-          </motion.h1>
-
-          <motion.div
-            className="mx-0 my-6 max-w-3xl px-4 text-left"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.8 }}
-          >
-            <motion.p
-              className="md:text-l mt-10 mb-3 font-serif text-xl leading-relaxed tracking-wide text-zinc-700 italic dark:text-white"
-              variants={{
-                hidden: { opacity: 0, y: 20 },
-                visible: { opacity: 1, y: 0 },
-              }}
-              initial="hidden"
-              animate="visible"
-              transition={{ duration: 0.8, delay: 0.2 }}
-            >
-              Tried one thing, then tried some more
-              <motion.span
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.4 }}
-              >
-                .
-              </motion.span>
-              <motion.span
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.6 }}
-              >
-                .
-              </motion.span>
-            </motion.p>
-
-            <motion.p
-              className="md:text-l mb-15 font-serif text-xl leading-relaxed tracking-wide text-zinc-700 italic dark:text-white"
-              variants={{
-                hidden: { opacity: 0, y: 20 },
-                visible: { opacity: 1, y: 0 },
-              }}
-              initial="hidden"
-              animate="visible"
-              transition={{ duration: 0.8, delay: 0.4 }}
-            >
-              Now I make cool stuff you won’t ignore
-              <motion.span
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.6 }}
-              >
-                .
-              </motion.span>
-              <motion.span
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.8 }}
-              >
-                .
-              </motion.span>
-            </motion.p>
-
-          </motion.div>
-
-          <motion.div
-            className="mb-8 flex flex-wrap gap-4 sm:mb-10"
-            variants={itemVariants}
-          >
-            <motion.a
-              href="#projects"
-              className="from-primary to-secondary focus:ring-primary/50 relative inline-flex items-center justify-center overflow-hidden rounded-full bg-gradient-to-r px-6 py-3 text-sm font-medium text-white shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-xl focus:ring-2 focus:outline-none sm:px-8 sm:py-3.5 sm:text-base"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-            >
-              <span className="relative z-10 flex items-center gap-2">
-                View Projects
-                <svg width="16" height="16" fill="none" viewBox="0 0 24 24">
-                  <path
-                    stroke="currentColor"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d="M13 7l4 5-4 5M7 7l4 5-4 5"
-                  />
-                </svg>
-              </span>
-            </motion.a>
-
-            <motion.a
-              href="#contact"
-              className="group relative inline-flex items-center justify-center overflow-hidden rounded-full border border-zinc-200 bg-transparent px-6 py-3 text-sm font-medium text-zinc-800 transition-all duration-300 hover:scale-105 sm:px-8 sm:py-3.5 sm:text-base dark:border-zinc-700 dark:text-zinc-200"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-            >
-              <span className="from-primary to-secondary absolute inset-0 bg-gradient-to-r opacity-0 transition-opacity duration-300 group-hover:opacity-20" />
-              <span className="relative z-10 flex items-center gap-2">
-                Contact Me
-              </span>
-            </motion.a>
-          </motion.div>
-
-          <motion.div
-            className="hidden flex-col gap-5 sm:flex sm:flex-row sm:items-center sm:gap-6"
-            variants={itemVariants}
-          >
-            <div className="flex items-center space-x-4">
-              <a
-                href="https://github.com/TanishSen"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-primary dark:hover:text-primary-light text-zinc-600 transition-colors dark:text-zinc-400"
-                aria-label="GitHub"
-              >
-                <svg
-                  className="h-5 w-5"
-                  fill="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
-                </svg>
-              </a>
-              <a
-                href="https://www.linkedin.com/in/tanishsen/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-primary dark:hover:text-primary-light text-zinc-600 transition-colors dark:text-zinc-400"
-                aria-label="LinkedIn"
-              >
-                <svg
-                  className="h-5 w-5"
-                  fill="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.454C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0z" />
-                </svg>
-              </a>
-            </div>
-            <div className="mt-1 mb-2 flex items-center gap-2 sm:mt-0 sm:mb-0">
-              <div className="h-px w-12 bg-zinc-300 dark:bg-zinc-700" />
-              <span className="text-sm text-zinc-500 dark:text-zinc-400">
-                Scroll to explore
-              </span>
-            </div>
-          </motion.div>
+      <div className="relative z-10 mt-7 flex flex-col justify-end lg:col-span-5 lg:mt-6 lg:pb-3">
+        <p className="font-voice text-[clamp(1.35rem,1.1rem+0.85vw,1.875rem)] leading-snug tracking-normal text-zinc-800 dark:text-zinc-100">
+          <span className="appear block" style={step(5)}>
+            Tried one thing, then tried some more...
+          </span>
+          <span className="appear block" style={step(7)}>
+            Now I make cool stuff you won’t ignore...
+          </span>
+        </p>
+        <p className="appear mt-4 lg:mt-5 max-w-[34rem] text-lg text-pretty text-zinc-700 dark:text-zinc-300" style={step(9)}>
+          I&apos;m Tanish Sen, a full stack and AI engineer at Rezolve Ai. I build AI agents, and the web and voice apps people use them
+          through.
+        </p>
+        <div className="appear mt-6 flex flex-wrap items-center lg:mt-7 gap-3" style={step(11)}>
+          <Button asChild size="lg">
+            <a href="#projects">View Projects</a>
+          </Button>
+          <Button asChild size="lg" variant="outline">
+            <a href="#contact">Contact Me</a>
+          </Button>
+          <p className="flex gap-5 sm:ml-3">
+            <a href={GITHUB_URL} target="_blank" rel="me noopener noreferrer" className="link">
+              GitHub
+            </a>
+            <a href={LINKEDIN_URL} target="_blank" rel="me noopener noreferrer" className="link">
+              LinkedIn
+            </a>
+          </p>
         </div>
+      </div>
 
-        <motion.div
-          className="relative order-1 flex justify-center pb-0 sm:pb-3 md:order-2 md:pb-8"
-          variants={itemVariants}
-        >
-          <div className="xs:h-[250px] xs:w-[250px] relative h-[270px] w-[270px] sm:h-[320px] sm:w-[320px] md:h-[380px] md:w-[380px]">
-            <motion.div
-              className="bg-gradient-conic from-primary to-secondary absolute inset-0 rounded-full via-purple-500 opacity-25 blur-3xl"
-              animate={isMounted ? { rotate: [0, 360] } : { rotate: 0 }}
-              transition={{
-                duration: 20,
-                repeat: Infinity,
-                ease: "linear",
-              }}
-            />
+      <div
+        data-drift
+        className="-mr-[10vw] ml-auto w-[88vw] max-w-[40rem] max-lg:mt-12 lg:-mt-[min(12.4vw,12.2rem,19.6svh)] lg:mr-0 lg:w-auto lg:justify-self-end lg:col-span-7"
+      >
+        <Record className="lg:w-[min(43vw,44rem,calc(100svh-min(12.4vw,12.5rem,19.6svh)-clamp(5.25rem,11svh,8rem)-2rem))]">
+          <Image
+            src="/photo.jpeg"
+            alt="Tanish Sen"
+            width={400}
+            height={400}
+            priority
+            draggable={false}
+            className="size-full object-cover"
+          />
+        </Record>
+      </div>
+    </div>
+  );
+}
 
-            <div className="vinyl-record vinyl-modern h-full w-full rounded-full bg-zinc-900 p-[12%] dark:bg-zinc-300">
-              <motion.div
-                className="h-full w-full rounded-full bg-zinc-100 p-4 shadow-inner dark:bg-zinc-800"
-                initial={{ scale: 1 }}
-                whileHover={isMounted ? "zooming" : undefined}
-                whileTap={isMounted ? "zooming" : undefined}
-                variants={{
-                  zooming: {
-                    scale: [1, 1.2, 0.9, 1],
-                    transition: {
-                      scale: {
-                        duration: 4,
-                        repeat: Infinity,
-                        repeatType: "loop",
-                        ease: "easeInOut",
-                      },
-                    },
-                  },
-                }}
-              >
-                <div className="h-full w-full overflow-hidden rounded-full shadow-2xl">
-                  <div className="relative h-full w-full">
-                    <Image
-                      src="/photo.jpeg"
-                      alt="Tanish Sen"
-                      width={400}
-                      height={400}
-                      className="h-full w-full object-cover"
-                      priority
-                    />
-                    <div className="from-primary/30 absolute inset-0 bg-gradient-to-tr to-transparent opacity-60" />
-                  </div>
-                </div>
-              </motion.div>
-            </div>
-
-            <motion.div
-              className="text-primary absolute top-10 -right-4 block text-4xl drop-shadow-lg"
-              initial={{ opacity: 0, scale: 0 }}
-              animate={
-                isMounted
-                  ? {
-                      opacity: [0, 1, 0],
-                      y: [0, -40],
-                      x: [0, 20],
-                      scale: [0, 1, 0.5],
-                      rotate: [0, 20],
-                    }
-                  : { opacity: 0, scale: 0 }
-              }
-              transition={{ duration: 3, repeat: Infinity, repeatDelay: 2 }}
-            >
-              ♪
-            </motion.div>
-
-            <motion.div
-              className="text-secondary absolute top-16 -left-8 block text-5xl drop-shadow-lg"
-              initial={{ opacity: 0, scale: 0 }}
-              animate={
-                isMounted
-                  ? {
-                      opacity: [0, 1, 0],
-                      y: [0, -70],
-                      x: [0, -30],
-                      scale: [0, 1.2, 0.7],
-                      rotate: [0, -15, 15],
-                    }
-                  : { opacity: 0, scale: 0 }
-              }
-              transition={{
-                duration: 2.5,
-                repeat: Infinity,
-                repeatDelay: 1,
-                ease: "easeOut",
-              }}
-            >
-              ♫
-            </motion.div>
-
-            <motion.div
-              className="from-primary to-secondary absolute -right-6 bottom-8 block bg-gradient-to-r bg-clip-text text-6xl font-bold text-transparent drop-shadow-xl"
-              initial={{ opacity: 0, scale: 0 }}
-              animate={
-                isMounted
-                  ? {
-                      opacity: [0, 1, 0],
-                      y: [0, -50, -20, -60, -30],
-                      x: [0, 10, 25, 15, 40],
-                      scale: [0, 1.3, 1, 1.2, 0.6],
-                      rotate: [0, 10, -5, 15, -10],
-                    }
-                  : { opacity: 0, scale: 0 }
-              }
-              transition={{
-                duration: 4,
-                repeat: Infinity,
-                repeatDelay: 0.5,
-                times: [0, 0.2, 0.4, 0.6, 1],
-                ease: "easeInOut",
-              }}
-            >
-              ♬
-            </motion.div>
-
-            <motion.div
-              className="text-accent absolute -top-4 left-1/4 block text-3xl font-bold drop-shadow-md"
-              initial={{ opacity: 0, y: 50, scale: 0.2 }}
-              animate={
-                isMounted
-                  ? {
-                      opacity: [0, 1, 1, 0],
-                      y: [50, 0, -80, -120],
-                      scale: [0.2, 1, 0.8, 0.4],
-                      x: [0, 10, 30, 50],
-                      rotate: [0, 45, 90, 180],
-                    }
-                  : { opacity: 0, y: 50, scale: 0.2 }
-              }
-              transition={{ duration: 2, repeat: Infinity, repeatDelay: 3.5 }}
-            >
-              ♭
-            </motion.div>
-
-            <motion.div
-              className="from-secondary to-primary absolute bottom-20 -left-10 hidden bg-gradient-to-r bg-clip-text text-4xl font-bold text-transparent drop-shadow-lg md:block"
-              initial={{ opacity: 0, scale: 0 }}
-              animate={
-                isMounted
-                  ? {
-                      opacity: [0, 0.8, 0],
-                      scale: [0.5, 1.4, 0.8],
-                      y: [0, -30, -60],
-                      rotate: [0, -10, -20],
-                    }
-                  : { opacity: 0, scale: 0 }
-              }
-              transition={{
-                duration: 3.5,
-                repeat: Infinity,
-                repeatType: "loop",
-                ease: "easeInOut",
-              }}
-            >
-              𝄞
-            </motion.div>
-
-            <motion.div
-              className="text-primary/80 absolute top-1/3 -right-12 hidden text-4xl font-bold drop-shadow-lg md:block"
-              initial={{ opacity: 0, x: -20 }}
-              animate={
-                isMounted
-                  ? {
-                      opacity: [0, 1, 0],
-                      x: [-20, 20, 60],
-                      y: [0, -30, -10],
-                      rotate: [0, 20, 0, -20, 0],
-                      scale: [0.8, 1.3, 1],
-                    }
-                  : { opacity: 0, x: -20 }
-              }
-              transition={{
-                duration: 2,
-                repeat: Infinity,
-                repeatDelay: 1,
-                ease: "backOut",
-              }}
-            >
-              ♯
-            </motion.div>
-          </div>
-        </motion.div>
-      </motion.div>
-    </section>
+/** One word of the title, rising out of the line it stands on. */
+function Line({ children, i, last }: { children: ReactNode; i: number; last?: boolean }) {
+  return (
+    <span
+      className={last ? "block overflow-clip pb-[0.06em]" : "-mr-[0.06em] inline-block overflow-clip pr-[0.06em] align-top max-lg:block"}
+    >
+      <span className="rise block" style={step(i)}>
+        {children}
+      </span>
+    </span>
   );
 }

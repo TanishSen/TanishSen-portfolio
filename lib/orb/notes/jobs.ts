@@ -1,0 +1,82 @@
+import type { Note } from "./note";
+
+const EXPERIENCE = { label: "Experience", href: "/#experience" };
+
+export const jobNotes: Note[] = [
+  {
+    id: "now",
+    question: "What is Tanish doing now?",
+    asks: ["where does tanish work", "current job", "what is tanish working on", "current company", "who does tanish work for", "tanish job", "current role", "working on these days", "employer", "day job"],
+    text: "Tanish is a full stack developer at Rezolve AI. They work on voice agents, their prompts and the front ends people use them through, and they built a deep research agent there on their own.",
+    source: EXPERIENCE,
+    next: ["rezolve", "deep-research"],
+  },
+  {
+    id: "experience",
+    question: "Where has Tanish worked before?",
+    asks: ["experience", "work experience", "work history", "previous jobs", "past employer", "past jobs", "career", "which companies has tanish worked at", "startups", "job before rezolve", "internships", "was tanish an intern", "how many years of experience", "how long has tanish been working"],
+    text: "Before Rezolve AI, Tanish was a full stack developer at SceneCoding. Earlier in 2025 they interned at Celebal Technologies and Carbon Crunch, and before that they freelanced as a web developer.",
+    source: EXPERIENCE,
+    next: ["scenecoding", "freelance"],
+  },
+  {
+    id: "resume",
+    question: "Can I see a resume?",
+    asks: ["resume", "cv", "curriculum vitae", "tanish resume", "download resume", "resume pdf", "send me the resume"],
+    text: "There is no resume file on this site. The experience section has every role with its dates, and you can ask Tanish for a resume by email, at contact at tanishsen dot com.",
+    source: EXPERIENCE,
+    next: ["now", "experience"],
+  },
+  {
+    id: "rezolve",
+    question: "What does Tanish do at Rezolve AI?",
+    asks: ["rezolve", "job at rezolve", "how long has tanish been at rezolve", "tanish at rezolve", "when did tanish join rezolve", "rezolve projects", "audit console", "ledger", "3d ledger", "concierge", "hotel project", "hotel voice concierge", "virtual try on app", "outfit try on", "what has tanish built at rezolve"],
+    about: "rezolve",
+    text: "Tanish joined Rezolve AI in January 2026. They are a main contributor to the front end of a platform for building voice agents, and built a deep research agent alone. They also built apps for virtual try-on, eyewear shopping and a hotel's voice concierge.",
+    source: EXPERIENCE,
+    next: ["voice-work", "deep-research"],
+  },
+  {
+    id: "voice-work",
+    question: "Which voice agents has Tanish worked on?",
+    asks: ["voice agents", "voice ai", "voice work", "eyewear", "eyewear app", "glasses try on", "booking by voice", "stylist chat", "speech projects", "voice agent platform", "flow editor at rezolve"],
+    text: "At Rezolve AI, Tanish works on a platform for building voice agents, from the flow editor to checkout by voice. They also built a hotel concierge guests talk to, and an eyewear app with booking by voice. The tools are LangGraph, Pipecat and LiveKit.",
+    source: EXPERIENCE,
+    next: ["rezolve", "skills-ai"],
+  },
+  {
+    id: "scenecoding",
+    question: "What did Tanish do at SceneCoding?",
+    asks: ["scenecoding", "job at scenecoding", "scenecoding techstack", "bangalore job", "client work at scenecoding"],
+    about: "scenecoding",
+    text: "Tanish was a full stack developer at SceneCoding from August to December 2025. They built applications with React, Nest JS and Postgres, and worked directly with clients on what they needed.",
+    source: EXPERIENCE,
+    next: ["celebal", "experience"],
+  },
+  {
+    id: "celebal",
+    question: "What did Tanish do at Celebal?",
+    asks: ["celebal", "celebal technologies internship", "react internship", "analytics dashboard internship"],
+    about: "celebal",
+    text: "Tanish was a React intern at Celebal Technologies in June and July 2025. They built parts of an AI analytics dashboard with live data, and cut its load time by thirty percent.",
+    source: EXPERIENCE,
+    next: ["carbon-crunch", "experience"],
+  },
+  {
+    id: "carbon-crunch",
+    question: "What did Tanish do at Carbon Crunch?",
+    asks: ["carboncrunch", "carboncrunch internship", "frontend internship", "sustainability reporting internship"],
+    about: "carboncrunch",
+    text: "Tanish was a frontend intern at Carbon Crunch from March to May 2025. They designed more than fifteen pages, and built dashboards and over twenty reusable React components.",
+    source: EXPERIENCE,
+    next: ["celebal", "freelance"],
+  },
+  {
+    id: "freelance",
+    question: "Has Tanish freelanced?",
+    asks: ["freelance", "freelance work", "freelancer", "step to success", "ayasyaeco", "client websites", "first job", "did tanish build websites for clients", "self employed"],
+    text: "Tanish built custom websites for AyasyaEco in 2023, and delivered websites and web apps for clients with Step to Success in 2024.",
+    source: EXPERIENCE,
+    next: ["experience", "availability"],
+  },
+];

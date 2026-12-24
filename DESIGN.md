@@ -1,0 +1,129 @@
+# Design
+
+The look of tanishsen.com. New work follows this file. If something new needs to break a rule, change the rule here first.
+
+## The idea
+
+Code and design played like music. The page is a record at night: near-black ground, navy light, small amber accents.
+One record runs through the whole site. It turns in the hero, comes out of its sleeves in Projects, rolls down the line
+in Experience and is what the drawing in Approach turns into.
+
+## The home page
+
+Header with the "tanish" wordmark and its four sound bars, then:
+
+1. Hero: "Canvas Meets Code" as large as the page, the record with my photo, the two italic lines, who I am, two buttons
+2. The line of phrases. It moves when you scroll and stands still when you stop
+3. About: "The Design Behind the Dev", with what is playing now and My Philosophy
+4. Projects: "Digital Compositions", four sleeves in a crate and a list of the rest
+5. Agents: "Agents in Concert"
+6. Experience: "Experience Snapshot" and Achievements
+7. Skills: "Technical Symphony", with where I used each tool
+8. Approach: "From Rough Take to Record", one line drawn four times
+9. Contact: "Let's Compose Together", and the footer
+
+These titles and the hero's words stay. A section earns its place by saying something the others do not.
+
+## Colour
+
+| Use | Light | Dark |
+|---|---|---|
+| Ground | white | zinc-950 |
+| Card | white, zinc-200 border | zinc-900, zinc-800 border |
+| Text | zinc-900, zinc-700 | zinc-100, zinc-300 |
+| Quiet text | zinc-600 | zinc-400 |
+| Navy (`primary`, `secondary`) | #273281, #3d468b | the same, used as fills |
+| Contact | #1e2866, white text | the same |
+| Navy as text | `text-primary` | `text-indigo-300` |
+| Amber (`accent`) | #e6a817 | #e6a817 |
+
+- Navy text on zinc-950 is too dark to read. Use indigo-300 for text and indigo-400 for lines in dark mode.
+- No gradient text and no glow. Color sits in one word, one line or one small mark.
+- Amber is for one small thing at a time: the needle, a note, the line under the open section. Never a large fill. The
+  bars at the end of the page are the one place with more of it.
+- A flow step uses its own five colors, see below. Nothing else does.
+
+## Type
+
+Two voices. **Geist** says what a thing is. **Newsreader italic** (`font-voice`) is me talking: the hero's two lines, the
+couplet in Experience, My Philosophy and the last line. Nothing else is set in it, and never one word inside a Geist line.
+
+| Class | Where | Size |
+|---|---|---|
+| `.display` | The hero only | The first line fills the page |
+| `.section-heading` | Section and page titles, left aligned | 2.5 to 5.25rem, tight |
+| `.title` | A project, a job, a step | 1.5 to 2.25rem |
+| `.lede` | The first words of a section | 1.25 to 1.625rem |
+| body | Everything else | 1rem to 1.125rem, zinc-700 / zinc-300 |
+| `.note` | Dates, labels, captions | 0.875rem, zinc-600 / zinc-400 |
+
+Small text is never under 12px. Text people need to read is 14px or more. Labels are in sentence case.
+
+## Space and shape
+
+- Content sits in `.wrap`: 96rem wide at most, with the same side padding as the header.
+- A section has `.section` space above and below (6 to 11rem). Space and a change of layout part two sections. No divider,
+  no pill above a title, no bar under it.
+- Two sections in a row never share a layout.
+- Hairlines before cards. A card is for a thing you can pick up: a sleeve, a flow, the player.
+- Corners: `rounded-lg` for sleeves and pictures, `rounded-2xl` for flow cards, pills for buttons and tags only.
+- Buttons: the main one is solid navy, the second an outline. See `components/ui/button.tsx`. Every target is 44px or more.
+
+## Motifs
+
+For the page itself, not for graphs or the orb: the record, its needle, the amber bars. Starting the record or spinning it
+by hand lets three notes out. There are no other music signs.
+
+## Motion
+
+Movement explains something or answers someone. If it does neither, it goes.
+
+- **Timing.** 160 to 240ms for an answer to a press or a pointer, 700 to 1100ms for an entrance. Everything enters with
+  `--ease-out` and moves on screen with `--ease-in-out`.
+- **Page load** is CSS alone, so it starts with the first paint: the words rise line by line, the record arrives, the
+  needle drops, the bars start.
+- **Scroll** is GSAP, in `components/motion`. Titles rise out of a mask, blocks follow, pictures open. Each scene is a
+  function that finds its elements by a `data-` attribute. Sections stay server components.
+- What is on screen when the script arrives is never hidden. Without JavaScript the whole page is there.
+- **Nothing loops** except the record and its bars, and pressing the record stops both. Loops off screen are paused.
+- Transform, opacity and clip-path only. No scroll listeners: ScrollTrigger or IntersectionObserver.
+- With reduced motion, show the end state. The record waits until it is pressed.
+- Sound never starts by itself.
+
+## Flow graphs
+
+`components/flow` draws every graph, and the studio uses the same parts. The cards and the canvas follow
+[Flowchart](https://21st.dev/@shehryarali8709/components/flowchart) by shehryarali8709. The run, the tools in a card and
+the list for phones follow [Agent Graph](https://21st.dev/@algorizetech/components/avara-agent-graph) by algorizetech.
+Colors and type are this site's own.
+
+- A flow runs from top to bottom around the middle of a dotted canvas (`flow-canvas`): dots every 22px, zinc-50 or zinc-950.
+- A step is one card, `rounded-2xl`: a 40px tile with an icon, the name, and what it does in a few words. A tag above its
+  corner says the kind. Tools it asks are small chips in the card.
+- The icon shows what the step is about: a train, a plane, a stamp (`lib/flow/icons.ts`). No robots, no sparkles.
+- Five colors, each with one meaning: violet for people, blue for agents, amber for decisions, emerald for results and zinc
+  for plain code. They only color the tag and the tile.
+- Lines are 1.5px and gray. They bend above the tag of the next card and never run behind a card or across each other.
+  `lib/flow/layout.test.ts` checks that. Only a line that goes back has an arrow head. A condition is a small pill on its line.
+- In a run the line to the next step fills with navy. The step it reaches says "Working", the ones behind it get a check.
+  No notes and no sound bars here.
+- On a wide screen the words and the play button stay in view beside the graph. Under 724px the graph is a list with a rail
+  on the left. Steps that others pass hang on the rail.
+
+## The orb
+
+A glass ball with colored smoke inside and a face on the front (`components/orb/shader.ts`). It has its own colors: sky and
+indigo above, rose and amber below. No music on it.
+
+- **The face says what it does.** At rest it breathes, blinks and looks around. Listening: wide eyes and rings that go out.
+  Thinking: it looks up, the smoke turns fast and two lights run round it. Speaking: the mouth. Failed: pale and sad.
+- **The mouth follows the voice.** The browser says when each word starts, and `lib/orb/mouth.ts` turns its letters into
+  mouth shapes. If a voice does not report words, they are worked out from its pace.
+- **It reacts.** The eyes follow the pointer, the finger and what is typed. It gives way when pressed, stretches when
+  pulled and blushes when stroked. A pull is play and does not press the button.
+- All of this moves on springs in `lib/orb/face.ts`. With reduced motion each state is one still picture.
+
+## Words
+
+First person, plain English, short sentences. Section titles may use a music word. Everything below the title says plainly
+what a thing does. No invented numbers, clients or results.
