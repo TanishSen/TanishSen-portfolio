@@ -1,8 +1,10 @@
 import { cardiogram } from "./cardiogram";
+import { insight } from "./insight";
+import { technothon } from "./technothon";
 import type { Story } from "./types";
 
-/** Newest first. To add one: put its photos in public/stories/<slug>, write a file like cardiogram.ts and list it here. */
-export const stories: Story[] = [cardiogram];
+/** The first one is shown large. To add one: put its photos in public/stories/<slug>, write a file like cardiogram.ts and list it here. */
+export const stories: Story[] = [cardiogram, technothon, insight];
 
 export const findStory = (slug: string) => stories.find((s) => s.slug === slug);
 

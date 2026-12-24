@@ -143,11 +143,25 @@ export const cardiogram: Story = {
       ],
     },
     {
-      title: "Sixth of More Than 80 Teams",
+      id: "visit",
+      title: "A Sunday at Sunfox",
       text: [
-        "We did not win. We came sixth, and Jaagrav and Arpan took home two presentation awards.",
-        "We also got to visit Sunfox, a company in the same city that makes portable ECG devices. Its founder gave us a couple of hours on what it takes to turn a prototype into a product.",
+        "In Dehradun we met Rajat Jain, the founder of Sunfox. The company makes Spandan, a portable ECG device that was on Shark Tank India. Rajat once studied at Graphic Era, the university that hosted us.",
+        "We showed what we were building and were invited to the office. It was a Sunday, and we still got the full tour, and hours of advice on our idea. We left with a much clearer picture of what we can build.",
       ],
+      photos: [
+        photo(
+          "sunfox",
+          1002,
+          648,
+          "A selfie of five people in an office, with the signs of Sunfox behind them.",
+          "At Sunfox in Dehradun. The writing is mirrored because it is a selfie",
+        ),
+      ],
+    },
+    {
+      title: "Sixth of More Than 80 Teams",
+      text: ["We did not win. We came sixth, and Jaagrav and Arpan took home two presentation awards."],
       photos: [
         photo(
           "team",

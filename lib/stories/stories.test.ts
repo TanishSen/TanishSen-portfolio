@@ -6,8 +6,8 @@ import type { Photo, Story } from "./types";
 
 const photosOf = (s: Story): Photo[] => [
   s.cover,
-  s.detail,
-  ...s.chapters.flatMap((c) => [...c.photos, ...(c.parts ? [c.parts.photo] : [])]),
+  ...(s.detail ? [s.detail] : []),
+  ...s.chapters.flatMap((c) => [...c.photos, ...(c.video ? [c.video.picture] : []), ...(c.parts ? [c.parts.photo] : [])]),
   ...s.strip,
 ];
 

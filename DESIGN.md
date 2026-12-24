@@ -71,6 +71,10 @@ a story are in `lib/stories`, the files in `public/stories`.
   No strangers' faces.
 - A quote is word for word, with the name of who wrote it and a link to it. It is set in Geist: `font-voice` is only me.
 - The heart curve under the title of Cardiogram is the one drawing on a story page. Another story gets its own, or none.
+- The first story in the list is shown large, with a second photo and a company's words. The others follow as cards, two in a row.
+- A video stands next to the words like a photo: light gray frame, a picture from the app, a dark play button, title and
+  length. Nothing is asked from YouTube before the press.
+- A person's part is only written down where it is known. A name links to their own page if they shared one.
 
 ## Space and shape
 

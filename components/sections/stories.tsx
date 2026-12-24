@@ -1,9 +1,11 @@
 import Link from "next/link";
+import { StoryCards } from "@/components/stories/card";
 import { StoryFeature } from "@/components/stories/feature";
 import { Button } from "@/components/ui/button";
 import { stories } from "@/lib/stories";
 
 export function StoriesSection() {
+  const [first, ...others] = stories;
   return (
     <div className="wrap">
       <div className="mb-14 flex flex-wrap items-end justify-between gap-x-10 gap-y-6 md:mb-20">
@@ -19,7 +21,8 @@ export function StoriesSection() {
           </Button>
         </div>
       </div>
-      <StoryFeature story={stories[0]} />
+      <StoryFeature story={first} />
+      <StoryCards stories={others} className="mt-24 md:mt-36" />
     </div>
   );
 }

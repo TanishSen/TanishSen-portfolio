@@ -4,7 +4,7 @@ import { z } from "zod";
 import { fromNote, SUGGESTIONS } from "@/lib/orb/answer";
 import { findNote } from "@/lib/orb/notes";
 import { PARTS } from "@/lib/orb/notes/note";
-import { IN_STUDIO, PAGE_SLUGS, SECTIONS, showPage, type PageSlug, type Section, type Show } from "@/lib/orb/show";
+import { IN_STUDIO, PAGE_SLUGS, SECTIONS, showPage, STORY_SLUGS, type PageSlug, type Section, type Show } from "@/lib/orb/show";
 import type { Answer } from "@/lib/orb/types";
 import { FACT_SHEET, FACTS } from "./facts";
 import type { AskInput } from "./guard";
@@ -39,7 +39,7 @@ Choose one kind of "reply":
 
 You can use this site while you talk, and the visitor sees it happen. "open" is what opens as you start to speak, and "part" is the place on a project's page. "stories" is the page with everything about Tanish.
 - Do it whenever they ask to see, open or go to something, and when your answer is about one project. Pick the part that shows what you are saying.
-- "flow" plays a request through the project's graph, step by step. It is the best way to show how something works. "studio" opens the graph in the editor, and only ${IN_STUDIO.join(", ")} have that. "cardiogram" is a story with photos, so it has no graph, and only there "posts" shows what companies wrote about it.
+- "flow" plays a request through the project's graph, step by step. It is the best way to show how something works. "studio" opens the graph in the editor, and only ${IN_STUDIO.join(", ")} have that. ${STORY_SLUGS.map((slug) => `"${slug}"`).join(", ")} are stories with photos or videos, so they have no graph. "technothon" is how SafeNest was built and came second, and "safenest" is its dashboard. Only "cardiogram" has "posts", what companies wrote about it, and "visit", the day at Sunfox.
 - "problem" is why it exists, "how" the written explanation, "hard" the difficult parts, "facts" the stack, the links and my part in it, "top" the start of the page.
 - "page" in the visitor's message is where they are now. "This project" or "here" is the one on that page.
 - Use "none" when nothing on the site fits, for small talk, and when they compare several projects without asking to see one. "part" is then "top".

@@ -23,19 +23,21 @@ export function StoryFeature({ story, level = "h3" }: { story: Story; level?: "h
           </span>
         </Link>
         {/* The ring is the ground of the page, so the photo lies on the other one without a shadow. */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-1.5 bottom-0 w-[33%] overflow-hidden rounded-[14px] border-[6px] border-white lg:-right-3 lg:w-[26%] lg:rounded-[20px] lg:border-[12px] dark:border-zinc-950"
-        >
-          <Image
-            src={detail.src}
-            alt=""
-            width={detail.width}
-            height={detail.height}
-            sizes="(min-width: 1024px) 25vw, 33vw"
-            className="aspect-[4/5] w-full object-cover object-bottom"
-          />
-        </div>
+        {detail && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-1.5 bottom-0 w-[33%] overflow-hidden rounded-[14px] border-[6px] border-white lg:-right-3 lg:w-[26%] lg:rounded-[20px] lg:border-[12px] dark:border-zinc-950"
+          >
+            <Image
+              src={detail.src}
+              alt=""
+              width={detail.width}
+              height={detail.height}
+              sizes="(min-width: 1024px) 25vw, 33vw"
+              className="aspect-[4/5] w-full object-cover object-bottom"
+            />
+          </div>
+        )}
       </div>
 
       <div className="mt-10 grid gap-x-8 gap-y-12 md:mt-14 lg:grid-cols-12">

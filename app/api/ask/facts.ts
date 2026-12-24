@@ -4,6 +4,7 @@ import { findNote, NOTES, type Note } from "@/lib/orb/notes";
 import type { Answer } from "@/lib/orb/types";
 import { alsoUsed, coursework, crafts, design, milestones, mobile, repositories } from "@/lib/profile";
 import { stories } from "@/lib/stories";
+import type { Person } from "@/lib/stories/types";
 import { allProjects } from "@/lib/work/projects";
 
 /** Everything the model may say about me, by id: the notes, and the longer texts of the pages. All of it is public on this site. */
@@ -35,11 +36,13 @@ const pages: [string, Fact][] = [
     ];
   }),
   ...stories.map((story): [string, Fact] => {
-    const { slug, title, tagline, summary, when, where, team, part, posts, chapters } = story;
+    const { slug, title, tagline, summary, when, where, team, part, thanks = [], posts, chapters } = story;
+    const people = (list: Person[]) => list.map(({ name, did }) => (did ? `${name}, ${did}` : name)).join("; ");
     const text = [
       `${title} (${when}, ${where}). ${tagline}. ${summary}`,
-      `The team: ${team.map(({ name, did }) => `${name}, ${did}`).join("; ")}.`,
-      `My part: ${part}`,
+      `The team: ${people(team)}.`,
+      ...(part ? [`My part: ${part}`] : []),
+      ...(thanks.length ? [`Thanks to: ${people(thanks)}.`] : []),
       ...posts.map(({ by, who, quote }) => `${by} (${who.toLowerCase()}) wrote about it on LinkedIn: ${quote}`),
       ...chapters.map((c) => `${c.title}: ${[...c.text, ...(c.parts?.list.map((p) => `${p.name}, ${p.text}.`) ?? [])].join(" ")}`),
     ];

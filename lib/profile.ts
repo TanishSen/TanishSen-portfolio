@@ -49,7 +49,7 @@ export const repositories: Repository[] = [
 
 export const mobile = [
   "Flutter: BackPAC, with live voice calls and a trip history.",
-  "React Native: HydroSync, SeeThrough, and an AI image recognition app for Smart India Hackathon 2024.",
+  "React Native: HydroSync and SeeThrough. InSight, the team's app for Smart India Hackathon 2024, is React Native too.",
 ];
 
 /** What my skills are based on, where the skills list alone does not say it. */
@@ -113,8 +113,11 @@ export const crafts: Craft[] = [
   },
   {
     name: "Mobile apps",
-    text: "Flutter for BackPAC. React Native for HydroSync, which switches a motor over Bluetooth, and for our Smart India Hackathon entry.",
-    links: [{ label: "BackPAC", href: "/work/backpac" }],
+    text: "Flutter for BackPAC. React Native for HydroSync, which switches a motor over Bluetooth, and for InSight, our Smart India Hackathon entry.",
+    links: [
+      { label: "BackPAC", href: "/work/backpac" },
+      { label: "InSight", href: "/stories/insight" },
+    ],
   },
   {
     name: "UI design",
@@ -131,7 +134,7 @@ export const crafts: Craft[] = [
     text: "A wearable ECG, Bluetooth bands for a hospital, and a recorder for a small camera board that finds objects in its pictures.",
     links: [
       { label: "Cardiogram", href: "/stories/cardiogram" },
-      { label: "SafeNest", href: "/work/safenest" },
+      { label: "SafeNest", href: "/stories/technothon" },
     ],
   },
   {
@@ -145,6 +148,6 @@ export const crafts: Craft[] = [
 export const milestones = [
   { when: "2025", what: "2nd place at Technothon with SafeNest" },
   { when: "May 2025", what: "6th of more than 80 teams at TechSprint with Cardiogram" },
-  { when: "Sep 2024", what: "Selected at national level in Smart India Hackathon" },
+  { when: "Sep 2024", what: "Selected at national level in Smart India Hackathon with InSight" },
   { when: "2022 to 2026", what: "B.Tech in Computer Science and Engineering (AI), Techno India University" },
 ];

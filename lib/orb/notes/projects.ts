@@ -21,6 +21,8 @@ const logoMaker = page("logo-maker", "logo-maker", "logomaker");
 const orrery = page("orrery", "Orrery", "orrery");
 const dot = page("dot", ".doT", "dotbot");
 const safenest = page("safenest", "SafeNest", "safenest");
+const technothon = { about: "technothon", source: { label: "SafeNest at Technothon", href: "/stories/technothon" } } as const;
+const insight = { about: "insight", source: { label: "InSight", href: "/stories/insight" } } as const;
 
 const cardiogram = { about: "cardiogram", source: { label: "Cardiogram", href: "/stories/cardiogram" } } as const;
 
@@ -292,7 +294,7 @@ export const projectNotes: Note[] = [
     question: "What is SafeNest?",
     asks: [...what("safenest"), ...status("safenest"), "newborn safety", "baby safety", "hospital dashboard", "hospital project"],
     text: "SafeNest is a newborn safety system with cards and Bluetooth bands that won second place at Technothon 2025. Tanish built the hospital dashboard, which is a prototype on sample data.",
-    next: ["safenest-how", "achievements"],
+    next: ["safenest-how", "technothon"],
   },
   {
     ...safenest,
@@ -345,6 +347,40 @@ export const projectNotes: Note[] = [
     part: "posts",
     asks: ["seeed studio", "seeed studio post", "upside down labs", "upside down labs post", "who shared cardiogram", "did a company notice cardiogram", "linkedin post about cardiogram", "biggest achievement"],
     text: "Seeed Studio makes the board inside it. They shared Cardiogram on LinkedIn and wrote that it shows how far purpose and teamwork can go. Upside Down Labs, who make the sensor, wrote about it too.",
-    next: ["cardiogram-how", "achievements"],
+    next: ["cardiogram-how", "cardiogram-sunfox"],
+  },
+  {
+    ...cardiogram,
+    id: "cardiogram-sunfox",
+    question: "Who did the team meet at Sunfox?",
+    part: "visit",
+    asks: ["sunfox", "sunfox visit", "rajat jain", "spandan", "shark tank", "shark tank india", "founder of sunfox"],
+    text: "Rajat Jain, the founder. Sunfox makes Spandan, a portable heart monitor that was on Shark Tank India. The Cardiogram team got a tour of the office on a Sunday, and hours of advice.",
+    next: ["cardiogram", "cardiogram-hard"],
+  },
+  {
+    ...technothon,
+    id: "technothon",
+    question: "How did Technothon go?",
+    asks: ["technothon", "second place at technothon", "technothon 2025", "what happened at technothon", "who was in the technothon team", "who worked on technothon", "technothon photos"],
+    text: "Tanish and four friends came second with SafeNest. Their team was called 404 Brain Not Found, and they showed a band, a hub and a live dashboard for newborns in a hospital.",
+    next: ["technothon-how", "safenest"],
+  },
+  {
+    ...technothon,
+    id: "technothon-how",
+    question: "How does the SafeNest band work?",
+    part: "how",
+    asks: [...how("technothon"), "safenest band", "safenest hub", "how do the safenest bands work", "how does safenest know the distance"],
+    text: "The band sends a Bluetooth signal, and a hub works out how far away it is from how strong the signal is. If a baby is taken too far, or the band is tampered with, parents and staff get a message.",
+    next: ["safenest-how", "technothon"],
+  },
+  {
+    ...insight,
+    id: "insight",
+    question: "What is InSight?",
+    asks: [...what("insight"), "insight", "insight team", "app for blind people", "app for visually impaired people", "image description app", "app that describes pictures", "insight video"],
+    text: "InSight is an app that describes pictures to people who can't see them, and answers questions about them by voice. Tanish's team was selected with it at national level in Smart India Hackathon. The page has two videos.",
+    next: ["achievements", "mobile"],
   },
 ];

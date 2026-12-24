@@ -383,6 +383,7 @@ export const otherProjects: Project[] = [
     stack: ["React", "Vite", "Tailwind CSS", "Recharts", "Web Bluetooth (JavaScript version)"],
     links: [
       { label: "Live demo, JavaScript version", href: "https://safe-nest-dashboard.vercel.app" },
+      { label: "The story, with photos", href: "/stories/technothon" },
       { label: "React version on GitHub", href: "https://github.com/TanishSen/SafeNest" },
       { label: "JavaScript version on GitHub", href: "https://github.com/TanishSen/SafeNest-Dashboard" },
     ],

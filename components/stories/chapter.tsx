@@ -2,12 +2,13 @@ import type { Chapter } from "@/lib/stories/types";
 import { cn } from "@/lib/utils";
 import { Parts } from "./parts";
 import { Picture } from "./picture";
+import { VideoFrame } from "./video";
 
-/** One part of a story. One photo stands next to the words, two share a row under them. */
+/** One part of a story. One photo or a video stands next to the words, two photos share a row under them. */
 export function StoryChapter({ chapter, flip }: { chapter: Chapter; flip?: boolean }) {
-  const { id, title, text, photos, parts } = chapter;
+  const { id, title, text, photos, video, parts } = chapter;
   const [first, second] = photos;
-  const isBeside = photos.length === 1;
+  const isBeside = photos.length === 1 || video !== undefined;
 
   return (
     <section id={id} className={cn("grid scroll-mt-28 gap-x-8 gap-y-10", isBeside && "lg:grid-cols-12 lg:items-center")}>
@@ -34,7 +35,8 @@ export function StoryChapter({ chapter, flip }: { chapter: Chapter; flip?: boole
       </div>
 
       {parts && <Parts parts={parts} />}
-      {isBeside && <Picture photo={first} sizes="(min-width: 1024px) 58vw, 100vw" className="lg:col-span-7" />}
+      {video && <VideoFrame video={video} className="lg:col-span-7" />}
+      {isBeside && first && <Picture photo={first} sizes="(min-width: 1024px) 58vw, 100vw" className="lg:col-span-7" />}
       {second && (
         <div className="grid items-start gap-x-8 gap-y-8 md:grid-cols-12">
           <Picture photo={first} sizes="(min-width: 768px) 58vw, 100vw" className="md:col-span-7" />

@@ -12,6 +12,8 @@ import { Trace } from "@/components/stories/trace";
 import { Button } from "@/components/ui/button";
 import { breadcrumbs, pageMetadata, storyArticle } from "@/lib/seo";
 import { findStory, shareImage, stories } from "@/lib/stories";
+import type { Person } from "@/lib/stories/types";
+import { cn } from "@/lib/utils";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -37,7 +39,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function StoryPage({ params }: Props) {
   const story = findStory((await params).slug);
   if (!story) notFound();
-  const { title, tagline, summary, when, where, team, part, cover, drawing, posts, chapters, strip, links } = story;
+  const { title, tagline, summary, when, where, team, part, thanks, cover, tallCover, drawing, posts, chapters, strip, links } = story;
 
   return (
     <PageShell>
@@ -63,8 +65,8 @@ export default async function StoryPage({ params }: Props) {
           photo={cover}
           priority
           sizes="(min-width: 1536px) 1424px, 100vw"
-          className="appear mt-4"
-          crop="aspect-[4/3] object-[50%_70%] md:aspect-[2/1]"
+          className={cn("appear", drawing ? "mt-4" : "mt-10 md:mt-14")}
+          crop={tallCover ? "aspect-video object-bottom" : "aspect-[4/3] object-[50%_70%] md:aspect-[2/1]"}
         />
 
         <dl id="facts" className="mt-12 grid scroll-mt-28 gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-12">
@@ -74,17 +76,18 @@ export default async function StoryPage({ params }: Props) {
             {where}
           </Fact>
           <Fact name="The team" className="lg:col-span-5">
-            <ul>
-              {team.map(({ name, did }) => (
-                <li key={name}>
-                  {name}: <span className="text-zinc-600 dark:text-zinc-400">{did}</span>
-                </li>
-              ))}
-            </ul>
+            <People people={team} />
           </Fact>
-          <Fact name="My part" className="sm:col-span-2 lg:col-span-4">
-            {part}
-          </Fact>
+          {part && (
+            <Fact name="My part" className="lg:col-span-4">
+              {part}
+            </Fact>
+          )}
+          {thanks && (
+            <Fact name="Thanks to" className="lg:col-span-5 lg:col-start-4">
+              <People people={thanks} />
+            </Fact>
+          )}
         </dl>
 
         {posts.length > 0 && (
@@ -115,9 +118,15 @@ export default async function StoryPage({ params }: Props) {
           <ul className="flex flex-wrap gap-x-8">
             {links.map(({ label, href }) => (
               <li key={href}>
-                <a href={href} target="_blank" rel="noopener noreferrer" className="link">
-                  {label}
-                </a>
+                {href.startsWith("/") ? (
+                  <Link href={href} className="link">
+                    {label}
+                  </Link>
+                ) : (
+                  <a href={href} target="_blank" rel="noopener noreferrer" className="link">
+                    {label}
+                  </a>
+                )}
               </li>
             ))}
           </ul>
@@ -127,6 +136,26 @@ export default async function StoryPage({ params }: Props) {
         </footer>
       </article>
     </PageShell>
+  );
+}
+
+function People({ people }: { people: Person[] }) {
+  const hasLinks = people.some((p) => p.href);
+  return (
+    <ul className={cn(hasLinks && "grid gap-x-6 sm:grid-cols-[auto_1fr]")}>
+      {people.map(({ name, did, href }) => (
+        <li key={name} className={cn(hasLinks && "flex min-h-11 items-center")}>
+          {href ? (
+            <a href={href} target="_blank" rel="noopener noreferrer" className="link">
+              {name}
+            </a>
+          ) : (
+            name
+          )}
+          {did && <span className="whitespace-pre text-zinc-600 dark:text-zinc-400">, {did}</span>}
+        </li>
+      ))}
+    </ul>
   );
 }
 

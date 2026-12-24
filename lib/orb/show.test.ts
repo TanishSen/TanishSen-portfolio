@@ -39,6 +39,9 @@ describe("asking to see something opens it at once", () => {
     ["open the cardio gram story", { href: "/stories/cardiogram" }],
     ["show me how Cardiogram works", { href: "/stories/cardiogram#how" }],
     ["show me the hard part of Cardiogram", { href: "/stories/cardiogram#hard" }],
+    ["show me the safe nest story", { href: "/stories/technothon" }],
+    ["open insight", { href: "/stories/insight" }],
+    ["open safenest", { href: "/work/safenest" }],
     ["go back to the home page", { href: "/" }],
     ["go back", { href: "back" }],
   ])("%s", (question, show) => expect(opens(question)).toEqual(show));

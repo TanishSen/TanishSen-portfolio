@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Breadcrumb } from "@/components/site/breadcrumb";
 import { JsonLd } from "@/components/site/json-ld";
 import { PageShell } from "@/components/site/page-shell";
+import { StoryCards } from "@/components/stories/card";
 import { StoryFeature } from "@/components/stories/feature";
 import { Button } from "@/components/ui/button";
 import { GITHUB_URL } from "@/lib/constants";
@@ -53,13 +54,10 @@ export default function StoriesPage() {
         <h2 id="live" data-title className="section-heading">
           Recorded Live
         </h2>
-        <ul className="mt-12 space-y-28 md:mt-16">
-          {stories.map((story) => (
-            <li key={story.slug}>
-              <StoryFeature story={story} />
-            </li>
-          ))}
-        </ul>
+        <div className="mt-12 md:mt-16">
+          <StoryFeature story={stories[0]} />
+        </div>
+        <StoryCards stories={stories.slice(1)} className="mt-24 md:mt-36" />
       </section>
 
       <section aria-labelledby="make" className="mt-28 md:mt-44">

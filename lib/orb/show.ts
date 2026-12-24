@@ -45,7 +45,7 @@ export type ProjectSlug = keyof typeof PROJECT_TOPICS;
 
 export const PROJECT_SLUGS = Object.keys(PROJECT_TOPICS) as ProjectSlug[];
 
-const STORY_TOPICS = { cardiogram: "cardiogram" } as const satisfies Record<string, Topic>;
+const STORY_TOPICS = { cardiogram: "cardiogram", technothon: "technothon", insight: "insight" } as const satisfies Record<string, Topic>;
 
 export type StorySlug = keyof typeof STORY_TOPICS;
 
@@ -74,7 +74,7 @@ export function showPage(slug: PageSlug, part: Part = "top"): Show {
   if (isStory(slug)) return { href: part === "top" || part === "studio" ? page : `${page}#${part === "flow" ? "how" : part}` };
   if (part === "studio" && IN_STUDIO.includes(slug)) return { href: `/studio?flow=${slug}` };
   if (part === "flow" || part === "studio") return { href: `${page}#flow`, play: slug };
-  return { href: part === "top" || part === "posts" ? page : `${page}#${part}` };
+  return { href: part === "top" || part === "posts" || part === "visit" ? page : `${page}#${part}` };
 }
 
 /** The project or story a visitor is looking at, from the address of the page. */

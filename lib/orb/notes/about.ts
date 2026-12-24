@@ -64,7 +64,7 @@ export const aboutNotes: Note[] = [
     id: "mobile",
     question: "Does Tanish build mobile apps?",
     asks: ["mobile apps", "phone apps", "can tanish do mobile apps", "app developer", "flutter apps", "react native apps", "hydrosync", "seethrough"],
-    text: "Yes. BackPAC is a Flutter app. In React Native they made HydroSync, which switches a motor over Bluetooth and warns about rain, and an image recognition app for Smart India Hackathon.",
+    text: "Yes. BackPAC is a Flutter app. In React Native they made HydroSync, which switches a motor over Bluetooth and warns about rain, and their team built InSight for Smart India Hackathon.",
     source: { label: "GitHub", href: GITHUB_URL },
     next: ["backpac", "hardware"],
   },
@@ -87,10 +87,10 @@ export const aboutNotes: Note[] = [
   {
     id: "achievements",
     question: "What has Tanish won?",
-    asks: ["achievements", "awards", "hackathons", "prizes", "did tanish win anything", "technothon", "smart india hackathon", "competitions", "accomplishments", "most proud of"],
-    text: "Tanish won second place at Technothon 2025 with SafeNest, a newborn safety system. Cardiogram, a wearable heart monitor, came sixth of more than eighty teams at TechSprint, and Seeed Studio shared it. In 2024 they were selected at national level in Smart India Hackathon.",
+    asks: ["achievements", "awards", "hackathons", "prizes", "did tanish win anything", "competitions", "accomplishments", "most proud of"],
+    text: "Tanish won second place at Technothon 2025 with SafeNest, a newborn safety system. Cardiogram, a wearable heart monitor, came sixth of more than eighty teams at TechSprint, and Seeed Studio shared it. In 2024 their team was selected at national level in Smart India Hackathon.",
     source: EXPERIENCE,
-    next: ["cardiogram", "stories"],
+    next: ["cardiogram", "technothon"],
   },
   {
     id: "stories",

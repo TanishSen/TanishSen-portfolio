@@ -11,6 +11,8 @@ export const TOPICS = [
   "dotbot",
   "safenest",
   "cardiogram",
+  "technothon",
+  "insight",
   "rezolve",
   "scenecoding",
   "celebal",
@@ -22,7 +24,7 @@ export type Topic = (typeof TOPICS)[number];
 export const isTopic = (word: string): word is Topic => (TOPICS as readonly string[]).includes(word);
 
 /** The parts of a project's page, by their id there. A story uses the same ids for the chapters that have one. "studio" opens its graph in the editor. */
-export const PARTS = ["top", "flow", "problem", "how", "hard", "facts", "studio", "posts"] as const;
+export const PARTS = ["top", "flow", "problem", "how", "hard", "facts", "studio", "posts", "visit"] as const;
 
 export type Part = (typeof PARTS)[number];
 

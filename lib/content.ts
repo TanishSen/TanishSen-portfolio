@@ -159,10 +159,12 @@ export const achievements: Achievement[] = [
   {
     title: "2nd place, Technothon 2025",
     detail: "SafeNest: an RFID and BLE newborn-safety system with a live hospital dashboard.",
+    href: "/stories/technothon",
   },
   {
     title: "Smart India Hackathon 2024",
-    detail: "Selected at national level; built an AI image recognition app with React Native.",
+    detail: "InSight: our team's app that describes pictures to people who cannot see them. Selected at national level.",
+    href: "/stories/insight",
   },
   {
     title: "B.Tech, Computer Science and Engineering (AI)",
