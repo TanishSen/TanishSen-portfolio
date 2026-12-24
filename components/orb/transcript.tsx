@@ -29,11 +29,23 @@ export function Transcript({ session, onAsk, onFollowLink }: Props) {
   useEffect(() => {
     const element = box.current;
     if (last?.from === "visitor") scroll.current.following = true;
-    if (!element || !scroll.current.following) return;
-    const question = element.querySelector("[data-newest]");
-    const offset = question ? question.getBoundingClientRect().top - element.getBoundingClientRect().top - 4 : 0;
-    const smooth = window.matchMedia("(prefers-reduced-motion: no-preference)").matches;
-    element.scrollTo({ top: element.scrollTop + offset, behavior: smooth ? "smooth" : "auto" });
+    if (!element) return;
+    const follow = (behavior: ScrollBehavior) => {
+      const question = element.querySelector("[data-newest]");
+      if (!question || !scroll.current.following) return;
+      const offset = question.getBoundingClientRect().top - element.getBoundingClientRect().top - 4;
+      if (offset > 0) element.scrollTo({ top: element.scrollTop + offset, behavior });
+    };
+    follow(window.matchMedia("(prefers-reduced-motion: no-preference)").matches ? "smooth" : "auto");
+    // The panel gets small after the answer has come. Before that there may be nothing to scroll.
+    let height = element.clientHeight;
+    const resized = new ResizeObserver(() => {
+      if (element.clientHeight === height) return;
+      height = element.clientHeight;
+      follow("auto");
+    });
+    resized.observe(element);
+    return () => resized.disconnect();
   }, [last?.id, last?.from]);
 
   return (

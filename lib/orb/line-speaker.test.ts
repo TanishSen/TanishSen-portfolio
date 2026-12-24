@@ -178,7 +178,7 @@ describe("the browser's voice takes over", () => {
     let arrive: (line: Line) => void = () => {};
     const { speaker, play, browser, handlers } = setUp(() => new Promise((resolve) => (arrive = resolve)));
     speaker.speak(TEXT, 0, handlers);
-    vi.advanceTimersByTime(5000);
+    vi.advanceTimersByTime(8000);
     expect(browser.speak).toHaveBeenCalledOnce();
     arrive(LINE);
     await settle();

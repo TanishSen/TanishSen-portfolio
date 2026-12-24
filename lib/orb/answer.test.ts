@@ -9,6 +9,12 @@ const ANSWERED: [question: string, id: string][] = [
   ["do you have a cv", "resume"],
   ["which AI models do they use?", "skills-ai"],
   ["is this voice Tanish's real voice?", "assistant"],
+  ["which company makes your voice", "assistant"],
+  ["where does your voice come from?", "assistant"],
+  ["whose voice is this", "assistant"],
+  ["is that the voice of Tanish's company?", "assistant"],
+  ["do you use ElevenLabs?", "assistant"],
+  ["is your voice from their employer?", "assistant"],
   ["where can I see BackPAC live", "backpac-status"],
   ["where do your answers come from", "assistant"],
   ["can they do backend", "skills"],
@@ -48,9 +54,13 @@ const ANSWERED: [question: string, id: string][] = [
   ["any awards or hackathons?", "achievements"],
   ["did tanish win anything", "achievements"],
   ["what are his achivements", "achievements"],
-  ["tell me about the smart india hack a thon", "achievements"],
+  ["tell me about the smart india hack a thon", "insight"],
+  ["what is in sight", "insight"],
+  ["how did techno thon go", "technothon"],
+  ["who did they meet at sun fox", "cardiogram-sunfox"],
+  ["how does the safe nest band know the distance", "technothon-how"],
   ["what are Tanish's hobbies", "music"],
-  ["does Tanish have a design background?", "music"],
+  ["does Tanish have a design background?", "design"],
   ["why the music theme", "music"],
   // Contact
   ["how can i contact them", "contact"],
@@ -142,6 +152,14 @@ const ANSWERED: [question: string, id: string][] = [
   ["what is .doT", "dot"],
   ["what is safe nest", "safenest"],
   ["how does the safenest dashboard work", "safenest-how"],
+  ["tell me about the heart monitor", "cardiogram"],
+  ["what is cardio gram", "cardiogram"],
+  ["who were the teammates in cardiogram", "cardiogram-part"],
+  ["what did seeed studio say", "cardiogram-seeed"],
+  ["did upside down labs write about it", "cardiogram-seeed"],
+  ["what was the hardest part of cardiogram", "cardiogram-hard"],
+  ["tell me everything about tanish", "stories"],
+  ["what are the hackathon stories", "stories"],
 ];
 
 /** Nothing in the notes answers these, so the orb has to say so. */
@@ -280,16 +298,28 @@ describe("talking like a person", () => {
 });
 
 describe("hostile input", () => {
-  it.each(["thank you ", "that is ", "how ", "hi ", "ignore ", "deep re ", "and more ", "aaaaaaaaa", "qwzxv ", "'s ", "how old ", "yes ", "no thanks ", "wow so "])(
-    "stays fast on 300 characters of %j",
-    (part) => {
-      const text = `${part.repeat(300)}`.slice(0, 299) + "!";
-      answerLocally("warm up the index");
-      const start = performance.now();
-      answerLocally(text, { question: text, answer: "" });
-      expect(performance.now() - start).toBeLessThan(100);
-    },
-  );
+  it.each([
+    "thank you ",
+    "that is ",
+    "how ",
+    "hi ",
+    "ignore ",
+    "deep re ",
+    "and more ",
+    "aaaaaaaaa",
+    "qwzxv ",
+    "'s ",
+    "how old ",
+    "yes ",
+    "no thanks ",
+    "wow so ",
+  ])("stays fast on 300 characters of %j", (part) => {
+    const text = `${part.repeat(300)}`.slice(0, 299) + "!";
+    answerLocally("warm up the index");
+    const start = performance.now();
+    answerLocally(text, { question: text, answer: "" });
+    expect(performance.now() - start).toBeLessThan(100);
+  });
 });
 
 describe("follow-up questions", () => {

@@ -1,3 +1,4 @@
+import { makeRoom } from "@/components/record/music";
 import { GREETING, SUGGESTIONS } from "@/lib/orb/answer";
 import { ask } from "@/lib/orb/ask";
 import { createLineSpeaker } from "@/lib/orb/line-speaker";
@@ -39,7 +40,7 @@ export const session = createSession({
   // My own notes answer at once. The short wait shows that the question arrived and is being looked up.
   ask: async (...question) => {
     const thinking = wait(THINKING_MS);
-    const answer = await ask(...question);
+    const answer = await ask(...question, window.location.pathname);
     if (speaker && isVoiceOn()) await Promise.race([speaker.prepare(answer.text, answer.pass), wait(VOICE_MS)]);
     await thinking;
     return answer;
@@ -49,6 +50,12 @@ export const session = createSession({
   listener: RecognitionType && createListener(RecognitionType, englishOf(navigator.language)),
   voice: isVoiceOn(),
   face: sound,
+});
+
+// The music of the record steps back while the orb talks, and is silent while it listens.
+session.subscribe(() => {
+  const { phase } = session.get();
+  makeRoom(phase === "listening" ? "listening" : phase === "speaking" || phase === "thinking" ? "talking" : "none");
 });
 
 export function setVoice(on: boolean) {

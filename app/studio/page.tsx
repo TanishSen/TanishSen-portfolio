@@ -19,12 +19,12 @@ export const metadata: Metadata = pageMetadata({
 
 export default function StudioPage() {
   return (
-    <PageShell className="max-w-[1600px] pt-28 max-sm:px-3">
+    <PageShell className="max-w-[1600px] pt-24 max-sm:px-3 md:pt-26">
       <JsonLd data={breadcrumbs([{ name: "Home", path: "/" }, { name: "Studio" }])} />
 
-      <header className="appear grid gap-x-8 gap-y-5 lg:grid-cols-12 lg:items-end">
-        <h1 className="section-heading lg:col-span-7">Compose an Agent</h1>
-        <p className="text-lg text-pretty text-zinc-700 lg:col-span-5 dark:text-zinc-300">
+      <header className="appear grid gap-x-12 gap-y-3 lg:grid-cols-[auto_1fr] lg:items-end">
+        <h1 className="text-[clamp(2.25rem,1.6rem+2vw,3.5rem)] leading-none font-semibold tracking-[-0.045em] text-zinc-900 dark:text-white">Compose an Agent</h1>
+        <p className="max-w-2xl text-pretty text-zinc-700 dark:text-zinc-300">
           Open one of the agents I built, or start empty. Connect the steps, play a request through them, and take the graph home as
           LangGraph Python that runs.
         </p>

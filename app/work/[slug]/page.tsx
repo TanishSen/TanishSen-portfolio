@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { FlowPlayer } from "@/components/flow/flow-player";
+import { Breadcrumb, WORK } from "@/components/site/breadcrumb";
 import { JsonLd } from "@/components/site/json-ld";
 import { PageShell } from "@/components/site/page-shell";
 import { Button } from "@/components/ui/button";
-import { Breadcrumb } from "@/components/work/breadcrumb";
 import { Facts } from "@/components/work/facts";
 import { Outro } from "@/components/work/outro";
 import { Story } from "@/components/work/story";
@@ -48,7 +48,7 @@ export default async function ProjectPage({ params }: Props) {
       <article>
         <header className="grid gap-x-8 gap-y-8 lg:grid-cols-12 lg:items-end">
           <div className="appear lg:col-span-7">
-            <Breadcrumb project={project.title} />
+            <Breadcrumb under={WORK} page={project.title} />
             <h1 className="section-heading mt-4">{project.title}</h1>
             <p className="lede mt-4">{project.tagline}</p>
           </div>
@@ -89,7 +89,7 @@ export default async function ProjectPage({ params }: Props) {
           <FlowPlayer flow={project.flow} editable={project.agents}>
             <h2
               id="flow"
-              className="text-[clamp(2rem,1.5rem+2vw,3.25rem)] leading-none font-semibold tracking-[-0.04em] text-balance text-zinc-900 dark:text-white"
+              className="scroll-mt-28 text-[clamp(2rem,1.5rem+2vw,3.25rem)] leading-none font-semibold tracking-[-0.04em] text-balance text-zinc-900 dark:text-white"
             >
               Follow One Request
             </h2>

@@ -3,8 +3,8 @@ import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import type { ReactElement, ReactNode } from "react";
 import { STEP_ICON } from "./flow/icons";
-import { CANVAS_WIDTH, heightOf, placeWide } from "./flow/layout";
-import { KIND_LABEL, type Flow, type NodeKind } from "./flow/types";
+import { CANVAS_WIDTH, HEAD_HEIGHT, placeWide, wordsOf } from "./flow/layout";
+import type { Flow, NodeKind } from "./flow/types";
 
 export const ogSize = { width: 1200, height: 630 };
 
@@ -100,43 +100,75 @@ export function projectPicture({ title, text, flow }: { title: string; text: str
             <path key={key} d={d} stroke={LINE} strokeWidth={1.75} />
           ))}
         </svg>
-        {placed.cards.map((card) => {
-          const { node, at, width } = card;
+        {placed.cards.map(({ node, shape, at, width, height, lines }) => {
           const Icon = STEP_ICON[node.icon];
           const { back, text: color } = KIND[node.kind];
+          const place = { position: "absolute", left: left + (at.x - width / 2) * scale, top: at.y * scale, width: width * scale } as const;
+          if (lines > 0) {
+            const isRequest = shape === "request";
+            return (
+              <div
+                key={node.id}
+                style={{
+                  ...place,
+                  height: height * scale,
+                  display: "flex",
+                  flexDirection: "column",
+                  justifyContent: "center",
+                  padding: "0 28px",
+                  borderRadius: isRequest ? "32px 32px 32px 7px" : "32px 32px 7px 32px",
+                  background: isRequest ? "#f4f4f5" : "#3a479e",
+                  color: isRequest ? "#18181b" : "#ffffff",
+                }}
+              >
+                <div style={{ display: "flex", alignItems: "center", fontSize: 16, fontWeight: 500, opacity: 0.75 }}>
+                  <div style={{ display: "flex", marginRight: 9 }}>{plain(<Icon size={18} strokeWidth={1.75} color={isRequest ? "#18181b" : "#ffffff"} />)}</div>
+                  {node.label}
+                </div>
+                <div style={{ fontSize: 21, fontWeight: 500, lineHeight: 1.45, marginTop: 5 }}>{isRequest ? `“${flow.example}”` : wordsOf(flow, node)}</div>
+              </div>
+            );
+          }
+          const isSlim = height < 60;
           return (
             <div
               key={node.id}
-              style={{ position: "absolute", left: left + (at.x - width / 2) * scale, top: (at.y - 30) * scale, width: width * scale, display: "flex", flexDirection: "column", alignItems: "flex-start" }}
+              style={{
+                ...place,
+                height: height * scale,
+                display: "flex",
+                justifyContent: shape === "switch" ? "center" : "flex-start",
+                alignItems: "flex-start",
+                padding: `0 ${shape === "pill" ? 22 : 15}px`,
+                borderRadius: shape === "pill" || shape === "person" ? 60 : shape === "gate" ? 10 : 18,
+                background: shape === "pill" ? "#27272a" : "#18181b",
+                border: `1.5px solid ${shape === "pill" ? "#27272a" : shape === "gate" ? "#fbbf24" : "#3f3f46"}`,
+              }}
             >
-              <div style={{ display: "flex", alignItems: "center", height: 27, padding: "0 9px", borderRadius: 8, background: back, color, fontSize: 15, fontWeight: 700 }}>
-                {KIND_LABEL[node.kind]}
-              </div>
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "flex-start",
-                  width: "100%",
-                  height: heightOf(card) * scale,
-                  marginTop: 6,
-                  padding: 11,
-                  borderRadius: 18,
-                  background: "#18181b",
-                  border: "1px solid #3f3f46",
-                }}
-              >
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 45, height: 45, flexShrink: 0, borderRadius: 11, background: back }}>
-                  {plain(<Icon size={23} strokeWidth={1.75} color={color} />)}
+              <div style={{ display: "flex", alignItems: "center", height: Math.min(height, HEAD_HEIGHT) * scale - 3 }}>
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    width: isSlim ? 20 : 45,
+                    height: 45,
+                    flexShrink: 0,
+                    borderRadius: shape === "person" ? 45 : 12,
+                    background: isSlim ? "transparent" : back,
+                  }}
+                >
+                  {plain(<Icon size={isSlim ? 20 : 23} strokeWidth={1.75} color={isSlim ? "#e4e4e7" : color} />)}
                 </div>
                 <div style={{ display: "flex", flexDirection: "column", marginLeft: 13 }}>
-                  <div style={{ fontSize: 18, fontWeight: 700, lineHeight: 1.3, whiteSpace: "nowrap" }}>{node.label}</div>
-                  <div style={{ fontSize: 15, fontWeight: 500, lineHeight: 1.35, whiteSpace: "nowrap", color: "#a1a1aa" }}>{node.does}</div>
+                  <div style={{ fontSize: isSlim ? 16 : 18, fontWeight: 700, lineHeight: 1.3, whiteSpace: "nowrap" }}>{node.label}</div>
+                  {!isSlim && <div style={{ fontSize: 15, fontWeight: 500, lineHeight: 1.35, whiteSpace: "nowrap", color: "#a1a1aa" }}>{node.does}</div>}
                 </div>
               </div>
             </div>
           );
         })}
-        <div style={{ position: "absolute", left: 0, bottom: 0, width: window.width, height: 90, background: "linear-gradient(to top, #0c0c0e, rgba(12, 12, 14, 0))" }} />
+        <div style={{ position: "absolute", left: 0, bottom: 0, width: window.width, height: 48, background: "linear-gradient(to top, #0c0c0e, rgba(12, 12, 14, 0))" }} />
       </div>
     </>,
   );

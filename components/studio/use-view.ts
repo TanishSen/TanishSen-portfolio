@@ -8,6 +8,10 @@ import type { Graph, Point } from "@/lib/studio/types";
 export const READABLE = 0.86;
 export const SMALLEST = 0.3;
 
+/** The steps to add float over the bottom of the canvas. */
+const DOCK = 104;
+const hasDock = () => window.matchMedia("(min-width: 768px)").matches;
+
 const isStill = () => window.matchMedia(MOTION_REDUCED).matches;
 const glide = () => (isStill() ? 0 : 300);
 
@@ -21,15 +25,15 @@ export function useView(canvas: RefObject<HTMLElement | null>) {
     };
     return {
       /** Shows a graph that was just opened. */
-      open: (graph: Graph) => void flow.setViewport(viewOf(graph.steps, ...size(), READABLE)),
+      open: (graph: Graph) => void flow.setViewport(viewOf(graph.steps, ...size(), READABLE, hasDock() ? DOCK : undefined)),
       /** Shows everything, however small. */
-      fit: (graph: Graph) => void flow.setViewport(viewOf(graph.steps, ...size(), SMALLEST), { duration: glide() }),
+      fit: (graph: Graph) => void flow.setViewport(viewOf(graph.steps, ...size(), SMALLEST, hasDock() ? DOCK : undefined), { duration: glide() }),
       /** Moves to a card, unless it can be seen already. */
       bring: (point: Point) => {
-        const view = viewWith(point, flow.getViewport(), ...size());
+        const view = viewWith(point, flow.getViewport(), ...size(), hasDock() ? DOCK : 0);
         if (view) void flow.setViewport(view, { duration: glide() });
       },
-      sees: (point: Point) => viewWith(point, flow.getViewport(), ...size()) === null,
+      sees: (point: Point) => viewWith(point, flow.getViewport(), ...size(), hasDock() ? DOCK : 0) === null,
       middle: (): Point => {
         const { x, y, zoom } = flow.getViewport();
         const [width, height] = size();

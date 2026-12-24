@@ -36,43 +36,49 @@ export function useRun(flow: Flow, root: RefObject<HTMLElement | null>, { drawIn
   const [state, setState] = useState(IDLE);
   const [Engine, setEngine] = useState<Engine | null>(null);
   const controls = useRef<RunControls>(null);
-  /** Play was pressed before the engine was there. */
-  const wanted = useRef(false);
+  /** Play was pressed before the engine was there: the step to start from. */
+  const wanted = useRef<number | null>(null);
 
   const load = useCallback(() => {
     loadEngine().then(
       (engine) => setEngine(() => engine),
       () => {
         // The connection dropped. The graph stays as it is, and the next press tries again.
-        wanted.current = false;
+        wanted.current = null;
         setState(IDLE);
       },
     );
   }, []);
 
   useEffect(() => {
-    if (!Engine || !wanted.current) return;
-    wanted.current = false;
-    controls.current?.play();
+    const from = wanted.current;
+    if (!Engine || from === null) return;
+    wanted.current = null;
+    controls.current?.play(from);
   }, [Engine]);
 
-  const play = () => {
-    if (controls.current) return controls.current.play();
-    wanted.current = true;
-    setState({ step: -1, playing: true });
+  /** Starts again, or goes on from a step. */
+  const play = (from = 0) => {
+    if (controls.current) return controls.current.play(from);
+    wanted.current = from;
+    setState((s) => ({ ...s, playing: true }));
     load();
   };
 
-  const stop = () => {
-    wanted.current = false;
+  /** Holds the run at a step, with everything it has passed so far. */
+  const seek = (step: number) => {
+    wanted.current = null;
     controls.current?.stop();
-    setState(IDLE);
+    setState({ step, playing: false });
   };
+
+  /** Takes the marks of a run off the graph. */
+  const stop = () => seek(IDLE.step);
 
   const finishDrawing = () => controls.current?.finishDrawing();
 
   const engine = Engine && <Engine ref={controls} flow={flow} root={root} drawIn={drawIn} onState={setState} />;
-  return { ...state, play, stop, load, finishDrawing, engine };
+  return { ...state, play, seek, stop, load, finishDrawing, engine };
 }
 
 /** The nodes and edges a run has passed after `step` stops. */

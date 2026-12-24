@@ -8,8 +8,9 @@ const TIGHT_BELOW = 480;
 /**
  * Keeps the panel inside the part of the screen that can be seen. A phone's keyboard covers the
  * bottom of the page without resizing it, and only visualViewport knows about that.
+ * `aside` makes it small so the page can be seen.
  */
-export function useRoom(panel: RefObject<HTMLElement | null>) {
+export function useRoom(panel: RefObject<HTMLElement | null>, aside: boolean) {
   useEffect(() => {
     const element = panel.current;
     const view = window.visualViewport;
@@ -21,8 +22,8 @@ export function useRoom(panel: RefObject<HTMLElement | null>) {
       const covered = Math.max(0, window.innerHeight - view.height - view.offsetTop);
       element.style.setProperty("--room", `${view.height}px`);
       element.style.setProperty("--covered", `${covered}px`);
-      element.toggleAttribute("data-compact", view.height < COMPACT_BELOW);
-      element.toggleAttribute("data-tight", view.height < TIGHT_BELOW);
+      element.toggleAttribute("data-compact", aside || view.height < COMPACT_BELOW);
+      element.toggleAttribute("data-tight", aside || view.height < TIGHT_BELOW);
     };
     fit();
     view.addEventListener("resize", fit);
@@ -31,5 +32,5 @@ export function useRoom(panel: RefObject<HTMLElement | null>) {
       view.removeEventListener("resize", fit);
       view.removeEventListener("scroll", fit);
     };
-  }, [panel]);
+  }, [panel, aside]);
 }

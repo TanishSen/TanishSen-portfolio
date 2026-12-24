@@ -21,7 +21,7 @@ export function useEditor({ opening, setAddress }: OpeningProps) {
   const nameField = useRef<HTMLInputElement>(null);
   const view = useView(canvas);
   const isWide = useMedia("(min-width: 1024px)");
-  const hasPaletteRow = useMedia("(min-width: 768px)");
+  const hasDock = useMedia("(min-width: 768px)");
 
   const [state, dispatch] = useReducer(studioReducer, opening, (o) => startStudio(o.graph, o.before));
   const { now: graph, picked } = state;
@@ -108,7 +108,7 @@ export function useEditor({ opening, setAddress }: OpeningProps) {
         const after = before.picked?.type === "step" ? before.picked.id : openEnd(before.now)?.id;
         const { now, picked: added } = change(() => {
           dispatch({ type: "add", kind, after: at ? undefined : after, at: at ?? view.middle() });
-          if (hasPaletteRow) setTab("step");
+          if (hasDock) setTab("step");
           setPanelOpen(true);
         });
         const step = added?.type === "step" ? findStep(now, added.id) : undefined;
@@ -140,7 +140,7 @@ export function useEditor({ opening, setAddress }: OpeningProps) {
       share: async () => say(await copyLink(latest.current.now)),
       say,
     } satisfies Partial<StudioValue>;
-  }, [change, dismiss, hasPaletteRow, isWide, keepFocus, say, view]);
+  }, [change, dismiss, hasDock, isWide, keepFocus, say, view]);
 
   const studio: StudioValue = {
     graph,
@@ -181,7 +181,7 @@ export function useEditor({ opening, setAddress }: OpeningProps) {
     notice,
     spoken,
     // The list of kinds is only in the panel when there is no row above the canvas.
-    tab: hasPaletteRow && tab === "add" ? ("step" as const) : tab,
+    tab: hasDock && tab === "add" ? ("step" as const) : tab,
     setTab,
     panelOpen,
     setPanelOpen,

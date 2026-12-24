@@ -9,14 +9,15 @@ import { useStudio } from "./studio-context";
 const chip =
   "border border-zinc-200 bg-white text-zinc-800 transition-[border-color,background-color,scale] duration-150 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 [@media(hover:hover)]:hover:border-primary dark:[@media(hover:hover)]:hover:border-indigo-400/60";
 
-/** One row above the canvas. Press a kind to add it after the picked step, or drag it to a place. */
-export function PaletteRow() {
+/** Floats over the bottom of the canvas. Press a kind to add it after the picked step, or drag it to a place. */
+export function PaletteDock() {
   const { add, graph } = useStudio();
   return (
-    <div role="group" aria-label="Add a step" className="flex flex-wrap items-center gap-2 border-b border-zinc-200 p-3 max-md:hidden dark:border-zinc-800">
-      <span aria-hidden="true" className="mr-1 text-sm font-medium text-zinc-600 dark:text-zinc-400">
-        Add a step
-      </span>
+    <div
+      role="group"
+      aria-label="Add a step"
+      className="absolute bottom-4 left-1/2 z-10 flex -translate-x-1/2 rounded-2xl border border-zinc-200 bg-white p-1.5 shadow-lg shadow-zinc-950/8 max-md:hidden dark:border-zinc-700 dark:bg-zinc-900 dark:shadow-black/40"
+    >
       {KINDS.map((kind) => (
         <button
           key={kind}
@@ -29,9 +30,9 @@ export function PaletteRow() {
             event.dataTransfer.effectAllowed = "copy";
           }}
           onClick={() => add(kind)}
-          className={cn(chip, "inline-flex h-11 cursor-grab items-center gap-2 rounded-xl pr-3.5 pl-2 text-sm font-medium")}
+          className="group flex w-16 cursor-grab flex-col items-center gap-1.5 rounded-xl pt-2 pb-1.5 text-xs font-medium text-zinc-700 transition-[background-color,scale] duration-150 active:scale-[0.96] disabled:pointer-events-none disabled:opacity-50 dark:text-zinc-300 [@media(hover:hover)]:hover:bg-zinc-100 dark:[@media(hover:hover)]:hover:bg-zinc-800"
         >
-          <StepTile kind={kind} className="size-7" />
+          <StepTile kind={kind} className="size-8 rounded-[0.5625rem] transition-transform duration-200 ease-out motion-safe:[@media(hover:hover)]:group-hover:-translate-y-0.5" />
           {KIND_LABEL[kind]}
         </button>
       ))}

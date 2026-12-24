@@ -3,8 +3,9 @@ import { isTopic } from "./note";
 /**
  * Turns a typed or spoken question into the few words that matter.
  *
- * Two made-up words stand for whole phrases, so "how does it work" does not look like a question about work:
- * "mechanism" (how something works) and "techstack" (what it is built with). The notes use them too.
+ * Three made-up words stand for whole phrases, so "how does it work" does not look like a question about work:
+ * "mechanism" (how something works), "techstack" (what it is built with) and
+ * "storypage" (the page with everything about Tanish). The notes use them too.
  */
 
 /** Names, fixed first. Speech recognition splits or mishears most of them. */
@@ -18,7 +19,11 @@ const NAMES: [RegExp, string][] = [
   [/\bpath[ -]?find(?:ing|er)\b(?: visuali[sz]er)?/g, "pathfinding"],
   [/\b(?:learn(?:ing)?|lens?)[ -]?scope\b/g, "learnscope"],
   [/\blogo[ -]?(?:maker|making|generator|skill)\b(?: skill)?/g, "logomaker"],
+  [/\btech?n?o[ -]?thons?\b|\bsafe[ -]?(?:nest|ness|net|next)(?: hackathon)? (?:story|photos?|team|teammates)\b|\b404 brain not found\b/g, "technothon"],
   [/\bsafe[ -]?(?:nest|ness|net|next)\b/g, "safenest"],
+  [/\bin[ -]?sight\b|\bsmart india hack ?a ?thon\b|\bdrishti(?:[ -]?x)?\b|\bs ?i ?h\b/g, "insight"],
+  [/\bsun ?fox\b/g, "sunfox"],
+  [/\b(?:cardi[oaey]|cardiac|card(?:io|ie)?|audio)[ -]?gra(?:m|ms|mme|nd|ham)\b/g, "cardiogram"],
   [/\b(?:h?or+[ae]r+y|or[ -]rery)\b/g, "orrery"],
   [/\bdo[ -]?t\b(?! com)(?: (?:t|chat ?bot|bot)\b)?/g, "dotbot"],
   [/\bre[sz]olved?(?: a ?i| eye)?\b/g, "rezolve"],
@@ -46,6 +51,7 @@ const NAMES: [RegExp, string][] = [
   [/\bmongo(?: ?db)?\b/g, "mongodb"],
   [/\bchat ?bots?\b/g, "chatbot"],
   [/\bhack ?a ?thons?\b/g, "hackathon"],
+  [/\bstories\b|\b(?:everything|all) (?:there is )?(?:about|on|to know about) (?:tanish|you|them|yourself)\b/g, "storypage"],
   [/\bb ?tech\b/g, "btech"],
   [/\bweb ?(?:site|page)s?\b|\bthis portfolio\b/g, "site"],
   [/\ba i\b/g, "ai"],

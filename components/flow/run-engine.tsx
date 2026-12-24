@@ -4,18 +4,20 @@ import { useImperativeHandle, useRef, type Ref, type RefObject } from "react";
 import { edgeKey } from "@/lib/flow/layout";
 import type { Flow } from "@/lib/flow/types";
 import { gsap, MOTION_OK, MOTION_REDUCED, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { carry } from "./carry";
 import type { RunState } from "./use-run";
 
 /** Seconds between one card and the next while a graph is drawn. */
 const BEAT = 0.08;
 /** Seconds a step works before the request moves on. */
-const WORK = 0.65;
+const WORK = 0.8;
+const WORK_STILL = 1;
 /** The graph never waits longer than this for the visitor to scroll on. */
 const LONGEST_WAIT = 1.2;
 
 export interface RunControls {
-  /** Plays one request through the flow. */
-  play: () => void;
+  /** Plays one request through the flow, from a step of its path on. */
+  play: (from: number) => void;
   stop: () => void;
   /** Skips to the finished graph if it is still being drawn. */
   finishDrawing: () => void;
@@ -32,7 +34,7 @@ interface RunEngineProps {
 
 /**
  * Moves the parts of an `AgentGraph`. It holds everything that needs GSAP, so `useRun` can load it
- * late. A light runs along each line on the path and the step it reaches starts to work. In the
+ * late. A packet runs along each line on the path, and the step it reaches starts to work. In the
  * list, and with reduced motion, the steps light up in turn and nothing travels.
  */
 export function RunEngine({ flow, root, drawIn, onState, ref }: RunEngineProps) {
@@ -69,34 +71,35 @@ export function RunEngine({ flow, root, drawIn, onState, ref }: RunEngineProps) 
     timeline.current = null;
   };
 
-  const play = contextSafe(() => {
+  const play = contextSafe((from: number) => {
     finishDrawing();
     stop();
     const map = visibleMap(root.current);
     if (!map) return;
     const still = window.matchMedia(MOTION_REDUCED).matches;
-    let step = 0;
+    const packet = still ? null : map.querySelector<SVGCircleElement>("[data-packet]");
+    const work = still ? WORK_STILL : WORK;
+    let step = from;
 
     const tl = gsap.timeline({
       // A run waits while its graph is off screen, so nobody misses the middle of it.
       scrollTrigger: { trigger: map, start: "top bottom", end: "bottom top", toggleActions: "play pause resume pause" },
       onComplete: () => onState({ step, playing: false }),
     });
-    tl.call(() => onState({ step: 0, playing: true }), undefined, 0);
-    tl.to({}, { duration: still ? 0.9 : WORK });
+    tl.call(() => onState({ step: from, playing: true }), undefined, 0);
+    tl.to({}, { duration: work });
 
-    flow.path.slice(1).forEach((id, i) => {
+    flow.path.forEach((id, next) => {
+      if (next <= from) return;
+      const i = next - 1;
       const key = edgeKey({ from: flow.path[i], to: id });
       const beam = still ? null : map.querySelector<SVGPathElement>(`[data-beam="${key}"]`);
-      if (beam) {
-        tl.set(beam, { visibility: "visible" });
-        tl.fromTo(beam, { drawSVG: "0%" }, { drawSVG: "100%", duration: gsap.utils.clamp(0.3, 0.7, beam.getTotalLength() / 260), ease: "power2.inOut" });
-      }
+      if (beam) carry(tl, beam, packet);
       tl.call(() => {
-        step = i + 1;
+        step = next;
         onState({ step, playing: true });
       });
-      tl.to({}, { duration: still ? 0.9 : WORK });
+      tl.to({}, { duration: work });
     });
     timeline.current = tl;
   });

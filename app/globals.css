@@ -120,6 +120,18 @@
     }
   }
 
+  /* The heart curve on a story page. */
+  @media (prefers-reduced-motion: no-preference) {
+    .trace {
+      stroke-dasharray: 1;
+      animation: trace 2600ms 500ms var(--ease-in-out) backwards;
+    }
+  }
+  @keyframes trace {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
   @keyframes rise {
     from {
       transform: translateY(105%);
@@ -173,16 +185,6 @@
       0 1.5rem 3rem -1rem rgb(0 0 0 / 0.45);
   }
 
-  @keyframes turn {
-    to {
-      transform: rotate(1turn);
-    }
-  }
-  @keyframes needle {
-    from {
-      transform: rotate(-26deg);
-    }
-  }
   @keyframes note {
     from {
       opacity: 0;
@@ -197,29 +199,26 @@
     }
   }
 
-  .turning {
-    animation: turn 22s linear infinite;
-  }
+  /* The needle rests beside the record, leans in when the record can be pressed, and comes down when it plays. */
   .needle {
     transform-origin: 78% 11%;
+    transform: rotate(-31deg);
     transition: transform 700ms var(--ease-in-out);
   }
-  .still .turning {
-    animation-play-state: paused;
-  }
-  .still .needle {
-    transform: rotate(-26deg);
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .record:not(.still) .needle {
-      animation: needle 1100ms 1000ms var(--ease-in-out) backwards;
+  @media (hover: hover) {
+    .record:not([data-on]):hover .needle {
+      transform: rotate(-24deg);
+      transition-duration: 300ms;
     }
-    .played .needle {
-      animation: none !important;
-    }
+  }
+  .record:not([data-on]):has(:focus-visible) .needle {
+    transform: rotate(-24deg);
+  }
+  .record[data-on] .needle {
+    transform: none;
   }
 
-  /* The four bars in the wordmark. They move while the record in the hero plays. */
+  /* The four bars in the wordmark. The music moves them while the record plays (components/record/bars.ts). */
   .bars {
     @apply text-accent flex h-4 items-end gap-0.5;
   }
@@ -230,17 +229,10 @@
     background: currentColor;
     transform-origin: bottom;
     transform: scaleY(var(--h));
+    transition: transform 400ms var(--ease-out);
   }
   html[data-record="on"] .bars > span {
-    animation: bar 900ms calc(var(--i) * -230ms) ease-in-out infinite alternate;
-  }
-  @keyframes bar {
-    from {
-      transform: scaleY(0.3);
-    }
-    to {
-      transform: scaleY(1);
-    }
+    transition: none;
   }
 
   /* How far down the page you are. Browsers without scroll timelines show no line. */
@@ -486,19 +478,18 @@
     }
   }
   .flow-canvas {
-    background: radial-gradient(
-        circle,
-        var(--color-zinc-300) 1px,
-        transparent 1.25px
-      )
-      center top / 22px 22px var(--color-zinc-50);
+    background: var(--color-zinc-50);
   }
   .dark .flow-canvas {
-    background-color: var(--color-zinc-950);
-    background-image: radial-gradient(
-      circle,
-      var(--color-zinc-800) 1px,
-      transparent 1.25px
-    );
+    background: var(--color-zinc-950);
+  }
+  .run-bar {
+    touch-action: pan-y;
+  }
+  .run-bar::-webkit-slider-thumb {
+    width: var(--thumb);
+  }
+  .run-bar::-moz-range-thumb {
+    width: var(--thumb);
   }
 }

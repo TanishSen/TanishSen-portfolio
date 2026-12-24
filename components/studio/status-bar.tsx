@@ -1,4 +1,4 @@
-import { CheckIcon, XIcon } from "lucide-react";
+import { CheckIcon, PlayIcon, SquareIcon, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { conditionOf, nameOf } from "@/lib/studio/graph";
 import { tell } from "@/lib/studio/playback";
@@ -13,24 +13,30 @@ export function StatusBar({ notice }: { notice: Notice | null }) {
   const { playback } = player;
   const open = playback?.phase === "ask" ? questions(graph, playback.run) : [];
 
+  const isPlaying = playback !== null && playback.phase !== "over";
+
   return (
     // Tall enough for a question, so nothing below it moves while a run is on. Buttons follow the
     // text, because the orb floats over the right side.
-    <div className={cn(STRIP_HEIGHT, "relative border-t border-zinc-200 px-4 py-3 text-sm text-zinc-600 dark:border-zinc-800 dark:text-zinc-400")}>
+    <div
+      className={cn(
+        STRIP_HEIGHT,
+        "relative flex gap-x-5 gap-y-3 border-t border-zinc-200 p-3 text-sm text-zinc-600 max-sm:flex-col sm:items-center dark:border-zinc-800 dark:text-zinc-400",
+      )}
+    >
+      <Button className="min-w-40 self-start" disabled={graph.steps.length === 0} onClick={isPlaying ? player.stop : player.play}>
+        {isPlaying ? <SquareIcon aria-hidden="true" /> : <PlayIcon aria-hidden="true" />}
+        {isPlaying ? "Stop" : playback ? "Play again" : "Play a request"}
+      </Button>
       {open.length > 0 ? (
         <Questions open={open} />
       ) : (
-        <div className="flex min-h-11 flex-wrap items-center gap-x-2 sm:flex-nowrap">
+        <div className="flex flex-wrap items-center gap-x-2 sm:min-h-11 sm:flex-nowrap">
           <p className="text-pretty max-sm:w-full">
             {playback ? (
               <Now {...tell(graph, playback)} />
             ) : (
-              (notice?.text ?? (
-                <>
-                  Example: “{graph.example || "…"}”
-                  <span className="mt-1 block xl:hidden">A run is a simulation. No model is called.</span>
-                </>
-              ))
+              (notice?.text ?? <>Example: “{graph.example || "…"}” This is a simulation. No model is called.</>)
             )}
           </p>
           {!playback && notice && <NoticeButtons notice={notice} />}

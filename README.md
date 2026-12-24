@@ -9,16 +9,19 @@ My portfolio: who I am, where I've worked, and the AI agents and apps I build.
 ## Stack
 
 Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS 4, Motion and GSAP. The studio uses React Flow and the
-voice orb can use the AI SDK. Hosted on Vercel.
+voice orb can think with Claude. Hosted on Vercel.
 
 ## What is on it
 
 - **Home**: the landing page.
 - **`/work`**: a page for every project, with a graph you can play. It shows one request moving through the system,
   then the problem, how it works and what was hard.
+- **`/stories`**: everything about me on one page, and the stories behind the work with their photos, such as Cardiogram,
+  a heart monitor we started building on a train.
 - **`/studio`**: an editor for agent graphs. Start from one of my projects or from an empty canvas, change it, run a
   pretend request and copy the LangGraph code. Nothing you make is sent to a server.
-- **The orb** in the bottom right corner: ask it about my work by typing or by voice, and it answers out loud.
+- **The orb** in the bottom right corner: ask it about my work by typing or by voice. It answers out loud, opens the
+  page it talks about and plays the graph there.
 - **`/orrery`**: my one-tap browser game.
 
 ## Run it
@@ -45,6 +48,7 @@ CI runs lint, typecheck, tests and build on every pull request and on every push
 |---|---|
 | Jobs, skills, achievements, how I work and which projects are the sleeves on the home page | [`lib/content.ts`](lib/content.ts) |
 | Project pages and their graphs | [`lib/work/agent-projects.ts`](lib/work/agent-projects.ts) and [`lib/work/other-projects.ts`](lib/work/other-projects.ts) |
+| Stories and their photos | [`lib/stories`](lib/stories) and [`public/stories`](public/stories) |
 | What the orb knows | [`lib/orb/notes`](lib/orb/notes) |
 | Links and the email address | [`lib/constants.ts`](lib/constants.ts) |
 | Project pictures, 1200x750 | `public/projects` |
@@ -59,11 +63,11 @@ date when you change its words.
 [`docs/search.md`](docs/search.md) is what to do so that people who search for my name find this site.
 [`docs/domains.md`](docs/domains.md) is how `backpac.tanishsen.com` and the other project addresses work.
 
-## The orb (optional model)
+## The orb (optional keys)
 
-Without any keys the orb answers from my notes. To let a model try the questions my notes do not answer, set `ORB_MODEL`
-to a `provider/model` name and `AI_GATEWAY_API_KEY` to a Vercel AI Gateway key. The model searches the same notes, and a
-reply that names none of them is dropped. Set a spending limit on the key.
+Without any keys the orb answers from my notes, in the browser. With `ANTHROPIC_API_KEY`, Claude thinks about each question
+and answers from the same facts, and the notes take over when it fails. With an ElevenLabs key and voice it speaks with a
+recorded voice. [`docs/orb.md`](docs/orb.md) has both. Set a spending limit on each key.
 
 ## Orrery and live play
 
@@ -95,6 +99,12 @@ REDIS_URL=... node node_modules/orrery/server/remove.js "the name"
 The "Currently Playing" card reads from Spotify through `app/api/now-playing`. Copy `.env.example` to
 `.env.local` and fill in a client id, a client secret and a refresh token with the
 `user-read-currently-playing` scope. Without them the card simply shows that nothing is playing.
+
+## The music
+
+The record on the home page plays "Canvas Meets Code", 80 seconds of music written in Python: `scripts/side-a.py` holds every
+note and computes every sound, so there is no license to keep. To play something else, put another file at
+`public/music/side-a.mp3` and set `LOOP` in `components/record/music.ts` to the part that repeats.
 
 ## Credits
 

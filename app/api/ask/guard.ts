@@ -1,11 +1,20 @@
 import { z } from "zod";
 
-/** Four turns of 300 + 600 characters and the question fit in this, also when every letter takes three bytes. */
-const MAX_BODY_BYTES = 16_000;
+/** Eight turns of 300 + 600 characters and the question fit in this, also when many letters take three bytes. */
+const MAX_BODY_BYTES = 24_000;
 
 const askSchema = z.strictObject({
   question: z.string().trim().min(1).max(300),
-  history: z.array(z.strictObject({ question: z.string().max(300), answer: z.string().max(600) })).max(4).default([]),
+  history: z
+    .array(z.strictObject({ question: z.string().max(300), answer: z.string().max(600) }))
+    .max(8)
+    .default([]),
+  /** The page the visitor is on, so "this project" means something. Anything odd counts as the home page. */
+  page: z
+    .string()
+    .max(60)
+    .regex(/^\/[a-z/-]*$/)
+    .catch("/"),
 });
 
 export type AskInput = z.infer<typeof askSchema>;
@@ -47,8 +56,11 @@ export async function readInput(request: Request): Promise<AskInput | "too large
   }
 }
 
-const WINDOW_MS = 60_000;
-const MAX_PER_WINDOW = 8;
+const MINUTE = 60_000;
+const HOUR = 60 * MINUTE;
+/** A talk by voice stays far below both. */
+const MAX_PER_MINUTE = 10;
+const MAX_PER_HOUR = 60;
 const MAX_VISITORS = 5_000;
 
 /**
@@ -56,20 +68,20 @@ const MAX_VISITORS = 5_000;
  *
  * What it does not cover: every server instance counts for itself and forgets when it restarts, so on Vercel
  * the real limit is higher. It does not stop someone with many addresses, and it puts no cap on the total
- * cost. Set a spending limit on the gateway key for that, and a firewall rule if the route is ever attacked.
+ * cost. Set a spending limit on the Claude and voice accounts for that, and a firewall rule if the route is ever attacked.
  */
 export function createRateLimit(now: () => number = Date.now) {
-  const calls = new Map<string, { count: number; since: number }>();
+  const visitors = new Map<string, number[]>();
   return function allow(visitor: string): boolean {
     const time = now();
-    const entry = calls.get(visitor);
-    if (entry && time - entry.since < WINDOW_MS) return ++entry.count <= MAX_PER_WINDOW;
-    if (calls.size >= MAX_VISITORS) {
-      for (const [key, { since }] of calls) if (time - since >= WINDOW_MS) calls.delete(key);
+    const recent = (visitors.get(visitor) ?? []).filter((at) => time - at < HOUR);
+    if (recent.length >= MAX_PER_HOUR || recent.filter((at) => time - at < MINUTE).length >= MAX_PER_MINUTE) return false;
+    if (!visitors.has(visitor) && visitors.size >= MAX_VISITORS) {
+      for (const [key, times] of visitors) if (time - times[times.length - 1] >= HOUR) visitors.delete(key);
       // Full of recent visitors: that many at once is not normal traffic, so new ones wait.
-      if (calls.size >= MAX_VISITORS) return false;
+      if (visitors.size >= MAX_VISITORS) return false;
     }
-    calls.set(visitor, { count: 1, since: time });
+    visitors.set(visitor, [...recent, time]);
     return true;
   };
 }

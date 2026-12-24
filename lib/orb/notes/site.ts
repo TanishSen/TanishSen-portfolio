@@ -1,3 +1,4 @@
+import { GITHUB_URL } from "@/lib/constants";
 import type { Note } from "./note";
 
 export const siteNotes: Note[] = [
@@ -26,6 +27,14 @@ export const siteNotes: Note[] = [
     next: ["logo-maker", "groundwork"],
   },
   {
+    id: "more-code",
+    question: "What other code has Tanish written?",
+    asks: ["other repos", "smaller projects", "small projects", "practice projects", "older projects", "early projects", "parking system", "school directory", "technothon website", "first projects"],
+    text: "Beyond the projects on this site there is a parking system in Flask that can't be booked twice, a school directory in React and MySQL, the website of the Technothon event, and small practice apps and Java exercises.",
+    source: { label: "GitHub", href: GITHUB_URL },
+    next: ["open-source", "hardware"],
+  },
+  {
     id: "studio",
     question: "What is the studio?",
     asks: ["studio", "flow studio", "flow", "flow editor", "flow graphs", "what are the graphs", "can i build my own flow", "draw an agent flow", "node editor", "play a flow", "edit the flows", "flow maps on this site", "make a graph", "can i play with the flows", "how do i make a flow"],
@@ -45,7 +54,7 @@ export const siteNotes: Note[] = [
     id: "assistant",
     question: "Are you a real person?",
     asks: ["are you real", "are you an ai", "are you a bot", "are you tanish", "am i talking to tanish", "who are you", "what are you", "how do you work", "what can you do", "what are you able to do", "what can i ask", "what can i ask you", "what do you know", "help", "is this an ai", "where do your answers come from", "answers", "are you chatgpt", "which model are you", "how does this orb work", "how does this assistant work", "what is your name", "orb", "can i trust you", "is this the real voice of tanish", "whose voice is this"],
-    text: "I'm a small program on Tanish's site, not a person and not Tanish, and my voice is made by a computer. I answer from written notes about their work, and I say so when something isn't in them.",
+    text: "I'm the assistant on Tanish's site, not a person and not Tanish, and my voice is made by a computer. I answer from notes about their work, sometimes with Claude, an AI, and I can open the pages I talk about.",
     source: { label: "Home page", href: "/" },
     next: ["who", "site"],
   },

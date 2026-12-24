@@ -1,12 +1,15 @@
 "use client";
 
-import { PlayIcon, SquareIcon } from "lucide-react";
+import { PauseIcon, PlayIcon } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { KIND_LABEL, type Flow } from "@/lib/flow/types";
+import { onCue } from "@/lib/flow/cue";
 import { cn } from "@/lib/utils";
 import { AgentGraph } from "./agent-graph";
+import { RunBar } from "./run-bar";
+import { useFollow } from "./use-follow";
 import { passedSoFar, useRun } from "./use-run";
 
 interface FlowPlayerProps {
@@ -44,6 +47,18 @@ export function FlowPlayer({ flow, editable = true, children, more, drawIn, clas
     return () => near.disconnect();
   }, [load]);
 
+  const follow = useFollow(root, run.step >= 0 ? flow.path[run.step] : null, run.playing);
+  const start = useRef(() => {});
+  useEffect(() => {
+    start.current = () => {
+      setPicked(null);
+      follow();
+      run.play();
+    };
+  });
+  useEffect(() => onCue(flow.id, () => start.current()), [flow.id]);
+
+  const isMidway = run.step >= 0 && run.step < flow.path.length - 1;
   const activeId = run.step >= 0 ? flow.path[run.step] : picked;
   const node = flow.nodes.find((n) => n.id === activeId);
 
@@ -59,12 +74,12 @@ export function FlowPlayer({ flow, editable = true, children, more, drawIn, clas
                 className="min-w-40"
                 onClick={() => {
                   setPicked(null);
-                  if (run.playing) run.stop();
-                  else run.play();
+                  if (run.playing) run.seek(run.step);
+                  else run.play(isMidway ? run.step : 0);
                 }}
               >
-                {run.playing ? <SquareIcon aria-hidden="true" /> : <PlayIcon aria-hidden="true" />}
-                {run.playing ? "Stop" : run.step >= 0 ? "Play again" : "Play a request"}
+                {run.playing ? <PauseIcon aria-hidden="true" /> : <PlayIcon aria-hidden="true" />}
+                {run.playing ? "Pause" : isMidway ? "Go on" : run.step >= 0 ? "Play again" : "Play a request"}
               </Button>
               {editable && (
                 <Button variant="outline" asChild>
@@ -72,18 +87,36 @@ export function FlowPlayer({ flow, editable = true, children, more, drawIn, clas
                 </Button>
               )}
             </div>
-            <p aria-live="polite" className="mt-5 min-h-12 text-pretty text-zinc-600 @min-[66rem]:min-h-18 dark:text-zinc-400">
+            <div className="mt-4">
+              <RunBar
+                flow={flow}
+                step={run.step}
+                onSeek={(step) => {
+                  setPicked(null);
+                  run.finishDrawing();
+                  run.seek(step);
+                }}
+              />
+            </div>
+            <div aria-live="polite" className="mt-2 min-h-14 max-w-xl text-pretty text-zinc-700 @min-[66rem]:min-h-34 dark:text-zinc-300">
               {node ? (
                 <>
-                  <strong className="font-semibold text-zinc-900 dark:text-zinc-100">{node.label}</strong>
-                  <span className="sr-only"> ({KIND_LABEL[node.kind]})</span>
+                  <p>
+                    <strong className="font-semibold text-zinc-900 dark:text-zinc-100">{node.label}</strong>
+                    <span className="text-zinc-600 dark:text-zinc-400">, {KIND_LABEL[node.kind].toLowerCase()}</span>
+                  </p>
                   {/* On a phone the list already shows this next to the step. */}
-                  <span className="max-md:sr-only">. {node.detail}</span>
+                  <p className="mt-1 max-md:sr-only">{node.detail}</p>
+                  {node.out && node.kind !== "end" && (
+                    <p className="mt-2 max-md:sr-only">
+                      Hands on: <span className="text-primary font-medium dark:text-indigo-300">{node.out}</span>
+                    </p>
+                  )}
                 </>
               ) : (
-                <>Example: “{flow.example}”</>
+                <p className="text-zinc-600 dark:text-zinc-400">This is an example. No model is called.</p>
               )}
-            </p>
+            </div>
           </div>
           {more && <div className="order-1 @min-[66rem]:mt-6 @min-[66rem]:border-t @min-[66rem]:border-zinc-200 @min-[66rem]:pt-6 dark:@min-[66rem]:border-zinc-800">{more}</div>}
         </div>

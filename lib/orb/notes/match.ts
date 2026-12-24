@@ -62,8 +62,18 @@ function getIndex(): Index {
 
 const letters = (word: string) => [...word].sort().join("");
 
+/** One question is read a few times, so each word is only looked up once. */
+const read = new Map<string, string>();
+
 /** Reads a misspelt word as the closest known one. Short words are left alone, unless two letters are swapped. */
 export function correct(word: string): string {
+  const known = read.get(word) ?? closest(word);
+  if (read.size > 2000) read.clear();
+  read.set(word, known);
+  return known;
+}
+
+function closest(word: string): string {
   const { spellings } = getIndex();
   if (word.length < 4 || spellings.has(word) || NOT_TYPOS.has(word)) return word;
   let best = word;

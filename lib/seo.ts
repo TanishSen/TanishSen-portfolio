@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { DRIBBBLE_URL, GITHUB_URL, LINKEDIN_URL, NAME, ROLE, WEBSITE_URL } from "./constants";
+import { shareImage } from "./stories";
+import type { Story } from "./stories/types";
 import type { Project } from "./work/types";
 
 export const siteTitle = `${NAME} | ${ROLE}`;
@@ -8,6 +10,8 @@ export const siteDescription =
 
 /** The day a person last changed the words on the home page. */
 export const HOME_UPDATED = "2026-12-24";
+/** The day the page with everything about me last changed. */
+export const STORIES_UPDATED = "2026-12-24";
 /** The day the studio last changed for the people who use it. */
 export const STUDIO_UPDATED = "2026-12-24";
 
@@ -18,6 +22,8 @@ interface PageInput {
   type?: "website" | "article";
   /** True when an `opengraph-image` file sits next to the page. */
   ownImage?: boolean;
+  /** A picture for sharing, 1200 by 630. */
+  image?: { url: string; alt: string };
 }
 
 /** The share image for pages without one of their own. */
@@ -30,9 +36,9 @@ const homeImage = { url: "/opengraph-image", width: 1200, height: 630, alt: site
  * Next.js skips the `opengraph-image` file as soon as `images` is in the metadata, so a page with
  * its own file must not have that key at all.
  */
-export function pageMetadata({ title, description, path, type = "website", ownImage = false }: PageInput): Metadata {
+export function pageMetadata({ title, description, path, type = "website", ownImage = false, image }: PageInput): Metadata {
   const full = title.includes(NAME) ? title : `${title} | ${NAME}`;
-  const images = ownImage ? {} : { images: [homeImage] };
+  const images = ownImage ? {} : { images: [image ? { ...image, width: 1200, height: 630 } : homeImage] };
   return {
     title: { absolute: full },
     description,
@@ -123,3 +129,29 @@ export function caseStudy(p: Project) {
     },
   };
 }
+
+export function storyArticle(s: Story) {
+  const url = `${WEBSITE_URL}/stories/${s.slug}`;
+  return {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "@id": `${url}#article`,
+    headline: `${s.title}: ${s.tagline}`,
+    description: s.search.description,
+    url,
+    mainEntityOfPage: url,
+    image: [`${WEBSITE_URL}${shareImage(s)}`, `${WEBSITE_URL}${s.cover.src}`],
+    author,
+    dateModified: s.updated,
+  };
+}
+
+/** The page that is about me as a whole. It points at the same person as the home page. */
+export const aboutPage = {
+  "@context": "https://schema.org",
+  "@type": "AboutPage",
+  "@id": `${WEBSITE_URL}/stories#about`,
+  url: `${WEBSITE_URL}/stories`,
+  name: `About ${NAME}`,
+  mainEntity: author,
+};

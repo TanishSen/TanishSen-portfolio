@@ -1,17 +1,19 @@
 # The orb
 
-The orb in the corner answers questions about me, out loud or as text. By default it runs in the browser
-with no model and no key: it picks the best of its written notes, or says that the answer isn't in them.
+The orb in the corner answers questions about me, out loud or as text, and opens the pages it talks about. With a key,
+Claude thinks about each question and answers from my facts. Without one, or when Claude fails, it runs in the browser: it
+picks the best of its written notes, or says that the answer isn't in them.
 
 | Part | File |
 |---|---|
-| What it knows | `lib/orb/notes/*.ts` |
+| What it knows | `lib/orb/notes/*.ts`, and `lib/profile.ts` for what the pages do not say |
 | How a question finds its note | `lib/orb/notes/words.ts` and `match.ts` |
 | Greetings, refusals, follow-up questions | `lib/orb/answer.ts` |
-| Notes first, then the server | `lib/orb/ask.ts` |
+| Greetings at once, then Claude, then the notes | `lib/orb/ask.ts` |
+| Which page an answer opens | `lib/orb/show.ts` and `components/orb/use-guide.ts` |
 | The conversation, by voice or typed | `lib/orb/session.ts` |
 | The recorded voice | `app/api/voice` and `lib/orb/line-speaker.ts` |
-| The optional agent | `app/api/ask` |
+| Claude | `app/api/ask` |
 
 ## Change what it says
 
@@ -23,11 +25,19 @@ finds the wrong note, add it to the table in `lib/orb/answer.test.ts` and then t
 A question asked by voice starts a talk: after each spoken answer the orb listens again. The talk ends when the
 visitor says nothing, says goodbye, types, or presses the orb, and after two questions in a row it has no answer to.
 
+## What it opens
+
+"Show me BackPAC", "how does Groundwork work" or "take me to the skills" opens that page. A question about how a project
+works also plays its flow, and the page scrolls along with the step at work until the visitor scrolls. The panel gets
+small meanwhile, and the page under it can be used. "Go back" goes back. The orb only opens pages of this site, and it leaves the studio only when asked to,
+so nobody loses a graph. Each project note has a `part` that says where on the page its answer is.
+
 ## Turn on the recorded voice
 
 Set `ELEVENLABS_API_KEY` and `ELEVENLABS_VOICE_ID`, then deploy again. `ELEVENLABS_MODEL` is optional and is
-`eleven_v3` when it is not set. Without the first two, `GET /api/voice` answers `{"line": null}` and the orb speaks
-with the browser's own voice, as it also does for a line that fails or takes longer than five seconds.
+`eleven_v3` when it is not set. `ELEVENLABS_SPEED`, `_STABILITY`, `_SIMILARITY_BOOST` and `_STYLE` tune the voice,
+and it keeps its own setting for each one that is empty. Without the first two, `GET /api/voice` answers `{"line": null}` and the orb speaks
+with the browser's own voice, as it also does for a line that fails or takes longer than eight seconds.
 
 - Keep both values out of git. In Vercel, add them as sensitive variables. Only the server reads them, and the
   route never sends or logs them.
@@ -35,20 +45,21 @@ with the browser's own voice, as it also does for a line that fails or takes lon
 - The route reads out the written lines in `lib/orb/lines.ts` and answers of the agent that carry a pass. It refuses
   any other text, so nobody can use it to make speech on your bill.
 - Each line is recorded the first time somebody hears it and then kept in Next's data cache, also after a new
-  deployment. A new text, voice or model makes a new recording. All lines together are about 12,000 characters.
+  deployment. A new text, voice, model or tuning makes a new recording. All lines together are about 12,000 characters.
 
 The recording comes with the time of every word, which is what the mouth and the caption follow.
 
-## Turn on the agent
+## Turn on Claude
 
-Set `ORB_MODEL` (a `provider/model` name) and `AI_GATEWAY_API_KEY`, then deploy again. A small, fast model that
-can call tools is enough. Without both, `POST /api/ask` answers `{"answer": null}` and the browser stops asking.
+Set `ANTHROPIC_API_KEY`, then deploy again. `ORB_MODEL` is optional and is `claude-haiku-5-5` when it is not set. Without
+the key, `POST /api/ask` answers `{"answer": null}` and the browser stops asking.
 
-The agent only gets questions the notes could not answer. It searches the notes with one tool, takes three steps
-at most and has to name the notes it used. A reply that names none of the notes it was shown, is too long or
-holds a link is dropped, and the visitor hears that it isn't in the notes. This ties each reply to a real note.
-It does not prove that every word is right, so try a new model with real questions before you keep it.
-
-Questions go to the gateway and the model's provider. This site does not store or log them. The route checks the origin
-and the size of each request and limits how often one visitor can ask. Always set a spending limit on the gateway key.
-Before you turn the agent on, add a line to the small print in `components/orb/panel.tsx` that says where questions go.
+- Use a key of its own for this site and set a spending limit on it. Keep it out of git, and in Vercel add it as a
+  sensitive variable. Only the server reads it.
+- Claude gets every note, `lib/profile.ts` and what the pages say (`app/api/ask/facts.ts`), the page the visitor is on and
+  the last questions. The facts are cached, so a question costs a small part of a cent.
+- An answer has to name the facts it used. One that names none, has a number that is not in them, or takes longer than
+  eight seconds is dropped, and the notes answer. This ties each reply to a real fact. It does not prove that every word is
+  right, so try a new model with real questions before you keep it.
+- The route checks the origin and the size of each request and lets one visitor ask 10 times a minute and 60 times an
+  hour. This site does not store questions. The small print in the panel says that they may go to Claude.

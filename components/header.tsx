@@ -14,6 +14,7 @@ const NAV = [
   { name: "Projects", href: "/#projects" },
   { name: "Agents", href: "/#agents" },
   { name: "Experience", href: "/#experience" },
+  { name: "Stories", href: "/#stories" },
   { name: "Skills", href: "/#skills" },
   { name: "Studio", href: "/studio" },
 ];
@@ -38,6 +39,7 @@ function useCurrent(path: string) {
   }, [path]);
 
   if (path.startsWith("/work")) return "/#projects";
+  if (path.startsWith("/stories")) return "/#stories";
   return path === "/" ? section : path;
 }
 
