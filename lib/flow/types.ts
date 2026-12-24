@@ -1,6 +1,6 @@
 import type { StepIcon } from "./icons";
 
-/** What a step does. It decides the colour of its tag, and the code the studio writes for it. */
+/** What a step does. It decides the shape of its card, and the code the studio writes for it. */
 export type NodeKind = "start" | "agent" | "router" | "tool" | "data" | "check" | "human" | "end";
 
 /** Colour of a line in a graph someone made in the studio. The site's own graphs have gray ones. */
@@ -16,6 +16,8 @@ export interface FlowNode {
   does: string;
   /** One plain sentence on what happens here. */
   detail: string;
+  /** What it hands on in the example run, in a few words. For a result: what the person gets, in a sentence. */
+  out?: string;
   /** How far down the step is, and how far beside the middle. Steps in one row are 1 apart. A tool only has a place of its own in the studio. */
   row: number;
   col: number;

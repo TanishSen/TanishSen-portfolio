@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { carry } from "@/components/flow/carry";
 import { MOTION_REDUCED, gsap, useGSAP } from "@/lib/gsap";
 import { choose, nextPart, shapeOf, startPlayback, type Playback } from "@/lib/studio/playback";
 import { asking, leaving, questions } from "@/lib/studio/simulate";
@@ -85,7 +86,5 @@ export function usePlayback(graph: Graph, stage: RefObject<HTMLElement | null>) 
 /** Draws a line in navy, from the step the request leaves to the one it goes to. */
 function draw(tl: gsap.core.Timeline, stage: HTMLElement | null, line: Line, at: number) {
   const beam = stage?.querySelector<SVGPathElement>(`[data-beam="${line.id}"]`);
-  if (!beam) return;
-  const duration = gsap.utils.clamp(0.3, 0.7, beam.getTotalLength() / 260);
-  tl.set(beam, { visibility: "visible" }, at).fromTo(beam, { drawSVG: "0%" }, { drawSVG: "100%", duration, ease: "power2.inOut" }, at);
+  if (beam) carry(tl, beam, stage?.querySelector<SVGCircleElement>(`[data-packet="${line.id}"]`) ?? null, at);
 }

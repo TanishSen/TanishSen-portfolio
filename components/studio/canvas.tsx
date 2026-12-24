@@ -110,7 +110,7 @@ export function Canvas({ box, view, children }: { box: RefObject<HTMLDivElement 
         selectionKeyCode={null}
         multiSelectionKeyCode={null}
       >
-        <Background gap={2 * SNAP} size={2} />
+        <Background gap={2 * SNAP} size={1.5} />
       </ReactFlow>
       {children}
     </div>

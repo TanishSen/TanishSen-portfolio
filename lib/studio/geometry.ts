@@ -67,19 +67,19 @@ export interface View {
 }
 
 /** Free space around the graph. The canvas has buttons at the top. */
-const EDGE = { x: 24, top: 56, bottom: 28 };
+const EDGE = { x: 24, top: 80, bottom: 28 };
 /**
  * Where to look first. The whole graph when the names stay readable, or else its beginning, with
  * the first step in the middle.
  */
-export function viewOf(points: Point[], width: number, height: number, smallest: number): View {
+export function viewOf(points: Point[], width: number, height: number, smallest: number, bottom = EDGE.bottom): View {
   if (points.length === 0) return { x: width / 2, y: height / 2, zoom: 1 };
   const xs = points.map((p) => p.x);
   const ys = points.map((p) => p.y);
   const left = Math.min(...xs) - HALF.x;
   const top = Math.min(...ys) - HALF.y - TAG;
   const box = { width: Math.max(...xs) + HALF.x - left, height: Math.max(...ys) + HALF.y - top };
-  const room = { width: width - 2 * EDGE.x, height: height - EDGE.top - EDGE.bottom };
+  const room = { width: width - 2 * EDGE.x, height: height - EDGE.top - bottom };
   const zoom = Math.max(smallest, Math.min(1, room.width / box.width, room.height / box.height));
 
   const free = { x: room.width - box.width * zoom, y: room.height - box.height * zoom };
@@ -91,10 +91,10 @@ export function viewOf(points: Point[], width: number, height: number, smallest:
 }
 
 /** The view moved just far enough to show a whole card, or null when it can be seen already. */
-export function viewWith(point: Point, view: View, width: number, height: number): View | null {
+export function viewWith(point: Point, view: View, width: number, height: number, bottom = 0): View | null {
   const x = point.x * view.zoom + view.x;
   const y = point.y * view.zoom + view.y;
   const half = { x: HALF.x * view.zoom + 12, y: HALF.y * view.zoom + 12 };
-  const seen = x >= half.x && x <= width - half.x && y >= half.y + TAG * view.zoom && y <= height - half.y;
-  return seen ? null : { ...view, x: view.x + width / 2 - x, y: view.y + height / 2 - y };
+  const seen = x >= half.x && x <= width - half.x && y >= half.y + TAG * view.zoom && y <= height - bottom - half.y;
+  return seen ? null : { ...view, x: view.x + width / 2 - x, y: view.y + (height - bottom) / 2 - y };
 }

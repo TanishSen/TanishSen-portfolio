@@ -2,12 +2,10 @@
 
 import { ReactFlowProvider } from "@xyflow/react";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { cn } from "@/lib/utils";
 import { Canvas } from "./canvas";
 import { CanvasControls } from "./canvas-controls";
 import { CodePanel } from "./code-panel";
-import { PaletteRow } from "./palette";
-import { PresetPills } from "./preset-pills";
+import { PaletteDock } from "./palette";
 import { SidePanel } from "./side-panel";
 import { FRAME, StudioSkeleton } from "./skeleton";
 import { StatusBar } from "./status-bar";
@@ -33,15 +31,14 @@ function Editor(props: OpeningProps) {
 
   return (
     <StudioContext value={studio}>
-      <div className="studio mt-8" onKeyDown={onKeyDown}>
-        <PresetPills />
-        <div className={cn(FRAME, "mt-6")}>
-          <Toolbar canUndo={canUndo} canRedo={canRedo} panelOpen={panelOpen} onTogglePanel={() => setPanelOpen(!panelOpen)} />
-          <PaletteRow />
+      <div className="studio mt-6" onKeyDown={onKeyDown}>
+        <div className={FRAME}>
+          <Toolbar panelOpen={panelOpen} onTogglePanel={() => setPanelOpen(!panelOpen)} />
           <div className="lg:flex">
             <div ref={stage} className="min-w-0 flex-1">
               <Canvas box={canvas} view={view}>
-                <CanvasControls view={view} />
+                <CanvasControls view={view} canUndo={canUndo} canRedo={canRedo} />
+                <PaletteDock />
               </Canvas>
               <StatusBar notice={notice} />
             </div>

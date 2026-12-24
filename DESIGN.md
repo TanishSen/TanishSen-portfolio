@@ -105,23 +105,30 @@ Movement explains something or answers someone. If it does neither, it goes.
 
 ## Flow graphs
 
-`components/flow` draws every graph, and the studio uses the same parts. The cards and the canvas follow
-[Flowchart](https://21st.dev/@shehryarali8709/components/flowchart) by shehryarali8709. The run, the tools in a card and
-the list for phones follow [Agent Graph](https://21st.dev/@algorizetech/components/avara-agent-graph) by algorizetech.
-Colors and type are this site's own.
+`components/flow` draws every graph, and the studio uses the same shapes. It started from
+[Agent Graph](https://21st.dev/@algorizetech/components/avara-agent-graph) by algorizetech: the badges, the light along a
+line, the tools in a card and the list for phones. The bar to go through a run takes its idea from
+[Agent Trace](https://21st.dev/@n1m4mz/components/agent-trace) by n1m4mz.
 
-- A flow runs from top to bottom around the middle of a dotted canvas (`flow-canvas`): dots every 22px, zinc-50 or zinc-950.
-- A step is one card, `rounded-2xl`: a 40px tile with an icon, the name, and what it does in a few words. A tag above its
-  corner says the kind. Tools it asks are small chips in the card.
+- **The shape says what a step is.** What someone asks is a speech bubble in black or white, and what comes out is a navy
+  one. A router is as wide as the ways it can pick, and each way is a tab under it. A step that thinks is a card, with
+  its tools as rows. A check has a point on both sides, a person is round, and plain code or data is a slim gray pill.
+- A flow runs from top to bottom around the middle of a plain canvas. Only the studio has dots, because cards snap to them.
 - The icon shows what the step is about: a train, a plane, a stamp (`lib/flow/icons.ts`). No robots, no sparkles.
-- Five colors, each with one meaning: violet for people, blue for agents, amber for decisions, emerald for results and zinc
-  for plain code. They only color the tag and the tile.
-- Lines are 1.5px and gray. They bend above the tag of the next card and never run behind a card or across each other.
-  `lib/flow/layout.test.ts` checks that. Only a line that goes back has an arrow head. A condition is a small pill on its line.
-- In a run the line to the next step fills with navy. The step it reaches says "Working", the ones behind it get a check.
-  No notes and no sound bars here.
-- On a wide screen the words and the play button stay in view beside the graph. Under 724px the graph is a list with a rail
-  on the left. Steps that others pass hang on the rail.
+- Colors have one meaning each and only fill the tile of the icon: violet for people, blue for agents, amber for decisions,
+  gray for plain code. Navy is the request on its way and what it becomes.
+- Lines are 2px and gray. They never run behind a card or across each other, and nothing is written over a card.
+  `lib/flow/layout.test.ts` checks that. Only a line that goes back has an arrow head.
+- **A run shows what is handed over.** A packet runs along the line, the line fills with navy, and a label stays on it that
+  says what the next step got (`out` in the flow). These are examples and the page says so. The result is an empty outline
+  until the request arrives.
+- The bar under the play button has one piece for each step. Press or drag to go to any of them.
+- On a wide screen the words, the button and the bar stay in view beside the graph. Under 724px the graph is a list with a
+  rail on the left. Steps that others pass hang on the rail.
+- No notes and no sound bars here.
+
+**The studio** is one frame that fits the first screen: the graphs as tabs, the canvas, the steps to add in a dock on it, and
+the run under it.
 
 ## The orb
 

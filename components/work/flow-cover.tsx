@@ -19,7 +19,7 @@ export function FlowCover({ flow, className }: { flow: Flow; className?: string 
         className="absolute top-0 left-1/2 origin-top -translate-x-1/2 transition-[translate] duration-500 ease-out [@media(hover:hover)_and_(prefers-reduced-motion:no-preference)]:group-hover:translate-y-[min(0px,100cqh-var(--tall))] [@media(hover:hover)_and_(prefers-reduced-motion:no-preference)]:group-hover:duration-[3s] [@media(hover:hover)_and_(prefers-reduced-motion:no-preference)]:group-hover:ease-in-out"
         style={{ "--tall": `${placed.height * SCALE}px`, scale: SCALE } as CSSProperties}
       >
-        <Drawing placed={placed} />
+        <Drawing flow={flow} placed={placed} />
       </div>
       <div className="absolute inset-x-0 bottom-0 h-16 bg-linear-to-t from-zinc-50 to-transparent dark:from-zinc-950" />
     </div>
