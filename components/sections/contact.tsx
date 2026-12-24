@@ -1,222 +1,71 @@
-"use client";
-import { useRef } from "react";
-import { motion, useInView } from "motion/react";
-import { Disc3, Headphones, Music, Radio } from "lucide-react";
+import { CopyAddress } from "@/components/contact/copy-address";
+import { Waveform } from "@/components/contact/waveform";
 import { DRIBBBLE_URL, EMAIL, GITHUB_URL, LINKEDIN_URL } from "@/lib/constants";
-import { cn } from "@/lib/utils";
 
-interface FlipLinkProps {
-  children: string;
-  href: string;
-  icon?: React.ReactNode;
-}
-
-const FlipLink = ({ children, href, icon }: FlipLinkProps) => {
-  const DURATION = 0.25;
-  const STAGGER = 0.025;
-
-  return (
-    <motion.a
-      initial="initial"
-      whileHover="hovered"
-      whileTap="hovered"
-      href={href}
-      {...(href.startsWith("http") && { target: "_blank", rel: "noopener noreferrer" })}
-      className="group relative block overflow-hidden text-3xl font-black whitespace-nowrap uppercase sm:text-5xl md:text-6xl lg:text-7xl"
-      style={{
-        lineHeight: 0.85,
-      }}
-    >
-      <div className="flex items-center">
-        {icon && (
-          <motion.span
-            className="mr-4 text-white opacity-70 transition-all duration-300 group-hover:opacity-100"
-            variants={{
-              initial: { rotate: 0 },
-              hovered: { rotate: 360 },
-            }}
-            transition={{
-              duration: 0.6,
-              ease: "easeInOut",
-            }}
-          >
-            {icon}
-          </motion.span>
-        )}
-        <div>
-          {children.split("").map((l, i) => (
-            <motion.span
-              variants={{
-                initial: {
-                  y: 0,
-                },
-                hovered: {
-                  y: "-100%",
-                },
-              }}
-              transition={{
-                duration: DURATION,
-                ease: "easeInOut",
-                delay: STAGGER * i,
-              }}
-              className="inline-block text-white"
-              key={i}
-            >
-              {l}
-            </motion.span>
-          ))}
-        </div>
-      </div>
-      <div className="absolute inset-0 flex items-center">
-        {icon && <div className="mr-4 w-6 opacity-0">spacer</div>}
-        <div>
-          {children.split("").map((l, i) => (
-            <motion.span
-              variants={{
-                initial: {
-                  y: "100%",
-                },
-                hovered: {
-                  y: 0,
-                },
-              }}
-              transition={{
-                duration: DURATION,
-                ease: "easeInOut",
-                delay: STAGGER * i,
-              }}
-              className="text-accent inline-block"
-              key={i}
-            >
-              {l}
-            </motion.span>
-          ))}
-        </div>
-      </div>
-    </motion.a>
-  );
-};
+const places = [
+  { name: "GitHub", href: GITHUB_URL },
+  { name: "LinkedIn", href: LINKEDIN_URL },
+  { name: "Dribbble", href: DRIBBBLE_URL },
+];
 
 export function ContactSection() {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "0px 0px -15% 0px" });
   return (
-    <section className="relative overflow-hidden" ref={ref}>
-      {/* Decorative vinyl records background */}
-      <div className="absolute inset-0 -z-10 overflow-hidden">
-        <div className="bg-primary/20 absolute -top-28 -left-28 h-56 w-56 rounded-full opacity-50 backdrop-blur-3xl" />
-        <div className="bg-secondary/20 absolute -right-28 -bottom-28 h-56 w-56 rounded-full opacity-50 backdrop-blur-3xl" />
-        <motion.div
-          className="absolute top-1/2 left-1/4 h-96 w-96 rounded-full border border-white/10 opacity-10"
-          style={{
-            background:
-              "radial-gradient(circle at center, transparent 30%, rgba(255,255,255,0.05) 31%, rgba(255,255,255,0.05) 34%, transparent 35%)",
-          }}
-          animate={{ rotate: 360 }}
-          transition={{
-            duration: 20,
-            repeat: Infinity,
-            ease: "linear",
-          }}
-        />
-        <motion.div
-          className="absolute right-1/4 bottom-1/3 h-64 w-64 rounded-full border border-white/10 opacity-10"
-          style={{
-            background:
-              "radial-gradient(circle at center, transparent 30%, rgba(255,255,255,0.05) 31%, rgba(255,255,255,0.05) 34%, transparent 35%)",
-          }}
-          animate={{ rotate: -360 }}
-          transition={{
-            duration: 25,
-            repeat: Infinity,
-            ease: "linear",
-          }}
-        />
-      </div>
+    <div className="relative overflow-clip bg-[#1e2866] text-white">
+      <div className="wrap pt-[clamp(6rem,11vw,11rem)]">
+        <h2 data-title className="text-[clamp(3rem,1rem+9.6vw,10.5rem)] leading-[0.9] font-semibold tracking-[-0.055em] text-balance">
+          Let&apos;s Compose Together
+        </h2>
 
-      {/* Animated music waveform */}
-      <div className="absolute right-0 bottom-20 left-0 flex h-12 justify-center overflow-hidden">
-        {Array.from({ length: 30 }).map((_, i) => (
-          <motion.div
-            key={i}
-            className="bg-accent mx-[1px] w-1 opacity-30"
-            animate={{
-              height: [
-                Math.random() * 20 + 10,
-                Math.random() * 40 + 20,
-                Math.random() * 20 + 10,
-              ],
-            }}
-            transition={{
-              duration: 1.5,
-              repeat: Infinity,
-              repeatType: "reverse",
-              delay: i * 0.05,
-              ease: "easeInOut",
-            }}
-          />
-        ))}
-      </div>
-
-      <div
-        className={cn(
-          "from-primary via-primary-dark to-secondary bg-gradient-to-br px-4",
-          "dark:from-zinc-950/90 dark:via-zinc-800/70 dark:to-zinc-900/80"
-        )}
-      >
-        <motion.div
-          className="container mx-auto grid place-content-center gap-8 px-8 py-32 text-black"
-          initial={{ opacity: 0, y: 20 }}
-          animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
-          transition={{ duration: 0.5 }}
-        >
-          <motion.h2
-            className="mb-8 text-center text-3xl font-bold text-white md:text-5xl"
-            initial={{ opacity: 0, y: 20 }}
-            animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-          >
-            Let&apos;s Compose Together
-          </motion.h2>
-
-          <div className="flex flex-col gap-6 md:gap-8">
-            <FlipLink
-              href={GITHUB_URL}
-              icon={<Disc3 className="h-6 w-6" />}
-            >
-              Github
-            </FlipLink>
-
-            <FlipLink
-              href={LINKEDIN_URL}
-              icon={<Radio className="h-6 w-6" />}
-            >
-              Linkedin
-            </FlipLink>
-            <FlipLink
-              href={DRIBBBLE_URL}
-              icon={<Music className="h-6 w-6" />}
-            >
-              Dribbble
-            </FlipLink>
-            <FlipLink
+        <div className="mt-14 grid gap-x-8 gap-y-12 md:mt-20 lg:grid-cols-12">
+          <div data-in className="lg:col-span-7">
+            <p className="font-voice text-[clamp(1.35rem,1.1rem+0.85vw,1.875rem)] leading-snug tracking-normal text-indigo-100">
+              Let&apos;s create something that resonates.
+            </p>
+            <a
               href={`mailto:${EMAIL}?subject=Hello`}
-              icon={<Headphones className="h-6 w-6" />}
+              className="mt-4 inline-block py-1 text-[clamp(1.375rem,0.9rem+2.2vw,3rem)] leading-tight font-medium tracking-[-0.04em] underline decoration-white/35 decoration-1 underline-offset-[0.18em] transition-colors duration-200 hover:decoration-white focus-visible:outline-white"
             >
-              Email • Me
-            </FlipLink>
+              {EMAIL}
+            </a>
+            <div className="mt-4">
+              <CopyAddress address={EMAIL} />
+            </div>
           </div>
 
-          <motion.div
-            className="mt-16 text-center text-sm text-white/60"
-            initial={{ opacity: 0 }}
-            animate={isInView ? { opacity: 1 } : { opacity: 0 }}
-            transition={{ duration: 0.5, delay: 0.5 }}
-          >
-            <p>Let&apos;s create something that resonates.</p>
-          </motion.div>
-        </motion.div>
+          <ul data-in className="lg:col-span-4 lg:col-start-9">
+            {places.map(({ name, href }) => (
+              <li key={name} className="border-t border-white/20 last:border-b">
+                <a
+                  href={href}
+                  target="_blank"
+                  rel="me noopener noreferrer"
+                  className="flip block overflow-hidden py-4 text-[clamp(1.5rem,1.25rem+1.05vw,2.25rem)] leading-none font-medium tracking-[-0.04em] focus-visible:outline-white"
+                >
+                  <FlipWord>{name}</FlipWord>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
-    </section>
+      <Waveform />
+    </div>
+  );
+}
+
+/** The letters roll over one after the other while the pointer is on the link. */
+function FlipWord({ children }: { children: string }) {
+  return (
+    <>
+      <span className="sr-only">{children}</span>
+      <span aria-hidden="true" className="flex h-[1.15em] overflow-hidden leading-[1.15]">
+        {children.split("").map((letter, i) => (
+          <span key={i} className="flip-letter" style={{ transitionDelay: `${i * 22}ms` }}>
+            <span className="block">{letter}</span>
+            <span className="text-accent block">{letter}</span>
+          </span>
+        ))}
+      </span>
+    </>
   );
 }

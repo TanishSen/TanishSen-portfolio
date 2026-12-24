@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
+import { Stage } from "@/components/motion/stage";
 import { cn } from "@/lib/utils";
 
 /** Header, content and footer for every page except the home page. */
@@ -8,8 +9,11 @@ export function PageShell({ children, className }: { children: ReactNode; classN
   return (
     <>
       <Header />
-      <main id="main" tabIndex={-1} className={cn("mx-auto w-full max-w-screen-xl px-4 pt-32 pb-12 outline-none", className)}>{children}</main>
+      <main id="main" tabIndex={-1} className={cn("wrap pt-28 pb-[clamp(6rem,11vw,11rem)] outline-none md:pt-36", className)}>
+        {children}
+      </main>
       <Footer />
+      <Stage />
     </>
   );
 }

@@ -1,14 +1,11 @@
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/site/json-ld";
 import { PageShell } from "@/components/site/page-shell";
-import { SectionDivider } from "@/components/ui/section-divider";
 import { Breadcrumb } from "@/components/work/breadcrumb";
 import { ProjectCard } from "@/components/work/project-card";
 import { ProjectFeature } from "@/components/work/project-feature";
-import { Reveal } from "@/components/work/reveal";
 import { breadcrumbs, pageMetadata } from "@/lib/seo";
-import { cn } from "@/lib/utils";
-import { allProjects } from "@/lib/work/projects";
+import { agentProjects, otherProjects } from "@/lib/work/projects";
 
 export const metadata: Metadata = pageMetadata({
   title: "Tanish Sen's work: AI agents, apps and tools",
@@ -19,58 +16,46 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default function WorkPage() {
-  const agents = allProjects.filter((p) => p.agents);
-  const others = allProjects.filter((p) => !p.agents);
-  // Rows of three, with rows of two before them when the number of projects needs it.
-  const inPairs = [0, 4, 2][others.length % 3];
-
   return (
     <PageShell>
       <JsonLd data={breadcrumbs([{ name: "Home", path: "/" }, { name: "Work" }])} />
 
-      <header className="animate-in fade-in slide-in-from-bottom-5 text-center duration-500 motion-reduce:animate-none">
-        <Breadcrumb />
-        <h1 className="section-heading mt-3 text-4xl text-balance md:text-5xl lg:text-6xl">My Work on Record</h1>
-        <p className="mx-auto mt-6 max-w-2xl text-lg text-pretty text-zinc-700 dark:text-zinc-300">
-          I&apos;m Tanish Sen. Here are my agents first, then the apps and tools I built before and beside them. Open a project to
-          follow a request through it and read what was hard.
+      <header className="grid gap-x-8 gap-y-6 lg:grid-cols-12 lg:items-end">
+        <div className="appear lg:col-span-7">
+          <Breadcrumb />
+          <h1 className="section-heading mt-4">My Work on Record</h1>
+        </div>
+        <p className="appear lede lg:col-span-5">
+          I&apos;m Tanish Sen. Here are my agents first, then the apps and tools I built before and beside them. Open a project to follow a
+          request through it and read what was hard.
         </p>
       </header>
 
-      <section aria-labelledby="side-a" className="py-16 md:py-20">
-        <h2 id="side-a" className="section-heading mb-12 text-center">
+      <section aria-labelledby="side-a" className="mt-24 md:mt-36">
+        <h2 id="side-a" data-title className="title">
           Side A: AI Agents
         </h2>
-        <ul className="space-y-8">
-          {agents.map((project) => (
-            <li key={project.slug}>
-              <Reveal>
-                <ProjectFeature project={project} />
-              </Reveal>
+        <ul className="mt-8">
+          {agentProjects.map((project) => (
+            <li key={project.slug} data-in className="border-t border-zinc-200 py-10 md:py-14 dark:border-zinc-800">
+              <ProjectFeature project={project} />
             </li>
           ))}
         </ul>
       </section>
 
-      {others.length > 0 && (
-        <section aria-labelledby="side-b">
-          <SectionDivider />
-          <div className="py-16">
-            <h2 id="side-b" className="section-heading mb-12 text-center text-balance">
-              Side B: Apps, Tools and a Game
-            </h2>
-            <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-6">
-              {others.map((project, i) => (
-                <li key={project.slug} className={cn("sm:max-lg:last:odd:col-span-2 sm:max-lg:last:odd:[&_.aspect-video]:aspect-[3/1]", i < inPairs ? "lg:col-span-3" : "lg:col-span-2")}>
-                  <Reveal index={i < inPairs ? i % 2 : (i - inPairs) % 3} className="h-full">
-                    <ProjectCard project={project} />
-                  </Reveal>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-      )}
+      <section aria-labelledby="side-b" className="mt-20 md:mt-28">
+        <h2 id="side-b" data-title className="title">
+          Side B: Apps, Tools and a Game
+        </h2>
+        <ul className="mt-10 grid gap-x-8 gap-y-14 sm:grid-cols-2 md:gap-y-20">
+          {otherProjects.map((project, i) => (
+            <li key={project.slug} data-in className={i === 0 ? "sm:col-span-2" : undefined}>
+              <ProjectCard project={project} wide={i === 0} />
+            </li>
+          ))}
+        </ul>
+      </section>
     </PageShell>
   );
 }

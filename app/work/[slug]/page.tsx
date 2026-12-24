@@ -5,11 +5,9 @@ import { FlowPlayer } from "@/components/flow/flow-player";
 import { JsonLd } from "@/components/site/json-ld";
 import { PageShell } from "@/components/site/page-shell";
 import { Button } from "@/components/ui/button";
-import { SectionDivider } from "@/components/ui/section-divider";
 import { Breadcrumb } from "@/components/work/breadcrumb";
 import { Facts } from "@/components/work/facts";
 import { Outro } from "@/components/work/outro";
-import { Reveal } from "@/components/work/reveal";
 import { Story } from "@/components/work/story";
 import { breadcrumbs, caseStudy, pageMetadata, projectTitle } from "@/lib/seo";
 import { allProjects, findProject } from "@/lib/work/projects";
@@ -48,61 +46,70 @@ export default async function ProjectPage({ params }: Props) {
       <JsonLd data={caseStudy(project)} />
 
       <article>
-        <header className="animate-in fade-in slide-in-from-bottom-5 text-center duration-500 motion-reduce:animate-none">
-          <Breadcrumb project={project.title} />
-          <h1 className="section-heading mt-3 text-4xl text-balance md:text-5xl lg:text-6xl">{project.title}</h1>
-          <p className="text-secondary mt-3 text-xl text-balance dark:text-indigo-300">{project.tagline}</p>
-          <p className="mx-auto mt-6 max-w-2xl text-lg text-pretty text-zinc-700 dark:text-zinc-300">{project.summary}</p>
-          {live && (
-            <Button asChild size="lg" className="mt-8 h-auto min-h-12 max-w-full py-2.5 whitespace-normal">
-              <a href={live} {...(live.startsWith("http") && { target: "_blank", rel: "noopener noreferrer" })}>
-                {project.links.find((l) => l.href === live)?.label ?? `Open ${project.title}`}
-              </a>
-            </Button>
-          )}
+        <header className="grid gap-x-8 gap-y-8 lg:grid-cols-12 lg:items-end">
+          <div className="appear lg:col-span-7">
+            <Breadcrumb project={project.title} />
+            <h1 className="section-heading mt-4">{project.title}</h1>
+            <p className="lede mt-4">{project.tagline}</p>
+          </div>
+          <div className="appear lg:col-span-5">
+            <p className="text-lg text-pretty text-zinc-700 dark:text-zinc-300">{project.summary}</p>
+            {live && (
+              <Button asChild size="lg" className="mt-6 h-auto min-h-12 max-w-full py-2.5 whitespace-normal">
+                <a
+                  href={live}
+                  {...(live.startsWith("http") && {
+                    target: "_blank",
+                    rel: "noopener noreferrer",
+                  })}
+                >
+                  {project.links.find((l) => l.href === live)?.label ?? `Open ${project.title}`}
+                </a>
+              </Button>
+            )}
+          </div>
         </header>
 
-        <section aria-labelledby="flow">
-          <div className="py-16 md:py-20">
-            <FlowPlayer flow={project.flow} editable={project.agents}>
-              <h2 id="flow" className="section-heading text-balance">
-                Follow One Request
-              </h2>
-              <p className="mt-6 mb-8 max-w-2xl text-lg text-pretty text-zinc-700 dark:text-zinc-300">
-                Press play to send a request through the graph and see what each step does.
-              </p>
-            </FlowPlayer>
-          </div>
-          <SectionDivider />
+        {image && (
+          <figure className="appear mt-12 md:mt-16">
+            <Image
+              src={image.src}
+              alt={image.alt}
+              width={image.width}
+              height={image.height}
+              priority
+              sizes="(min-width: 1536px) 1424px, 100vw"
+              className="h-auto w-full rounded-lg border border-zinc-200 dark:border-zinc-800"
+            />
+            {image.caption && <figcaption className="note mt-3">{image.caption}</figcaption>}
+          </figure>
+        )}
+
+        <section aria-labelledby="flow" className="mt-24 md:mt-36">
+          <FlowPlayer flow={project.flow} editable={project.agents}>
+            <h2
+              id="flow"
+              className="text-[clamp(2rem,1.5rem+2vw,3.25rem)] leading-none font-semibold tracking-[-0.04em] text-balance text-zinc-900 dark:text-white"
+            >
+              Follow One Request
+            </h2>
+            <p className="mt-5 mb-8 max-w-2xl text-lg text-pretty text-zinc-700 dark:text-zinc-300">
+              Press play to send a request through the graph and see what each step does.
+            </p>
+          </FlowPlayer>
         </section>
 
-        <div className="mx-auto grid max-w-2xl grid-cols-1 gap-12 py-16 lg:max-w-[59rem] lg:grid-cols-[18rem_minmax(0,1fr)] lg:gap-16">
-          <aside aria-label="Facts" className="lg:sticky lg:top-24 lg:self-start">
+        <div className="mt-24 grid grid-cols-1 gap-x-8 gap-y-16 md:mt-36 lg:grid-cols-12">
+          <aside aria-label="Facts" className="lg:sticky lg:top-24 lg:col-span-4 lg:self-start lg:pr-8">
             <Facts project={project} />
           </aside>
-          <Story project={project} />
+          <div className="lg:col-span-7 lg:col-start-6">
+            <Story project={project} />
+          </div>
         </div>
-
-        {image && (
-          <Reveal className="mx-auto max-w-5xl pb-16">
-            <figure>
-              <Image
-                src={image.src}
-                alt={image.alt}
-                width={image.width}
-                height={image.height}
-                sizes="(min-width: 1056px) 1024px, 100vw"
-                className="h-auto w-full rounded-xl border border-zinc-200 shadow-sm dark:border-zinc-800"
-              />
-              {image.caption && <figcaption className="mt-3 text-center text-sm text-zinc-600 dark:text-zinc-400">{image.caption}</figcaption>}
-            </figure>
-          </Reveal>
-        )}
       </article>
 
-      <div className="pt-8">
-        <Outro project={project} next={next} />
-      </div>
+      <Outro project={project} next={next} />
     </PageShell>
   );
 }

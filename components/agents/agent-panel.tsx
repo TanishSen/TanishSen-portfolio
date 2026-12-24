@@ -37,11 +37,11 @@ function Heading({ project, icon: Icon }: Pick<AgentPanelProps, "project" | "ico
   return (
     <div className="mb-6">
       <div className="flex items-start gap-3">
-        <div className="bg-primary rounded-xl p-2 text-white">
+        <div className="bg-primary rounded-lg p-2 text-white">
           <Icon size={24} aria-hidden="true" />
         </div>
         <div>
-          <h3 className="text-2xl leading-10 font-bold text-zinc-900 dark:text-zinc-100">{project.title}</h3>
+          <h3 className="title">{project.title}</h3>
           <p className="font-medium text-zinc-700 dark:text-zinc-300">{project.tagline}</p>
         </div>
       </div>
@@ -55,7 +55,10 @@ function Facts({ project }: Pick<AgentPanelProps, "project">) {
     <>
       <ul aria-label="Built with" className="flex flex-wrap gap-2">
         {project.stack.slice(0, 6).map((tag) => (
-          <li key={tag} className="rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-medium text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200">
+          <li
+            key={tag}
+            className="rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-medium text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200"
+          >
             {tag}
           </li>
         ))}

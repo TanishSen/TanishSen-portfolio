@@ -19,7 +19,7 @@ const tabs = agentProjects.map((project) => ({
   ...(looks[project.slug] ?? { label: project.title, icon: Workflow }),
 }));
 
-/** The agent projects, one tab each, in one large card like the ones in About. */
+/** The agent projects, one tab each. */
 export function AgentTabs() {
   const [open, setOpen] = useState(tabs[0].project.slug);
   // The graph draws itself for the first look only. After that a tab opens at once.
@@ -37,7 +37,7 @@ export function AgentTabs() {
     >
       <TabsList
         aria-label="Agent projects"
-        className="mx-auto w-full max-w-md rounded-full border border-zinc-200 bg-white/80 p-1 group-data-[orientation=horizontal]/tabs:h-auto dark:border-zinc-800 dark:bg-zinc-900/80"
+        className="w-full max-w-md rounded-full border border-zinc-300 bg-transparent p-1 group-data-[orientation=horizontal]/tabs:h-auto dark:border-zinc-700"
       >
         {tabs.map(({ project, label }) => (
           <TabsTrigger
@@ -49,7 +49,7 @@ export function AgentTabs() {
               <motion.span
                 layoutId="agent-tab"
                 aria-hidden="true"
-                className="from-primary to-secondary absolute inset-0 rounded-full bg-gradient-to-r shadow-lg"
+                className="bg-primary absolute inset-0 rounded-full"
                 transition={still ? { duration: 0 } : { type: "spring", duration: 0.3, bounce: 0.15 }}
               />
             )}
@@ -59,15 +59,13 @@ export function AgentTabs() {
       </TabsList>
 
       {/* Clipped and not hidden, because the words beside a graph are sticky. */}
-      <div className="relative overflow-clip rounded-3xl">
-        <div className="from-primary/20 to-secondary/20 absolute inset-0 bg-gradient-to-br via-purple-500/10 opacity-70" />
-        <div className="absolute inset-px rounded-3xl bg-white/80 dark:bg-zinc-900/80" />
+      <div className="overflow-clip rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
         {tabs.map(({ project, icon }) => (
           <TabsContent
             key={project.slug}
             value={project.slug}
             forceMount
-            className="animate-in fade-in-0 focus-visible:outline-primary relative rounded-3xl p-5 duration-200 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-solid data-[state=inactive]:hidden motion-reduce:animate-none sm:p-8 dark:focus-visible:outline-indigo-300"
+            className="animate-in fade-in-0 focus-visible:outline-primary rounded-2xl p-5 duration-200 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-solid data-[state=inactive]:hidden motion-reduce:animate-none sm:p-8 dark:focus-visible:outline-indigo-300"
           >
             <AgentPanel project={project} icon={icon} open={open === project.slug} drawIn={!switched} />
           </TabsContent>

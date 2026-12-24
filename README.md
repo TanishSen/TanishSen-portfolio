@@ -43,7 +43,7 @@ CI runs lint, typecheck, tests and build on every pull request and on every push
 
 | What | Where |
 |---|---|
-| Jobs, skills, achievements and the project cards on the home page | [`lib/content.ts`](lib/content.ts) |
+| Jobs, skills, achievements, how I work and which projects are the sleeves on the home page | [`lib/content.ts`](lib/content.ts) |
 | Project pages and their graphs | [`lib/work/agent-projects.ts`](lib/work/agent-projects.ts) and [`lib/work/other-projects.ts`](lib/work/other-projects.ts) |
 | What the orb knows | [`lib/orb/notes`](lib/orb/notes) |
 | Links and the email address | [`lib/constants.ts`](lib/constants.ts) |

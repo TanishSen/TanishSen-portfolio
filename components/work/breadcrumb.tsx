@@ -8,10 +8,13 @@ export function Breadcrumb({ project }: { project?: string }) {
   const parents = project ? [home, work] : [home];
   return (
     <nav aria-label="Breadcrumb">
-      <ol className="flex flex-wrap items-center justify-center text-sm text-zinc-600 dark:text-zinc-400">
+      <ol className="flex -ml-1 flex-wrap items-center text-sm text-zinc-600 dark:text-zinc-400">
         {parents.map(({ label, href }) => (
           <li key={href} className="flex items-center">
-            <Link href={href} className="hover:text-primary inline-flex min-h-11 items-center px-1 transition-colors hover:underline dark:hover:text-indigo-300">
+            <Link
+              href={href}
+              className="hover:text-primary inline-flex min-h-11 items-center px-1 transition-colors hover:underline dark:hover:text-indigo-300"
+            >
               {label}
             </Link>
             <span aria-hidden="true" className="px-1.5">

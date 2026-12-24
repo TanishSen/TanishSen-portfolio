@@ -11,7 +11,7 @@ export function StudioSkeleton() {
   return (
     <div data-studio-placeholder role="status" className="mt-8">
       <span className="sr-only">The editor is loading.</span>
-      <div className="flex h-24 flex-wrap justify-center gap-2 sm:h-11">
+      <div className="flex h-24 flex-wrap gap-2 sm:h-11">
         {["w-44", "w-28", "w-32", "w-28"].map((width, i) => (
           <span key={i} className={cn(block, "h-11", width)} />
         ))}

@@ -17,7 +17,7 @@ export function PresetPills() {
   };
 
   return (
-    <div role="group" aria-label="Open a graph" className="flex flex-wrap justify-center gap-2">
+    <div role="group" aria-label="Open a graph" className="flex flex-wrap gap-2">
       {options.map(({ graph: option, label }) => {
         const isOpen = sameGraph(option, graph);
         return (

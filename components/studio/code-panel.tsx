@@ -28,14 +28,19 @@ export function CodePanel() {
   const file = pythonFile(graph);
 
   return (
-    <section aria-labelledby="sheet-music" className="mx-auto mt-20 max-w-screen-lg">
-      <h2 id="sheet-music" className="section-heading text-center">
-        The Sheet Music
-      </h2>
-      <p className="mx-auto mt-4 max-w-2xl text-center text-lg text-pretty text-zinc-700 dark:text-zinc-300">
-        This is your graph as code. The Python file runs as it is: every step returns a placeholder, and a TODO marks where your own
-        code goes.
-      </p>
+    <section aria-labelledby="sheet-music" className="mt-24 md:mt-32">
+      <div className="grid gap-x-8 gap-y-5 lg:grid-cols-12 lg:items-end">
+        <h2
+          id="sheet-music"
+          className="text-[clamp(2rem,1.5rem+2vw,3.25rem)] leading-none font-semibold tracking-[-0.04em] text-balance text-zinc-900 lg:col-span-7 dark:text-white"
+        >
+          The Sheet Music
+        </h2>
+        <p className="text-lg text-pretty text-zinc-700 lg:col-span-5 dark:text-zinc-300">
+          This is your graph as code. The Python file runs as it is: every step returns a placeholder, and a TODO marks where your own code
+          goes.
+        </p>
+      </div>
       <Tabs defaultValue="python" className={cn(FRAME, "mt-8 gap-0")}>
         <div className="flex border-b border-zinc-200 p-3 dark:border-zinc-800">
           <TabsList className={cn(TABS, "max-sm:w-full")}>

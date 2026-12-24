@@ -1,218 +1,50 @@
-'use client'
-import { useEffect, useRef, useState } from 'react'
-import {
-  motion,
-  useScroll,
-  useTransform,
-  useSpring,
-} from 'motion/react'
-import { Header } from '@/components/header'
-import { Footer } from '@/components/footer'
-import { HeroSection } from '@/components/sections/hero'
-import { AboutSection } from '@/components/sections/about'
-import { AgentsSection } from '@/components/sections/agents'
-import { SkillsSection } from '@/components/sections/skills'
-import { ExperienceSection } from '@/components/sections/experience'
-import { ProjectsSection } from '@/components/sections/projects'
-import { AchievementsSection } from '@/components/sections/achievements'
-import { ContactSection } from '@/components/sections/contact'
-import { SectionDivider } from '@/components/ui/section-divider'
-import { ChevronUp } from 'lucide-react'
-import { MusicBackground } from '@/components/ui/music-background'
-import { MusicMarquee } from '@/components/ui/music-marquee'
+import { Footer } from "@/components/footer";
+import { Header } from "@/components/header";
+import { Stage } from "@/components/motion/stage";
+import { AboutSection } from "@/components/sections/about";
+import { AgentsSection } from "@/components/sections/agents";
+import { ApproachSection } from "@/components/sections/approach";
+import { ContactSection } from "@/components/sections/contact";
+import { ExperienceSection } from "@/components/sections/experience";
+import { HeroSection } from "@/components/sections/hero";
+import { Phrases } from "@/components/sections/phrases";
+import { ProjectsSection } from "@/components/sections/projects";
+import { SkillsSection } from "@/components/sections/skills";
 
+/** The order is in DESIGN.md. The orb links to these ids, and a test reads them from this file. */
 export default function Home() {
-  const { scrollYProgress } = useScroll()
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 100,
-    damping: 30,
-  })
-  const mainRef = useRef<HTMLDivElement>(null)
-  const [showScrollTop, setShowScrollTop] = useState(false)
-
-  // Parallax effect for background elements
-  const backgroundY = useTransform(scrollYProgress, [0, 1], ['0%', '20%'])
-
-  // Opacity for floating elements based on scroll
-  const floatingOpacity = useTransform(scrollYProgress, [0, 0.2], [0.2, 0])
-
-  // Handle scroll to top
-  const handleScrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-  }
-
-  useEffect(() => {
-    // Show scroll-to-top button after scrolling down
-    const handleScroll = () => {
-      setShowScrollTop(window.scrollY > 500)
-    }
-
-    window.addEventListener('scroll', handleScroll)
-    return () => window.removeEventListener('scroll', handleScroll)
-  }, [])
-
   return (
     <>
-      {/* Scroll Progress Indicator */}
-      <motion.div
-        className="from-primary via-secondary to-accent fixed top-0 right-0 left-0 z-[100] h-1 bg-gradient-to-r"
-        style={{ scaleX: smoothProgress, transformOrigin: '0%' }}
-      />
-
-      <motion.div
-        ref={mainRef}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.5 }}
-        className="relative"
-      >
-        {/* Background elements with parallax effect */}
-        <motion.div className="fixed inset-0 -z-10" style={{ y: backgroundY }}>
-          <div className="bg-gradient-radial to-background/50 dark:to-background/80 absolute inset-0 from-transparent" />
-        </motion.div>
-
-        {/* Music notes scattered in background with better positioning */}
-        <motion.div
-          className="pointer-events-none fixed top-1/4 left-[10%] text-4xl"
-          style={{ opacity: floatingOpacity }}
-          animate={{
-            y: [0, -20, 0],
-            rotate: [0, 10, 0],
-          }}
-          transition={{
-            duration: 5,
-            repeat: Infinity,
-            repeatType: 'reverse',
-          }}
-        >
-          <span className="text-primary opacity-20 drop-shadow-md">♪</span>
-        </motion.div>
-
-        <motion.div
-          className="pointer-events-none fixed top-1/3 right-[15%] text-5xl"
-          style={{ opacity: floatingOpacity }}
-          animate={{
-            y: [0, -30, 0],
-            rotate: [0, -15, 0],
-          }}
-          transition={{
-            duration: 7,
-            repeat: Infinity,
-            repeatType: 'reverse',
-            delay: 1,
-          }}
-        >
-          <span className="text-secondary opacity-20 drop-shadow-md">♫</span>
-        </motion.div>
-
-        <motion.div
-          className="pointer-events-none fixed bottom-1/4 left-1/4 text-6xl"
-          style={{ opacity: floatingOpacity }}
-          animate={{
-            y: [0, -25, 0],
-            rotate: [0, 20, 0],
-          }}
-          transition={{
-            duration: 6,
-            repeat: Infinity,
-            repeatType: 'reverse',
-            delay: 2,
-          }}
-        >
-          <span className="text-primary-light opacity-20 drop-shadow-md">
-            ♩
-          </span>
-        </motion.div>
-
-        <motion.div
-          className="pointer-events-none fixed right-1/4 bottom-1/3 text-5xl"
-          style={{ opacity: floatingOpacity }}
-          animate={{
-            y: [0, -20, 0],
-            rotate: [0, -10, 0],
-          }}
-          transition={{
-            duration: 8,
-            repeat: Infinity,
-            repeatType: 'reverse',
-            delay: 3,
-          }}
-        >
-          <span className="text-accent opacity-20 drop-shadow-md">♬</span>
-        </motion.div>
-
-        {/* Main content */}
-        <main id="main" tabIndex={-1} className="relative outline-none">
-          <div className="snap-y snap-mandatory">
-            {/* Hero Section with Aurora Background */}
-            <section className="relative h-screen snap-start">
-              <MusicBackground intensity="strong">
-                <Header />
-                <div className="mx-auto w-full max-w-screen-xl px-4 pt-20">
-                  <HeroSection />
-                </div>
-              </MusicBackground>
-            </section>
-            {/* Music-themed marquee divider */}
-            <MusicMarquee speed="normal" direction="left" />
-            {/* Main Content Sections */}
-            <div className="mx-auto w-full max-w-screen-xl space-y-32 px-4 py-20">
-              <section id="about" className="snap-start scroll-mt-20">
-                <SectionDivider />
-                <AboutSection />
-              </section>
-
-              <section id="agents" className="snap-start scroll-mt-20">
-                <SectionDivider />
-                <AgentsSection />
-              </section>
-
-              <section id="skills" className="snap-start scroll-mt-20">
-                <SectionDivider />
-                <SkillsSection />
-              </section>
-
-              <section id="experience" className="snap-start scroll-mt-20">
-                <SectionDivider />
-                <ExperienceSection />
-                <AchievementsSection />
-              </section>
-
-              <section id="projects" className="snap-start scroll-mt-20">
-                <SectionDivider />
-                <ProjectsSection />
-              </section>
-            </div>
-            <section id="contact" className="snap-start scroll-mt-20">
-              <div className="mb-5">
-                <SectionDivider />
-              </div>
-              <ContactSection />
-            </section>
-          </div>
-        </main>
-      </motion.div>
-
-      {/* Footer */}
-      <Footer />
-
-      {/* Scroll to top button */}
-      <motion.button
-        onClick={handleScrollToTop}
-        aria-label="Back to top"
-        className="from-primary to-secondary fixed right-7 bottom-24 z-50 flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br text-white shadow-lg transition-transform"
-        initial={{ opacity: 0, scale: 0.8 }}
-        animate={{
-          opacity: showScrollTop ? 1 : 0,
-          scale: showScrollTop ? 1 : 0.8,
-          y: showScrollTop ? 0 : 20,
-        }}
-        whileHover={{ scale: 1.1 }}
-        whileTap={{ scale: 0.9 }}
-        transition={{ duration: 0.2 }}
-      >
-        <ChevronUp size={24} />
-      </motion.button>
+      <Header />
+      <main id="main" tabIndex={-1} className="outline-none">
+        <section id="home">
+          <HeroSection />
+        </section>
+        <Phrases />
+        <section id="about" className="section">
+          <AboutSection />
+        </section>
+        <section id="projects" className="section">
+          <ProjectsSection />
+        </section>
+        <section id="agents" className="section">
+          <AgentsSection />
+        </section>
+        <section id="experience" className="section">
+          <ExperienceSection />
+        </section>
+        <section id="skills" className="section">
+          <SkillsSection />
+        </section>
+        <section id="approach" className="section">
+          <ApproachSection />
+        </section>
+        <section id="contact">
+          <ContactSection />
+        </section>
+      </main>
+      <Footer className="border-t-0" />
+      <Stage />
     </>
-  )
+  );
 }

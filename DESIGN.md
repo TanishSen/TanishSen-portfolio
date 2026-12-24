@@ -4,23 +4,25 @@ The look of tanishsen.com. New work follows this file. If something new needs to
 
 ## The idea
 
-Code and design played like music. The page is a record sleeve at night: near-black ground, navy light, small amber
-accents, notes that drift. Every new part should look like it was on the page from the start.
+Code and design played like music. The page is a record at night: near-black ground, navy light, small amber accents.
+One record runs through the whole site. It turns in the hero, comes out of its sleeves in Projects, rolls down the line
+in Experience and is what the drawing in Approach turns into.
 
-## What stays as it is
+## The home page
 
-The landing page is the base. These keep their words, order, layout and motion:
+Header with the "tanish" wordmark and its four sound bars, then:
 
-1. Header with the "tanish" wordmark and its four sound bars
-2. Hero: "Canvas Meets Code", the two italic lines, the vinyl with the photo, the floating notes
-3. The scrolling line of phrases
-4. About: "The Design Behind the Dev", with The Developer, Currently Playing, the three traits and My Philosophy
-5. Skills: "Technical Symphony"
+1. Hero: "Canvas Meets Code" as large as the page, the record with my photo, the two italic lines, who I am, two buttons
+2. The line of phrases. It moves when you scroll and stands still when you stop
+3. About: "The Design Behind the Dev", with what is playing now and My Philosophy
+4. Projects: "Digital Compositions", four sleeves in a crate and a list of the rest
+5. Agents: "Agents in Concert"
 6. Experience: "Experience Snapshot" and Achievements
-7. Projects: "Digital Compositions"
-8. Contact: "Let's Compose Together", and the footer
+7. Skills: "Technical Symphony", with where I used each tool
+8. Approach: "From Rough Take to Record", one line drawn four times
+9. Contact: "Let's Compose Together", and the footer
 
-New sections go between these. They do not replace them.
+These titles and the hero's words stay. A section earns its place by saying something the others do not.
 
 ## Colour
 
@@ -31,42 +33,61 @@ New sections go between these. They do not replace them.
 | Text | zinc-900, zinc-700 | zinc-100, zinc-300 |
 | Quiet text | zinc-600 | zinc-400 |
 | Navy (`primary`, `secondary`) | #273281, #3d468b | the same, used as fills |
+| Contact | #1e2866, white text | the same |
 | Navy as text | `text-primary` | `text-indigo-300` |
 | Amber (`accent`) | #e6a817 | #e6a817 |
 
 - Navy text on zinc-950 is too dark to read. Use indigo-300 for text and indigo-400 for lines in dark mode.
-- Amber is for one small thing at a time: a note, a trophy, the end of the progress bar. Never a large fill.
-- The skill card tints (blue, indigo, purple, amber, rose, emerald at 20%) mark kinds of things. A flow step uses its own five, see below.
+- No gradient text and no glow. Color sits in one word, one line or one small mark.
+- Amber is for one small thing at a time: the needle, a note, the line under the open section. Never a large fill. The
+  bars at the end of the page are the one place with more of it.
+- A flow step uses its own five colors, see below. Nothing else does.
 
 ## Type
 
-Geist for everything. The hero's italic serif lines are the only exception.
+Two voices. **Geist** says what a thing is. **Newsreader italic** (`font-voice`) is me talking: the hero's two lines, the
+couplet in Experience, My Philosophy and the last line. Nothing else is set in it, and never one word inside a Geist line.
 
-- Section title: `.section-heading`, bold, centred, 3xl to 5xl
-- Page title (not the landing page): `.section-heading` one step larger, 4xl to 6xl
-- Card title: `text-xl` or `text-2xl`, bold
-- Body: `text-base` or `text-lg`, zinc-700 / zinc-300
-- Small text is never under 12px. Text people need to read is 14px or more.
+| Class | Where | Size |
+|---|---|---|
+| `.display` | The hero only | The first line fills the page |
+| `.section-heading` | Section and page titles, left aligned | 2.5 to 5.25rem, tight |
+| `.title` | A project, a job, a step | 1.5 to 2.25rem |
+| `.lede` | The first words of a section | 1.25 to 1.625rem |
+| body | Everything else | 1rem to 1.125rem, zinc-700 / zinc-300 |
+| `.note` | Dates, labels, captions | 0.875rem, zinc-600 / zinc-400 |
 
-## Shape
+Small text is never under 12px. Text people need to read is 14px or more. Labels are in sentence case.
 
-- Cards: `rounded-xl`, 1px border, `shadow-sm`. The large About cards are `rounded-3xl` with a soft navy gradient edge.
-- Buttons: pills. Main action is the navy gradient, the second one is an outline. See `components/ui/button.tsx`.
-- Tags: small zinc pills.
-- Icon badge: an icon in a tinted circle or a `rounded-xl` navy square. In flow graphs a tinted `rounded-lg` square.
-- Sections sit in `max-w-screen-xl px-4` with the short vertical `SectionDivider` between them.
+## Space and shape
+
+- Content sits in `.wrap`: 96rem wide at most, with the same side padding as the header.
+- A section has `.section` space above and below (6 to 11rem). Space and a change of layout part two sections. No divider,
+  no pill above a title, no bar under it.
+- Two sections in a row never share a layout.
+- Hairlines before cards. A card is for a thing you can pick up: a sleeve, a flow, the player.
+- Corners: `rounded-lg` for sleeves and pictures, `rounded-2xl` for flow cards, pills for buttons and tags only.
+- Buttons: the main one is solid navy, the second an outline. See `components/ui/button.tsx`. Every target is 44px or more.
 
 ## Motifs
 
-For the page itself, not for graphs or the orb. Use one or two in a new part, not all of them: five staff lines, the
-sound bars, vinyl grooves, a single drifting note, the amber waveform.
+For the page itself, not for graphs or the orb: the record, its needle, the amber bars. Starting the record or spinning it
+by hand lets three notes out. There are no other music signs.
 
 ## Motion
 
-- Entrances: the spring already used in the sections (`stiffness: 100, damping: 10 to 12`), once, 0.1s apart.
-- Cards tilt with `AnimatedCard`. Buttons go to 1.05 on hover and 0.95 on press.
-- Flow runs and scroll scenes use GSAP through `lib/gsap.ts`. The rest uses `motion/react`. Never both on one element.
-- Animate transform and opacity only. With reduced motion, show the end state.
+Movement explains something or answers someone. If it does neither, it goes.
+
+- **Timing.** 160 to 240ms for an answer to a press or a pointer, 700 to 1100ms for an entrance. Everything enters with
+  `--ease-out` and moves on screen with `--ease-in-out`.
+- **Page load** is CSS alone, so it starts with the first paint: the words rise line by line, the record arrives, the
+  needle drops, the bars start.
+- **Scroll** is GSAP, in `components/motion`. Titles rise out of a mask, blocks follow, pictures open. Each scene is a
+  function that finds its elements by a `data-` attribute. Sections stay server components.
+- What is on screen when the script arrives is never hidden. Without JavaScript the whole page is there.
+- **Nothing loops** except the record and its bars, and pressing the record stops both. Loops off screen are paused.
+- Transform, opacity and clip-path only. No scroll listeners: ScrollTrigger or IntersectionObserver.
+- With reduced motion, show the end state. The record waits until it is pressed.
 - Sound never starts by itself.
 
 ## Flow graphs

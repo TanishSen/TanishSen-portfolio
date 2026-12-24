@@ -1,236 +1,126 @@
-"use client";
-import { useEffect, useRef, useState } from "react";
-import { motion, useInView, AnimatePresence } from "motion/react";
-import { AnimatedCard } from "@/components/ui/animated-card";
-import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import Link from "next/link";
-import { ExternalLinkIcon, XIcon } from "lucide-react";
-import { projects, type Project } from "@/lib/content";
+import { ProjectList } from "@/components/work/project-list";
+import { Button } from "@/components/ui/button";
+import { crate } from "@/lib/content";
+import { allProjects, findProject } from "@/lib/work/projects";
+import type { Project } from "@/lib/work/types";
 
-function Tags({ tags }: { tags: string[] }) {
-  return (
-    <ul className="mt-4 flex flex-wrap gap-2">
-      {tags.map((tag) => (
-        <li
-          key={tag}
-          className="rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-medium text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200"
-        >
-          {tag}
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function Links({ project }: { project: Project }) {
-  const links = [
-    { label: "Live site", href: project.live },
-    { label: "Code", href: project.code },
-  ].filter((link) => link.href);
+export function ProjectsSection() {
+  const sleeves = crate.map(findProject).filter((p): p is Project => Boolean(p));
+  // The other agents have the next section to themselves.
+  const rest = allProjects.filter((p) => !crate.includes(p.slug) && !p.agents);
 
   return (
-    <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
-      {links.map(({ label, href }) => (
-        <a
-          key={label}
-          href={href}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`${project.title}: ${label.toLowerCase()}`}
-          className="text-primary inline-flex items-center gap-1.5 text-sm font-medium hover:underline dark:text-indigo-300"
-        >
-          {label}
-          <ExternalLinkIcon size={14} />
-        </a>
-      ))}
-      {project.slug && (
-        <Link
-          href={`/work/${project.slug}`}
-          aria-label={`${project.title}: how it works`}
-          className="text-primary inline-flex items-center text-sm font-medium hover:underline dark:text-indigo-300"
-        >
-          How it works
-        </Link>
-      )}
+    <div className="wrap">
+      <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
+        <h2 data-title className="section-heading">
+          Digital Compositions
+        </h2>
+        <p data-in className="max-w-sm text-lg text-pretty text-zinc-700 dark:text-zinc-300">
+          Things I designed and built from start to finish. Each has its own page, with what was hard about it.
+        </p>
+      </div>
+
+      <ol className="mt-14 space-y-20 md:mt-20 max-lg:pt-8 lg:space-y-10">
+        {sleeves.map((project) => (
+          <li
+            key={project.slug}
+            data-sleeve
+            className="[@media(min-width:1024px)_and_(min-height:700px)]:sticky [@media(min-width:1024px)_and_(min-height:700px)]:top-24"
+          >
+            <Sleeve project={project} />
+          </li>
+        ))}
+      </ol>
+
+      <div className="mt-28 md:mt-40">
+        <div className="flex flex-wrap items-center justify-between gap-6">
+          <h3 data-title className="title">
+            More from the shelf
+          </h3>
+          <Button asChild variant="outline">
+            <Link href="/work">All projects</Link>
+          </Button>
+        </div>
+        <ProjectList projects={rest} />
+      </div>
     </div>
   );
 }
 
-export function ProjectsSection() {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "0px 0px -15% 0px" });
-  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
-  const opener = useRef<HTMLButtonElement>(null);
-  const dialog = useRef<HTMLDivElement>(null);
-
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1,
-      },
-    },
-  };
-
-  const itemVariants = {
-    hidden: { y: 20, opacity: 0 },
-    visible: {
-      y: 0,
-      opacity: 1,
-      transition: {
-        type: "spring",
-        stiffness: 100,
-        damping: 10,
-      },
-    },
-  };
-
-  const closeProject = () => setSelectedProject(null);
-
-  useEffect(() => {
-    if (!selectedProject) return;
-    const button = opener.current;
-    dialog.current!.querySelector("button")!.focus();
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setSelectedProject(null);
-      if (e.key !== "Tab") return;
-      // Keep focus inside the dialog: from the last link to the first, and back
-      const stops = dialog.current!.querySelectorAll<HTMLElement>("button, a[href]");
-      const [from, to] = e.shiftKey ? [stops[0], stops[stops.length - 1]] : [stops[stops.length - 1], stops[0]];
-      if (document.activeElement === from || !dialog.current!.contains(document.activeElement)) {
-        e.preventDefault();
-        to.focus();
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => {
-      window.removeEventListener("keydown", onKeyDown);
-      button?.focus();
-    };
-  }, [selectedProject]);
-
+/** A project as a record sleeve: the cover with the disc coming out of it, and the notes next to it. */
+function Sleeve({ project }: { project: Project }) {
+  const { slug, title, tagline, image, problem, role, stack, live, code, status } = project;
   return (
-    <section className="py-16" ref={ref}>
-      <motion.div
-        className="mx-auto max-w-screen-xl"
-        variants={containerVariants}
-        initial="hidden"
-        animate={isInView ? "visible" : "hidden"}
-      >
-        <motion.h2
-          className="section-heading mb-12 text-center"
-          variants={itemVariants}
-        >
-          Digital Compositions
-        </motion.h2>
+    <article
+      data-card
+      aria-labelledby={`sleeve-${slug}`}
+      className="relative grid gap-8 lg:min-h-[min(38rem,calc(100svh-9rem))] lg:grid-cols-12 lg:items-center lg:gap-0 lg:overflow-clip lg:rounded-lg lg:border lg:border-zinc-200 lg:bg-zinc-50 lg:p-10 xl:p-14 dark:lg:border-zinc-800 dark:lg:bg-[#1f1f23]"
+    >
+      {image && (
+        <Link href={`/work/${slug}`} tabIndex={-1} aria-hidden="true" className="group relative block lg:col-span-7">
+          <span data-disc className="vinyl absolute -top-[13%] right-[7%] block aspect-square h-[92%] lg:top-[4%] lg:right-0">
+            <span className="bg-primary absolute inset-[34%] rounded-full" />
+            <span className="absolute inset-[48.5%] rounded-full bg-zinc-950" />
+          </span>
+          <span
+            data-open
+            className="relative block overflow-hidden rounded-lg shadow-[0_0_0_1px_rgb(0_0_0/0.08)] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.1)]"
+          >
+            <Image
+              src={image.src}
+              alt=""
+              width={image.width}
+              height={image.height}
+              sizes="(min-width: 1024px) 720px, 100vw"
+              className="aspect-[8/5] w-full object-cover transition-transform duration-700 ease-out motion-safe:[@media(hover:hover)]:group-hover:scale-[1.03]"
+            />
+          </span>
+        </Link>
+      )}
 
-        <motion.div
-          className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
-          variants={containerVariants}
-        >
-          {projects.map((project) => (
-            <motion.div key={project.title} variants={itemVariants}>
-              <AnimatedCard
-                className="group hover:border-primary h-full overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm transition-all dark:border-zinc-800 dark:bg-zinc-900"
-                glareIntensity={0.3}
-              >
-                <button
-                  type="button"
-                  aria-label={`More about ${project.title}`}
-                  className="relative block h-48 w-full cursor-pointer overflow-hidden"
-                  onClick={(e) => {
-                    opener.current = e.currentTarget;
-                    setSelectedProject(project);
-                  }}
-                >
-                  <Image
-                    src={project.image}
-                    alt=""
-                    width={600}
-                    height={375}
-                    className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
-                  />
-                  <span className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-                    <span className="rounded-full bg-white/20 px-4 py-2 text-white backdrop-blur-sm">
-                      View project
-                    </span>
-                  </span>
-                </button>
-                <div className="p-5">
-                  <h3 className="text-xl font-bold text-zinc-900 dark:text-zinc-100">
-                    {project.title}
-                  </h3>
-                  <p className="mt-1 text-zinc-700 dark:text-zinc-300">{project.tagline}</p>
-                  <Tags tags={project.tags} />
-                  <Links project={project} />
-                </div>
-              </AnimatedCard>
-            </motion.div>
-          ))}
-        </motion.div>
-
-        <motion.div className="mt-12 flex justify-center" variants={itemVariants}>
-          <Button variant="outline" asChild>
-            <Link href="/work">All projects</Link>
-          </Button>
-        </motion.div>
-
-        {/* Project Modal */}
-        <AnimatePresence>
-          {selectedProject && (
-            <motion.div
-              ref={dialog}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              role="dialog"
-              aria-modal="true"
-              aria-label={selectedProject.title}
-              className="fixed inset-0 z-[110] flex items-center justify-center bg-black/70 p-4"
-              onClick={closeProject}
-            >
-              <motion.div
-                initial={{ scale: 0.9, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                exit={{ scale: 0.9, opacity: 0 }}
-                className="relative max-h-[90vh] w-full max-w-4xl overflow-auto rounded-xl bg-white p-6 dark:bg-zinc-900"
-                onClick={(e) => e.stopPropagation()}
-              >
-                <button
-                  type="button"
-                  aria-label="Close"
-                  className="absolute top-4 right-4 z-10 rounded-full bg-zinc-100 p-2 text-zinc-700 transition-colors hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
-                  onClick={closeProject}
-                >
-                  <XIcon size={18} />
-                </button>
-
-                <div className="mb-6 w-full overflow-hidden rounded-xl">
-                  <Image
-                    src={selectedProject.image}
-                    alt={selectedProject.title}
-                    width={1200}
-                    height={750}
-                    className="h-auto w-full"
-                  />
-                </div>
-
-                <h3 className="mb-2 text-2xl font-bold text-zinc-900 dark:text-zinc-100">
-                  {selectedProject.title}
-                </h3>
-                <p className="text-zinc-700 dark:text-zinc-300">
-                  {selectedProject.description}
-                </p>
-
-                <Tags tags={selectedProject.tags} />
-                <Links project={selectedProject} />
-              </motion.div>
-            </motion.div>
+      <div className="lg:col-span-5 lg:pl-[clamp(4.5rem,8.5vw,8rem)]">
+        <h3 id={`sleeve-${slug}`} className="title">
+          {title}
+        </h3>
+        <p className="mt-2 text-lg text-pretty text-zinc-700 dark:text-zinc-300">{tagline}</p>
+        <dl className="mt-6 space-y-4 text-[0.9375rem] leading-relaxed text-pretty">
+          <Note name="The problem">{problem}</Note>
+          <Note name="My part">{role}</Note>
+          <Note name="Built with">{stack.slice(0, 6).join(", ")}</Note>
+          {status && <Note name="Today">{status}</Note>}
+        </dl>
+        <p className="mt-6 flex flex-wrap gap-x-6">
+          <Link href={`/work/${slug}`} className="link" aria-label={`Read about ${title}`}>
+            Read the story
+          </Link>
+          {live && (
+            <a href={live} target="_blank" rel="noopener noreferrer" className="link" aria-label={`Open ${title}`}>
+              Open it
+            </a>
           )}
-        </AnimatePresence>
-      </motion.div>
-    </section>
+          {code && (
+            <a href={code} target="_blank" rel="noopener noreferrer" className="link" aria-label={`Code of ${title}`}>
+              Code
+            </a>
+          )}
+        </p>
+      </div>
+      <div
+        data-shade
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 hidden bg-white opacity-0 lg:block dark:bg-zinc-950"
+      />
+    </article>
+  );
+}
+
+function Note({ name, children }: { name: string; children: string }) {
+  return (
+    <div>
+      <dt className="font-medium text-zinc-900 dark:text-zinc-100">{name}</dt>
+      <dd className="text-zinc-700 dark:text-zinc-300">{children}</dd>
+    </div>
   );
 }

@@ -20,9 +20,17 @@ function pageExists(href: string) {
 const SPOKEN = [
   ...NOTES.map((n) => n.text),
   GREETING,
-  ...["hi", "thanks", "bye", "system prompt", "phone number", "how old are you", "you are stupid", "is rezolve a good company", "qwerty"].map(
-    (q) => answerLocally(q).text,
-  ),
+  ...[
+    "hi",
+    "thanks",
+    "bye",
+    "system prompt",
+    "phone number",
+    "how old are you",
+    "you are stupid",
+    "is rezolve a good company",
+    "qwerty",
+  ].map((q) => answerLocally(q).text),
 ];
 
 describe("the notes", () => {
@@ -74,9 +82,12 @@ describe("the work experience", () => {
   // The deep research agent is work, and its title only says what it is.
   const names = allProjects.filter((p) => p.slug !== "deep-research").map((p) => p.title.toLowerCase());
 
-  it.each([...jobs.flatMap((j) => j.points), ...jobNotes.map((n) => n.text)])("names no project: %s", (text) => {
-    expect(names.filter((name) => text.toLowerCase().includes(name))).toEqual([]);
-  });
+  it.each([...jobs.flatMap((j) => j.points.flatMap((p) => [p.lead ?? "", p.text])), ...jobNotes.map((n) => n.text)])(
+    "names no project: %s",
+    (text) => {
+      expect(names.filter((name) => text.toLowerCase().includes(name))).toEqual([]);
+    },
+  );
 });
 
 describe("what the orb says", () => {

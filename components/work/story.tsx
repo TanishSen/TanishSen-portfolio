@@ -4,31 +4,38 @@ import type { Project } from "@/lib/work/types";
 /** The written part of a project page, set for reading. */
 export function Story({ project }: { project: Project }) {
   return (
-    <div className="space-y-16 text-lg leading-relaxed text-zinc-700 dark:text-zinc-300">
+    <div className="space-y-20 md:space-y-28">
       <Chapter title="The Problem">
-        <p className="text-xl leading-relaxed text-pretty text-zinc-800 dark:text-zinc-200">{project.problem}</p>
+        <p
+          data-fill
+          className="text-[clamp(1.5rem,1.2rem+1.2vw,2.25rem)] leading-[1.22] tracking-[-0.03em] text-pretty text-zinc-900 dark:text-white"
+        >
+          {project.problem}
+        </p>
       </Chapter>
 
       <Chapter title="How It Works">
-        <ul className="space-y-5">
+        <ul>
           {project.how.map((point) => (
-            <li key={point} className="flex items-start gap-4">
-              {/* The square bullets of the experience section. */}
-              <span aria-hidden="true" className="bg-secondary mt-[0.7em] size-2 flex-none dark:bg-indigo-400" />
-              <p className="text-pretty">{point}</p>
+            <li
+              key={point}
+              data-in
+              className="border-t border-zinc-200 py-5 text-lg leading-relaxed text-pretty text-zinc-700 dark:border-zinc-800 dark:text-zinc-300"
+            >
+              {point}
             </li>
           ))}
         </ul>
       </Chapter>
 
       <Chapter title="The Hard Parts">
-        <ul className="divide-y divide-zinc-200 rounded-xl border border-zinc-200 bg-white px-6 shadow-sm md:px-8 dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900">
+        <ul className="space-y-12">
           {project.hard.map((point) => {
             const [lead, rest] = splitLead(point);
             return (
-              <li key={point} className="py-6 md:py-7">
-                {lead && <h3 className="mb-2 text-xl leading-snug font-semibold text-balance text-zinc-900 dark:text-zinc-100">{lead}</h3>}
-                <p className="text-pretty">{rest}</p>
+              <li key={point} data-in>
+                {lead && <h3 className="title">{lead}</h3>}
+                <p className="mt-3 text-lg leading-relaxed text-pretty text-zinc-700 dark:text-zinc-300">{rest}</p>
               </li>
             );
           })}
@@ -41,7 +48,9 @@ export function Story({ project }: { project: Project }) {
 function Chapter({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section>
-      <h2 className="mb-6 text-2xl font-bold tracking-tight md:text-3xl text-zinc-900 dark:text-white">{title}</h2>
+      <h2 data-in className="mb-6 text-lg font-medium text-zinc-900 dark:text-white">
+        {title}
+      </h2>
       {children}
     </section>
   );

@@ -1,38 +1,46 @@
 import Image from "next/image";
 import Link from "next/link";
-import { AnimatedCard } from "@/components/ui/animated-card";
 import type { Project } from "@/lib/work/types";
+import { cn } from "@/lib/utils";
 import { FlowCover } from "./flow-cover";
-import { Tags } from "./tags";
 
-/** The card of the "Digital Compositions" section, leading to the project's own page. */
-export function ProjectCard({ project }: { project: Project }) {
+/** A project as its cover and a few words. The whole card is one link. */
+export function ProjectCard({ project, wide }: { project: Project; wide?: boolean }) {
+  const { slug, title, tagline, year, stack, image, flow } = project;
   return (
-    <AnimatedCard className="group h-full overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-      <div className="aspect-video overflow-hidden">
-        {project.image ? (
+    <article className="group relative">
+      <div
+        className={cn(
+          "overflow-hidden rounded-lg border border-zinc-200 dark:border-zinc-800",
+          wide ? "aspect-[8/5] sm:aspect-[2/1]" : "aspect-[8/5]",
+        )}
+      >
+        {image ? (
           <Image
-            src={project.image.src}
+            src={image.src}
             alt=""
-            width={600}
-            height={375}
-            className="h-full w-full object-cover object-top transition-transform duration-500 [@media(hover:hover)]:group-hover:scale-105"
+            width={image.width}
+            height={image.height}
+            sizes={wide ? "(min-width: 1536px) 1424px, 100vw" : "(min-width: 640px) 50vw, 100vw"}
+            className="size-full object-cover object-top transition-transform duration-700 ease-out motion-safe:[@media(hover:hover)]:group-hover:scale-[1.03]"
           />
         ) : (
-          <FlowCover flow={project.flow} className="size-full border-b border-zinc-200 dark:border-zinc-800" />
+          <FlowCover flow={flow} className="size-full" />
         )}
       </div>
-      <div className="p-5">
-        <h3 className="text-xl font-bold text-zinc-900 dark:text-zinc-100">
-          <Link href={`/work/${project.slug}`} className="after:absolute after:inset-0 after:z-10 after:rounded-xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-primary dark:focus-visible:after:outline-indigo-400">
-            {project.title}
+      <div className="mt-5 flex items-baseline justify-between gap-6">
+        <h3 className="title">
+          <Link
+            href={`/work/${slug}`}
+            className="after:absolute after:inset-0 after:rounded-lg focus-visible:outline-none focus-visible:after:outline-primary focus-visible:after:outline-2 focus-visible:after:outline-offset-4 dark:focus-visible:after:outline-indigo-300"
+          >
+            {title}
           </Link>
         </h3>
-        <p className="mt-1 text-zinc-700 dark:text-zinc-300">{project.tagline}</p>
-        <div className="mt-4">
-          <Tags tags={project.stack.slice(0, 5)} />
-        </div>
+        <span className="note flex-none">{year}</span>
       </div>
-    </AnimatedCard>
+      <p className="mt-1.5 text-lg text-pretty text-zinc-700 dark:text-zinc-300">{tagline}</p>
+      <p className="note mt-2">{stack.slice(0, 5).join(", ")}</p>
+    </article>
   );
 }
