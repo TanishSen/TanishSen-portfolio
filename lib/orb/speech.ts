@@ -1,8 +1,12 @@
 /** Speaks answers with the voice that is built into the browser. */
 
+import { wordTime } from "./mouth";
+
 export interface SpeechHandlers {
   /** `upTo` counts characters from the start of the text. */
   onSaid: (upTo: number) => void;
+  /** The voice starts this word now. `pace` 1 is the normal time, 2 takes twice as long. */
+  onWord: (word: string, pace: number) => void;
   /** Called once: at the end, or as soon as it is clear that no voice will come. */
   onDone: (failed: boolean) => void;
 }
@@ -25,7 +29,10 @@ const LONGEST_PIECE = 180;
 const AFTER_CANCEL_MS = 80;
 const NO_START_MS = 4000;
 const NO_START_ONLINE_MS = 2500;
-const NO_WORDS_MS = 350;
+// A voice that is used for the first time needs more than half a second for its first word.
+const NO_WORDS_MS = 900;
+// How soon after its start a voice that does not report words begins to talk.
+const FIRST_WORD_MS = 100;
 // Nobody says a sentence this fast. The browser skipped it.
 const TOO_FAST_MS = 60;
 
@@ -95,6 +102,16 @@ export function createSpeaker({ synth, Utterance, language }: SpeechParts): Spea
   // Events of an utterance that is no longer in here come too late and are ignored.
   const alive = new Set<SpeechSynthesisUtterance>();
   let deviceOnly = false;
+  /** What the current voice does: its pace next to the normal one, and whether it says when a word starts. */
+  let known: { voice: string | undefined; pace: number; reportsWords: boolean | null } = { voice: undefined, pace: 1, reportsWords: null };
+
+  function learnPace(real: number, normal: number) {
+    if (normal > 0) known.pace = Math.min(1.8, Math.max(0.55, known.pace + (real / normal - known.pace) * 0.2));
+  }
+
+  function meet(voice: SpeechSynthesisVoice | null) {
+    if (known.voice !== voice?.name) known = { voice: voice?.name, pace: 1, reportsWords: null };
+  }
 
   function chooseVoice() {
     return pickVoice(
@@ -132,11 +149,12 @@ export function createSpeaker({ synth, Utterance, language }: SpeechParts): Spea
     else forget();
   }
 
-  function speak(text: string, from: number, { onSaid, onDone }: SpeechHandlers) {
+  function speak(text: string, from: number, { onSaid, onWord, onDone }: SpeechHandlers) {
     stop();
     const pieces = splitForSpeech(text).filter((piece) => piece.end > from);
     // One voice for the whole answer, even if a better one loads halfway.
     let voice = chooseVoice();
+    meet(voice);
 
     const finish = (failed: boolean) => {
       stop();
@@ -148,6 +166,7 @@ export function createSpeaker({ synth, Utterance, language }: SpeechParts): Spea
       // This voice comes from a server and needs a good connection. The ones on the device do not.
       deviceOnly = true;
       voice = chooseVoice();
+      meet(voice);
       cancel();
       later(AFTER_CANCEL_MS, () => say(index));
     };
@@ -157,36 +176,79 @@ export function createSpeaker({ synth, Utterance, language }: SpeechParts): Spea
       if (!piece) return finish(false);
 
       const askedAt = Date.now();
-      let started = false;
-      let words = false;
+      let startedAt = 0;
+      let last: { word: string; at: number; start: number; end: number } | null = null;
+      const words = [...piece.text.matchAll(/\S+/g)];
       const utterance = new Utterance(piece.text);
       utterance.lang = voice?.lang.replace("_", "-") ?? "en-US";
       if (voice) utterance.voice = voice;
 
+      const word = (text: string, end: number) => {
+        onSaid(piece.start + end);
+        onWord(text, known.pace);
+      };
+
+      /** Works out when each word comes, for a voice that does not tell. */
+      const guess = (first: number, startsAt: number) => {
+        let index = first;
+        let at = startsAt;
+        const now = Date.now() - startedAt;
+        // Words that are over by now only count as said.
+        for (; index < words.length && at < now; index++) {
+          onSaid(piece.start + words[index].index + words[index][0].length);
+          at += wordTime(words[index][0]) * known.pace;
+        }
+        const match = words[index];
+        if (!match) return;
+        later(at - now, () => {
+          if (last) return;
+          word(match[0], match.index + match[0].length);
+          guess(index + 1, at + wordTime(match[0]) * known.pace);
+        });
+      };
+
       utterance.onstart = () => {
-        if (!alive.has(utterance) || started) return;
-        started = true;
+        if (!alive.has(utterance) || startedAt) return;
+        startedAt = Date.now();
         clearTimers();
         // Some voices never report an end. Move on when it is long overdue.
         later(4000 + piece.text.length * 130, () => {
           cancel();
           later(AFTER_CANCEL_MS, () => next(index));
         });
-        // Others do not report words. Then the caption follows the sentence instead.
-        later(NO_WORDS_MS, () => {
-          if (!words) onSaid(piece.end);
-        });
+        if (known.reportsWords === false) guess(0, FIRST_WORD_MS);
+        else if (known.reportsWords === null) {
+          later(NO_WORDS_MS, () => {
+            if (last) return;
+            known.reportsWords = false;
+            guess(0, FIRST_WORD_MS);
+          });
+        }
       };
       utterance.onboundary = (event) => {
         if (!alive.has(utterance) || event.name === "sentence") return;
-        words = true;
-        const word = /^\S*/.exec(piece.text.slice(event.charIndex))?.[0] ?? "";
-        onSaid(piece.start + event.charIndex + word.length);
+        known.reportsWords = true;
+        const now = Date.now();
+        let from = event.charIndex;
+        if (last && from <= last.start) {
+          // Around a number, Chrome reports the word before it again. The voice is at the next one.
+          from = last.end;
+        }
+        const match = /\S+/.exec(piece.text.slice(from));
+        if (!match) return;
+        const start = from + match.index;
+        // The second half of a word like "try-on" says nothing about how long the whole word takes.
+        if (last && start >= last.end) learnPace(now - last.at, wordTime(last.word));
+        last = { word: match[0], at: now, start, end: start + match[0].length };
+        word(last.word, last.end);
       };
       utterance.onend = () => {
         if (!alive.has(utterance)) return;
-        if (!started && !words && Date.now() - askedAt < TOO_FAST_MS) noSound(index);
-        else next(index);
+        if (!startedAt && !last && Date.now() - askedAt < TOO_FAST_MS) noSound(index);
+        else {
+          if (known.reportsWords === false) learnPace(Date.now() - startedAt - FIRST_WORD_MS, words.reduce((sum, [text]) => sum + wordTime(text), 0));
+          next(index);
+        }
       };
       utterance.onerror = () => {
         if (alive.has(utterance)) noSound(index);

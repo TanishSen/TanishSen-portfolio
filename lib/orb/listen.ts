@@ -3,6 +3,10 @@
 export type MicProblem = "blocked" | "missing" | "silent" | "failed";
 
 export interface ListenHandlers {
+  /** The microphone is on. */
+  onOpen: () => void;
+  /** Something was said, from 0 for a sound to 1 for several words at once. */
+  onSound: (strength: number) => void;
   onHeard: (text: string) => void;
   onDone: (text: string) => void;
   onProblem: (problem: MicProblem) => void;
@@ -19,6 +23,8 @@ export interface Recognition {
   lang: string;
   continuous: boolean;
   interimResults: boolean;
+  onaudiostart: (() => void) | null;
+  onspeechstart: (() => void) | null;
   onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
   onerror: ((event: { error: string }) => void) | null;
   onend: (() => void) | null;
@@ -63,7 +69,7 @@ export function createListener(RecognitionType: RecognitionClass): Listener {
     recognition?.abort();
   }
 
-  function listen({ onHeard, onDone, onProblem }: ListenHandlers) {
+  function listen({ onOpen, onSound, onHeard, onDone, onProblem }: ListenHandlers) {
     stop();
     const recognition = new RecognitionType();
     current = recognition;
@@ -80,10 +86,18 @@ export function createListener(RecognitionType: RecognitionClass): Listener {
     recognition.lang = "en-US";
     recognition.continuous = false;
     recognition.interimResults = true;
+    recognition.onaudiostart = () => {
+      if (current === recognition) onOpen();
+    };
+    recognition.onspeechstart = () => {
+      if (current === recognition) onSound(0.4);
+    };
     recognition.onresult = ({ results }) => {
       if (current !== recognition) return;
+      const before = text.length;
       text = joinResults(Array.from(results, (result) => result[0].transcript));
       onHeard(text);
+      onSound(Math.min(1, 0.5 + Math.max(0, text.length - before) * 0.04));
       clearTimeout(pause);
       pause = setTimeout(finish, PAUSE_MS);
     };

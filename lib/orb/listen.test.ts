@@ -7,6 +7,8 @@ class FakeRecognition implements Recognition {
   lang = "";
   continuous = true;
   interimResults = false;
+  onaudiostart: Recognition["onaudiostart"] = null;
+  onspeechstart: Recognition["onspeechstart"] = null;
   onresult: Recognition["onresult"] = null;
   onerror: Recognition["onerror"] = null;
   onend: Recognition["onend"] = null;
@@ -22,7 +24,7 @@ class FakeRecognition implements Recognition {
 }
 
 const setUp = () => {
-  const handlers = { onHeard: vi.fn(), onDone: vi.fn(), onProblem: vi.fn() } satisfies ListenHandlers;
+  const handlers = { onOpen: vi.fn(), onSound: vi.fn(), onHeard: vi.fn(), onDone: vi.fn(), onProblem: vi.fn() } satisfies ListenHandlers;
   const listener = createListener(FakeRecognition);
   listener.listen(handlers);
   return { handlers, listener };
@@ -49,6 +51,21 @@ describe("createListener", () => {
     current.onend?.();
     vi.advanceTimersByTime(5000);
     expect(handlers.onDone).toHaveBeenCalledExactlyOnceWith("hello");
+  });
+
+  it("tells the orb when the microphone is on and how much is said", () => {
+    const { handlers, listener } = setUp();
+    current.onaudiostart?.();
+    expect(handlers.onOpen).toHaveBeenCalledOnce();
+    current.onspeechstart?.();
+    current.hear("so");
+    current.hear("so what do you build");
+    const strengths = handlers.onSound.mock.calls.map(([strength]) => strength);
+    expect(strengths).toEqual([...strengths].sort());
+    expect(strengths).toHaveLength(3);
+    listener.stop();
+    current.onspeechstart?.();
+    expect(handlers.onSound).toHaveBeenCalledTimes(3);
   });
 
   it("closes the microphone itself after a pause", () => {

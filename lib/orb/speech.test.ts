@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createSpeaker, pickVoice, splitForSpeech, type SpeechHandlers } from "./speech";
+import { wordTime } from "./mouth";
 
 const voice = (name: string, lang: string) => ({ name, lang });
 
@@ -79,7 +80,7 @@ function setUp(voices: Pick<SpeechSynthesisVoice, "name" | "lang" | "localServic
     language: "en-US",
   });
   const said: number[] = [];
-  const handlers = { onSaid: (n) => said.push(n), onDone: vi.fn() } satisfies SpeechHandlers;
+  const handlers = { onSaid: (n) => said.push(n), onWord: vi.fn(), onDone: vi.fn() } satisfies SpeechHandlers;
   return { queue, synth, speaker, said, handlers };
 }
 
@@ -107,12 +108,72 @@ describe("createSpeaker", () => {
     expect(handlers.onDone).toHaveBeenCalledExactlyOnceWith(false);
   });
 
-  it("marks whole sentences when the voice does not report words", () => {
+  it("moves through the sentence when the voice does not report words", () => {
     const { speaker, queue, said, handlers } = setUp();
     speaker.speak("One two. Three.", 0, handlers);
     queue[0].onstart?.();
-    vi.advanceTimersByTime(400);
-    expect(said).toEqual([8]);
+    vi.advanceTimersByTime(5000);
+    expect(said[0]).toBeLessThan(8);
+    expect(said).toContain(8);
+  });
+
+  it("names each word as it comes, so the mouth can follow", () => {
+    const { speaker, queue, handlers } = setUp();
+    speaker.speak("Hi, one try-on.", 0, handlers);
+    queue[0].onstart?.();
+    for (const charIndex of [0, 4, 8]) queue[0].onboundary?.({ name: "word", charIndex });
+    expect(handlers.onWord.mock.calls.map(([word]) => word)).toEqual(["Hi,", "one", "try-on."]);
+  });
+
+  it("goes on to the next word when Chrome reports the one before it twice", () => {
+    const { speaker, queue, said, handlers } = setUp();
+    speaker.speak("In January 2026 again.", 0, handlers);
+    queue[0].onstart?.();
+    for (const charIndex of [0, 3, 3, 16]) queue[0].onboundary?.({ name: "word", charIndex });
+    expect(handlers.onWord.mock.calls.map(([word]) => word)).toEqual(["In", "January", "2026", "again."]);
+    expect(said).toEqual([2, 10, 15, 22]);
+  });
+
+  it("learns how fast the voice talks", () => {
+    const { speaker, queue, handlers } = setUp();
+    speaker.speak("question question question question question question question", 0, handlers);
+    queue[0].onstart?.();
+    for (let i = 0; i < 7; i++) {
+      queue[0].onboundary?.({ name: "word", charIndex: i * 9 });
+      vi.advanceTimersByTime(wordTime("question") * 1.5);
+    }
+    const paces = handlers.onWord.mock.calls.map(([, pace]) => pace);
+    expect(paces[0]).toBe(1);
+    expect(paces[6]).toBeGreaterThan(1.3);
+    expect(paces[6]).toBeLessThan(1.5);
+  });
+
+  it("works out the words of a voice that does not report them, at once from the second sentence on", () => {
+    const { speaker, queue, handlers } = setUp();
+    speaker.speak("One two three four five six seven eight. Nine ten.", 0, handlers);
+    queue[0].onstart?.();
+    vi.advanceTimersByTime(850);
+    expect(handlers.onWord).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(3000);
+    // The words that were over by then are left out.
+    const words = handlers.onWord.mock.calls.map(([word]) => word);
+    expect(words).not.toContain("One");
+    expect(words.at(-1)).toBe("eight.");
+    queue[0].onend?.();
+    queue[1].onstart?.();
+    vi.advanceTimersByTime(150);
+    expect(handlers.onWord.mock.lastCall?.[0]).toBe("Nine");
+  });
+
+  it("says no more words after it was stopped", () => {
+    const { speaker, queue, handlers } = setUp();
+    speaker.speak("One two three four five six seven eight.", 0, handlers);
+    queue[0].onstart?.();
+    vi.advanceTimersByTime(1200);
+    const before = handlers.onWord.mock.calls.length;
+    speaker.stop();
+    vi.advanceTimersByTime(5000);
+    expect(handlers.onWord).toHaveBeenCalledTimes(before);
   });
 
   it("starts again at the sentence it was stopped in", () => {

@@ -1,0 +1,124 @@
+/* The ball without WebGL: the same colors and the same face, but it does not look around. */
+.ball {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  container-type: inline-size;
+}
+
+/* The canvas is larger than the ball, so the glow, the rings and the jumps have room. */
+.stage {
+  position: absolute;
+  z-index: 1;
+  inset: -39.29%;
+  pointer-events: none;
+}
+
+.stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.stage[data-live] ~ .body {
+  visibility: hidden;
+}
+
+.body {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: 0 0.5rem 1.25rem -0.25rem rgb(61 60 200 / 0.45);
+}
+
+.smoke {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 50%;
+  background: radial-gradient(circle at 27% 20%, #fff 0%, rgb(255 255 255 / 0) 13%), radial-gradient(circle at 50% 50%, rgb(34 30 118) 0%, rgb(34 30 118 / 0) 46%),
+    radial-gradient(circle at 14% 74%, #ffa329 0%, rgb(255 163 41 / 0) 42%), radial-gradient(circle at 66% 92%, #ff5987 0%, rgb(255 89 135 / 0) 46%),
+    radial-gradient(circle at 20% 14%, #70c7ff 0%, rgb(112 199 255 / 0) 44%), linear-gradient(110deg, #333cdb 20%, #804df5);
+  box-shadow: inset 0 0 0 1px rgb(200 210 255 / 0.35);
+}
+
+/* Sizes in percent of the ball. */
+.eye {
+  position: absolute;
+  top: 33.5%;
+  left: 32.6%;
+  width: 9.8%;
+  height: 19%;
+  border-radius: 10cqw;
+  background: #fff;
+  animation: blink 4.6s infinite;
+}
+
+.eye + .eye {
+  left: 57.6%;
+}
+
+.mouth {
+  position: absolute;
+  top: 58%;
+  left: 41.5%;
+  width: 17%;
+  height: 6%;
+  border-bottom: 2cqw solid #f4f6ff;
+  border-radius: 0 0 50% 50%;
+}
+
+.ball[data-mood='listening'] .body {
+  outline: 0.1875rem solid rgb(112 199 255 / 0.6);
+  outline-offset: 0.25rem;
+}
+
+.ball[data-mood='thinking'] .eye {
+  translate: 25% -30%;
+}
+
+.ball[data-mood='thinking'] .mouth {
+  border-radius: 0;
+}
+
+.ball[data-mood='speaking'] .mouth {
+  height: 11%;
+  border: 0;
+  border-radius: 20% 20% 50% 50%;
+  background: #4d0b2c;
+  animation: talk 0.26s ease-in-out infinite alternate;
+}
+
+.ball[data-mood='sorry'] .smoke {
+  filter: saturate(0.4);
+}
+
+.ball[data-mood='sorry'] .mouth {
+  scale: 1 -1;
+}
+
+@keyframes blink {
+  0%,
+  95%,
+  100% {
+    transform: none;
+  }
+
+  97.5% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes talk {
+  from {
+    transform: scaleY(0.35);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eye,
+  .ball[data-mood='speaking'] .mouth {
+    animation: none;
+  }
+}

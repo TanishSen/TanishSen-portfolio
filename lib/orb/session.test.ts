@@ -17,6 +17,7 @@ function setUp(parts: Partial<Parts> = {}) {
   const session = createSession({
     greeting: GREETING,
     voice: true,
+    face: { onWord: () => {}, onOpen: () => {}, onSound: () => {}, onQuiet: () => log.push("face rests") },
     speaker: {
       speak: (text, from, handlers) => {
         log.push(`speak ${text}`);
@@ -150,7 +151,7 @@ describe("interrupting", () => {
     session.ask("First");
     log.length = 0;
     session.ask("Second");
-    expect(log).toEqual(["voice stops", "cancel First", "mic closes"]);
+    expect(log).toEqual(["voice stops", "cancel First", "mic closes", "face rests"]);
 
     await asked[0].reply(answer("Late"));
     expect(lastText()).toBe("Second");
@@ -176,7 +177,7 @@ describe("interrupting", () => {
     session.open();
     log.length = 0;
     session.close();
-    expect(log).toEqual(["voice stops", "mic closes"]);
+    expect(log).toEqual(["voice stops", "mic closes", "face rests"]);
     voice[0].handlers.onDone(false);
     expect(session.get().phase).toBe("closed");
   });
@@ -238,7 +239,7 @@ describe("the microphone", () => {
     const { session, mic, asked, log } = setUp();
     session.open();
     session.listen();
-    expect(log.slice(-3)).toEqual(["voice stops", "mic closes", "mic opens"]);
+    expect(log.slice(-4)).toEqual(["voice stops", "mic closes", "face rests", "mic opens"]);
     mic[0].onHeard("what do");
     expect(session.get().heard).toBe("what do");
 

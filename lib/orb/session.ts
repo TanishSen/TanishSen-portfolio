@@ -1,5 +1,5 @@
-import type { Listener, MicProblem } from "./listen";
-import type { Speaker } from "./speech";
+import type { Listener, ListenHandlers, MicProblem } from "./listen";
+import type { Speaker, SpeechHandlers } from "./speech";
 import type { Answer, Turn } from "./types";
 
 export type Phase = "closed" | "idle" | "listening" | "thinking" | "speaking";
@@ -149,6 +149,8 @@ export interface Parts {
   speaker: Speaker | null;
   listener: Listener | null;
   voice: boolean;
+  /** The face of the orb. It follows the sound, so it is told at once and not through the state. */
+  face: Pick<SpeechHandlers, "onWord"> & Pick<ListenHandlers, "onSound" | "onOpen"> & { onQuiet: () => void };
 }
 
 const FAILED: Answer = {
@@ -162,7 +164,7 @@ const FAILED: Answer = {
  * Runs the parts that make sound, listen and look things up. They only follow the state: a new
  * turn first silences whatever the old one started, then the phase says what to start.
  */
-export function createSession({ ask, greeting, speaker, listener, voice }: Parts) {
+export function createSession({ ask, greeting, speaker, listener, voice, face }: Parts) {
   let session = newSession(voice && speaker !== null);
   let question: AbortController | null = null;
   const watchers = new Set<() => void>();
@@ -179,7 +181,10 @@ export function createSession({ ask, greeting, speaker, listener, voice }: Parts
       question = null;
       listener?.stop();
     }
-    if (newTurn || session.phase !== before.phase) start(session);
+    if (newTurn || session.phase !== before.phase) {
+      face.onQuiet();
+      start(session);
+    }
     watchers.forEach((notify) => notify());
   }
 
@@ -195,11 +200,14 @@ export function createSession({ ask, greeting, speaker, listener, voice }: Parts
     if (phase === "speaking" && last?.from === "orb") {
       speaker?.speak(last.answer.text, last.said, {
         onSaid: (upTo) => send({ type: "said", turn, upTo }),
+        onWord: face.onWord,
         onDone: (failed) => send({ type: "spoken", turn, failed }),
       });
     }
     if (phase === "listening") {
       listener?.listen({
+        onOpen: face.onOpen,
+        onSound: face.onSound,
         onHeard: (text) => send({ type: "heard", turn, text }),
         onDone: (text) => send({ type: "ask", question: text, turn }),
         onProblem: (problem) => send({ type: "unheard", turn, problem }),

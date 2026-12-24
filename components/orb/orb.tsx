@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { AgentState } from "@/components/ui/agent-state";
 import { cn } from "@/lib/utils";
+import { Ball } from "./ball";
 import { isVoiceOn } from "./voice-choice";
 
 const APPEAR_MS = 3000;
@@ -45,7 +45,7 @@ function isFirstPage() {
 
 const never = () => () => {};
 
-const LOOK = { ready: "idle", loading: "thinking", failed: "error" } as const;
+const MOOD = { ready: "idle", loading: "thinking", failed: "sorry" } as const;
 
 /** The round button in the corner that opens my assistant. */
 export function Orb() {
@@ -136,15 +136,14 @@ export function Orb() {
           prepare();
         }}
         className={cn(
-          "group fixed right-5 bottom-5 z-50 size-14 rounded-full font-[family-name:var(--font-geist)] transition-[opacity,translate,scale] duration-500 ease-out motion-reduce:translate-y-0 motion-reduce:transition-opacity print:hidden",
-          "focus-visible:outline-primary focus-visible:translate-y-0 focus-visible:opacity-100 outline-offset-4 active:scale-95 active:duration-150 dark:focus-visible:outline-indigo-300 [@media(hover:hover)]:hover:scale-105 [@media(hover:hover)]:hover:duration-200",
+          "group fixed right-5 bottom-5 z-50 size-14 touch-none rounded-full font-[family-name:var(--font-geist)] transition-[opacity,translate,scale] duration-500 ease-out motion-reduce:translate-y-0 motion-reduce:transition-opacity print:hidden",
+          "focus-visible:outline-primary focus-visible:translate-y-0 focus-visible:opacity-100 outline-offset-4 active:scale-95 active:duration-150 dark:focus-visible:outline-indigo-300",
           shown ? "translate-y-0" : "pointer-events-none translate-y-5",
           !shown && "opacity-0",
-          open && "scale-90 opacity-0 duration-150",
+          open ? "opacity-0 duration-0" : panel && "duration-200",
         )}
       >
-        {/* The shape fills two thirds of its picture, so the picture is wider than the button. */}
-        <AgentState status={LOOK[state]} className="absolute top-1/2 left-1/2 w-20 max-w-none -translate-1/2" />
+        <Ball mood={MOOD[state]} live={shown} className="size-full" />
         <span
           aria-hidden="true"
           className={cn(

@@ -91,9 +91,16 @@ Colors and type are this site's own.
 
 ## The orb
 
-The blob in the corner is [Agent state](https://21st.dev/@luv-jeri_c92deb60/components/agent-state) by 000h, with its own
-colors (`components/ui/agent-state.tsx`). Its shape and color say what it does: rest, listen, think, speak or fail. Nothing
-else is drawn on it.
+A glass ball with colored smoke inside and a face on the front (`components/orb/shader.ts`). It has its own colors: sky and
+indigo above, rose and amber below. No music on it.
+
+- **The face says what it does.** At rest it breathes, blinks and looks around. Listening: wide eyes and rings that go out.
+  Thinking: it looks up, the smoke turns fast and two lights run round it. Speaking: the mouth. Failed: pale and sad.
+- **The mouth follows the voice.** The browser says when each word starts, and `lib/orb/mouth.ts` turns its letters into
+  mouth shapes. If a voice does not report words, they are worked out from its pace.
+- **It reacts.** The eyes follow the pointer, the finger and what is typed. It gives way when pressed, stretches when
+  pulled and blushes when stroked. A pull is play and does not press the button.
+- All of this moves on springs in `lib/orb/face.ts`. With reduced motion each state is one still picture.
 
 ## Words
 

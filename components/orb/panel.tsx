@@ -4,12 +4,12 @@ import { Volume2, VolumeX, X } from "lucide-react";
 import { AnimatePresence, motion, useDragControls, useIsPresent, useReducedMotion, type PanInfo } from "motion/react";
 import { Dialog } from "radix-ui";
 import { useEffect, useRef, useSyncExternalStore } from "react";
-import { AgentState, type AgentStatus } from "@/components/ui/agent-state";
 import { Button } from "@/components/ui/button";
 import type { MicProblem } from "@/lib/orb/listen";
 import { isUnfinished, type Phase, type Session } from "@/lib/orb/session";
 import { cn } from "@/lib/utils";
 import { AskForm } from "./ask-form";
+import { Ball } from "./ball";
 import { canListen, canSpeak, hearAgain, session, setVoice } from "./live";
 import { Transcript } from "./transcript";
 import { useMedia } from "./use-media";
@@ -27,14 +27,6 @@ const STATE: Record<Phase, string> = {
   listening: "Listening",
   thinking: "Thinking",
   speaking: "Speaking",
-};
-
-const LOOK: Record<Phase, AgentStatus> = {
-  closed: "idle",
-  idle: "idle",
-  listening: "needs-input",
-  thinking: "thinking",
-  speaking: "working",
 };
 
 const PROBLEM: Record<MicProblem, string> = {
@@ -167,17 +159,17 @@ function Panel({ phone, state }: { phone: boolean; state: Session }) {
           </Dialog.Close>
         </header>
 
-        <div className="relative flex flex-none flex-col items-center gap-5 pt-4 pb-4 group-data-compact/panel:flex-row group-data-compact/panel:px-6 group-data-compact/panel:py-2">
+        <div className="relative z-10 flex flex-none flex-col items-center gap-6 pt-4 pb-4 group-data-compact/panel:flex-row group-data-compact/panel:px-6 group-data-compact/panel:py-2">
           <button
             type="button"
             aria-label={busy ? "Stop" : "Read the last answer out loud"}
             aria-disabled={!busy && !canRepeat}
             onClick={busy ? session.stop : hearAgain}
-            className={cn("relative size-28 flex-none rounded-full outline-offset-8 transition-[scale] duration-200 group-data-compact/panel:size-12 active:scale-95", FOCUS)}
+            className={cn("relative size-32 flex-none touch-none rounded-full outline-offset-8 group-data-compact/panel:size-12", FOCUS)}
           >
-            <AgentState status={LOOK[phase]} className="absolute top-1/2 left-1/2 w-[143%] max-w-none -translate-1/2" />
+            <Ball live={present} mood={phase === "closed" ? "idle" : phase} className="size-full" />
           </button>
-          <div className="relative text-center group-data-compact/panel:text-left">
+          <div className="relative z-10 text-center group-data-compact/panel:text-left">
             <p role="status" className="text-sm font-semibold">
               {STATE[phase]}
             </p>
