@@ -37,16 +37,17 @@ describe("ask", () => {
     expect(answer.id).toBe("groundwork-how");
   });
 
-  it("asks the server when the notes do not know, with the last four turns", async () => {
+  it("asks the server when the notes do not know, with the last eight turns and the page", async () => {
     serverSays({ answer: fromServer });
-    const history = Array.from({ length: 6 }, (_, i) => ({ question: `question ${i}`, answer: "a".repeat(900) }));
-    await expect(ask(UNKNOWN, history, live())).resolves.toEqual(fromServer);
+    const history = Array.from({ length: 10 }, (_, i) => ({ question: `question ${i}`, answer: "a".repeat(900) }));
+    await expect(ask(UNKNOWN, history, live(), "/work/backpac")).resolves.toEqual(fromServer);
 
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe("/api/ask");
     const sent = JSON.parse(String(init?.body));
     expect(sent.question).toBe(UNKNOWN);
-    expect(sent.history.map((t: { question: string }) => t.question)).toEqual(["question 2", "question 3", "question 4", "question 5"]);
+    expect(sent.page).toBe("/work/backpac");
+    expect(sent.history.map((t: { question: string }) => t.question)).toEqual(history.slice(2).map((t) => t.question));
     expect(sent.history[0].answer).toHaveLength(600);
   });
 

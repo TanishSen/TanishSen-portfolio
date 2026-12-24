@@ -12,6 +12,7 @@ import { AskForm } from "./ask-form";
 import { Ball } from "./ball";
 import { canListen, canSpeak, hearAgain, session, setVoice } from "./live";
 import { Transcript } from "./transcript";
+import { useGuide } from "./use-guide";
 import { useMedia } from "./use-media";
 import { useRoom } from "./use-room";
 
@@ -37,6 +38,7 @@ const PROBLEM: Record<MicProblem, string> = {
 };
 
 const FINE_PRINT = [
+  "Answers can come from Claude, an AI, which then gets your question.",
   canSpeak && "The voice is made by a computer.",
   canListen && "If you use the microphone, I listen again after each answer, and your browser may send the audio to its maker's servers.",
 ]
@@ -46,6 +48,9 @@ const FINE_PRINT = [
 export function OrbPanel({ open }: { open: boolean }) {
   const phone = useMedia("(max-width: 639px)");
   const state = useSyncExternalStore(session.subscribe, session.get, session.get);
+  // A small panel leaves room for what the orb has just opened.
+  const aside = state.entries.findLast((entry) => entry.from === "orb")?.answer.show !== undefined;
+  useGuide(state);
 
   return (
     <Dialog.Root open={open} modal={phone} onOpenChange={(next) => !next && session.close()}>
@@ -55,14 +60,14 @@ export function OrbPanel({ open }: { open: boolean }) {
             {phone && (
               <Dialog.Overlay asChild forceMount>
                 <motion.div
-                  className="fixed inset-0 z-[60] bg-black/50"
+                  className={cn("fixed inset-0 z-[60] transition-colors duration-300", aside ? "bg-transparent" : "bg-black/50")}
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1, transition: { duration: 0.25 } }}
                   exit={{ opacity: 0, transition: { duration: 0.2 } }}
                 />
               </Dialog.Overlay>
             )}
-            <Panel phone={phone} state={state} />
+            <Panel phone={phone} aside={aside} state={state} />
           </Dialog.Portal>
         )}
       </AnimatePresence>
@@ -70,14 +75,14 @@ export function OrbPanel({ open }: { open: boolean }) {
   );
 }
 
-function Panel({ phone, state }: { phone: boolean; state: Session }) {
+function Panel({ phone, aside, state }: { phone: boolean; aside: boolean; state: Session }) {
   const { phase, voice, problem, entries, heard } = state;
   const panel = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLInputElement>(null);
   const drag = useDragControls();
   const still = useReducedMotion();
   const present = useIsPresent();
-  useRoom(panel);
+  useRoom(panel, aside);
 
   // Opened again while it was still closing: the dialog sees no new opening then, so it moves no focus.
   useEffect(() => {
@@ -117,11 +122,13 @@ function Panel({ phone, state }: { phone: boolean; state: Session }) {
       <motion.div
         ref={panel}
         data-orb-panel=""
+        data-aside={aside || undefined}
         tabIndex={-1}
         className={cn(
           "group/panel fixed z-[60] flex font-[family-name:var(--font-geist)] flex-col overflow-hidden border border-zinc-200 bg-white text-zinc-900 shadow-2xl outline-none dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100",
-          "inset-x-0 bottom-[var(--covered,0px)] h-[min(42rem,calc(var(--room,100dvh)-2.5rem))] rounded-t-3xl border-b-0 pb-[max(env(safe-area-inset-bottom),0.75rem)] data-compact:h-[calc(var(--room,100dvh)-0.5rem)]",
-          "sm:inset-x-auto sm:right-5 sm:bg-white/95 sm:backdrop-blur-md sm:dark:bg-zinc-900/95 sm:bottom-[calc(1.25rem+var(--covered,0px))] sm:h-[min(40rem,calc(var(--room,100dvh)-2.5rem))] sm:w-[23.75rem] sm:origin-[calc(100%-1.75rem)_calc(100%-1.75rem)] sm:rounded-3xl sm:border-b sm:pb-3 sm:data-compact:h-[calc(var(--room,100dvh)-2.5rem)]",
+          "inset-x-0 bottom-[var(--covered,0px)] h-[min(42rem,calc(var(--room,100dvh)-2.5rem))] rounded-t-3xl border-b-0 pb-[max(env(safe-area-inset-bottom),0.75rem)] data-compact:not-data-aside:h-[calc(var(--room,100dvh)-0.5rem)]",
+          "sm:inset-x-auto sm:right-5 sm:bg-white/95 sm:backdrop-blur-md sm:dark:bg-zinc-900/95 sm:bottom-[calc(1.25rem+var(--covered,0px))] sm:h-[min(40rem,calc(var(--room,100dvh)-2.5rem))] sm:w-[23.75rem] sm:origin-[calc(100%-1.75rem)_calc(100%-1.75rem)] sm:rounded-3xl sm:border-b sm:pb-3 sm:data-compact:not-data-aside:h-[calc(var(--room,100dvh)-2.5rem)]",
+          "duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] data-aside:h-[min(20rem,calc(var(--room,100dvh)-0.5rem))] data-aside:transition-[height] motion-reduce:transition-none sm:transition-[height] sm:data-aside:h-[min(21rem,calc(var(--room,100dvh)-2.5rem))]",
         )}
         {...(still ? FADE : phone ? SHEET : CARD)}
         drag={phone ? "y" : false}
@@ -195,8 +202,10 @@ function Panel({ phone, state }: { phone: boolean; state: Session }) {
             onListen={canListen ? () => (phase === "listening" ? finishListening(heard) : session.listen()) : undefined}
           />
           <div className="px-5 text-xs text-zinc-600 dark:text-zinc-400">
-            {FINE_PRINT && <p className="group-data-tight/panel:hidden">{FINE_PRINT}</p>}
-            {canListen && <p className="hidden group-data-tight/panel:block">Microphone audio may go to your browser&apos;s maker.</p>}
+            <p className="group-data-tight/panel:hidden">{FINE_PRINT}</p>
+            <p className="hidden group-data-tight/panel:block">
+              Questions may go to Claude, an AI.{canListen && " Microphone audio may go to your browser's maker."}
+            </p>
           </div>
         </div>
       </motion.div>

@@ -50,7 +50,7 @@ const ANSWERED: [question: string, id: string][] = [
   ["what are his achivements", "achievements"],
   ["tell me about the smart india hack a thon", "achievements"],
   ["what are Tanish's hobbies", "music"],
-  ["does Tanish have a design background?", "music"],
+  ["does Tanish have a design background?", "design"],
   ["why the music theme", "music"],
   // Contact
   ["how can i contact them", "contact"],

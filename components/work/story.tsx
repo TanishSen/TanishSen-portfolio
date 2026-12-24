@@ -5,7 +5,7 @@ import type { Project } from "@/lib/work/types";
 export function Story({ project }: { project: Project }) {
   return (
     <div className="space-y-20 md:space-y-28">
-      <Chapter title="The Problem">
+      <Chapter id="problem" title="The Problem">
         <p
           data-fill
           className="text-[clamp(1.5rem,1.2rem+1.2vw,2.25rem)] leading-[1.22] tracking-[-0.03em] text-pretty text-zinc-900 dark:text-white"
@@ -14,7 +14,7 @@ export function Story({ project }: { project: Project }) {
         </p>
       </Chapter>
 
-      <Chapter title="How It Works">
+      <Chapter id="how" title="How It Works">
         <ul>
           {project.how.map((point) => (
             <li
@@ -28,7 +28,7 @@ export function Story({ project }: { project: Project }) {
         </ul>
       </Chapter>
 
-      <Chapter title="The Hard Parts">
+      <Chapter id="hard" title="The Hard Parts">
         <ul className="space-y-12">
           {project.hard.map((point) => {
             const [lead, rest] = splitLead(point);
@@ -45,9 +45,10 @@ export function Story({ project }: { project: Project }) {
   );
 }
 
-function Chapter({ title, children }: { title: string; children: ReactNode }) {
+/** The id is where a link, or the orb, can take a reader. */
+function Chapter({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
-    <section>
+    <section id={id} className="scroll-mt-28">
       <h2 data-in className="mb-6 text-lg font-medium text-zinc-900 dark:text-white">
         {title}
       </h2>

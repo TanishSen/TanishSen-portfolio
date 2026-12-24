@@ -8,7 +8,9 @@ import type { Project } from "@/lib/work/types";
 export function Facts({ project }: { project: Project }) {
   return (
     <>
-      <h2 className="title">Liner Notes</h2>
+      <h2 id="facts" className="title scroll-mt-28">
+        Liner Notes
+      </h2>
       <dl className="mt-6 text-[0.9375rem] leading-relaxed text-pretty">
         <Fact name="Made by">
           <Link href="/" className="underline underline-offset-4">

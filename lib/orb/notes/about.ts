@@ -1,3 +1,4 @@
+import { DRIBBBLE_URL, GITHUB_URL } from "@/lib/constants";
 import type { Note } from "./note";
 
 const ABOUT = { label: "About", href: "/#about" };
@@ -28,7 +29,7 @@ export const aboutNotes: Note[] = [
     id: "skills",
     question: "What are Tanish's skills?",
     asks: [
-      "skills", "frontend", "backend", "frontend framework", "programming languages", "which languages does tanish write", "which languages does tanish code in", "tanish techstack", "what is tanish good at", "frontend skills", "backend skills", "is tanish a backend developer", "is tanish a frontend developer", "databases", "is tanish fullstack", "can tanish do mobile apps", "strengths",
+      "skills", "frontend", "backend", "frontend framework", "programming languages", "which languages does tanish write", "which languages does tanish code in", "tanish techstack", "what is tanish good at", "frontend skills", "backend skills", "is tanish a backend developer", "is tanish a frontend developer", "databases", "is tanish fullstack", "strengths",
       ...knows("typescript", "javascript", "python", "java", "dart", "c", "sql", "react", "nextjs", "tailwind", "flutter", "react native", "threejs", "nodejs", "rest api", "nestjs", "express", "fastapi", "spring boot", "postgres", "prisma", "mongodb", "docker"),
     ],
     text: "Tanish writes TypeScript, JavaScript, Python, Java, Dart and C. For screens they use React, Next JS and Flutter, and for the backend Node, Nest JS, FastAPI and Spring Boot. Postgres, Prisma, MongoDB, Docker and Figma are in the kit too.",
@@ -46,10 +47,34 @@ export const aboutNotes: Note[] = [
   {
     id: "music",
     question: "Why is there so much music here?",
-    asks: ["music", "design background", "is tanish a designer", "did tanish study design", "hobbies", "interests outside work", "what inspires tanish", "free time", "figma", "design skills", "music theme", "listen to music", "vinyl", "philosophy", "films", "what does tanish care about", "record sleeve"],
+    asks: ["music", "did tanish study design", "hobbies", "interests outside work", "what inspires tanish", "free time", "music theme", "listen to music", "vinyl", "philosophy", "films", "what does tanish care about", "record sleeve"],
     text: "Tanish started out in design, and music and films are where a lot of their inspiration comes from. They think of a good product as a symphony, where every part has to play together.",
     source: ABOUT,
     next: ["site", "who"],
+  },
+  {
+    id: "design",
+    question: "Does Tanish do design?",
+    asks: ["design", "is tanish a designer", "design background", "design skills", "design work", "figma", "ui design", "ux", "interface design", "graphics", "graphic design", "logo design", "logos", "photo editing", "video editing", "editing", "branding", "wireframes", "prototypes", "illustration"],
+    text: "Yes. Tanish started out in design. They draw interfaces in Figma before building them, and also do graphics, logos and editing. A few designs are on their Dribbble, such as a poem library and a landing page.",
+    source: { label: "Dribbble", href: DRIBBBLE_URL },
+    next: ["logo-maker", "music"],
+  },
+  {
+    id: "mobile",
+    question: "Does Tanish build mobile apps?",
+    asks: ["mobile apps", "phone apps", "can tanish do mobile apps", "app developer", "flutter apps", "react native apps", "hydrosync", "seethrough"],
+    text: "Yes. BackPAC is a Flutter app. In React Native they made HydroSync, which switches a motor over Bluetooth and warns about rain, and an image recognition app for Smart India Hackathon.",
+    source: { label: "GitHub", href: GITHUB_URL },
+    next: ["backpac", "hardware"],
+  },
+  {
+    id: "hardware",
+    question: "Has Tanish worked with hardware?",
+    asks: ["hardware", "iot", "electronics", "embedded", "arduino", "esp32", "bluetooth", "sensors", "wearable", "cardiogram", "ecg heart monitor", "camera recorder", "computer vision", "yolo", "object detection"],
+    text: "Yes, a few times. SafeNest reads Bluetooth bands, and Cardiogram is a wearable heart monitor. They also made a recorder for a small camera board, with a script that finds objects in the pictures.",
+    source: { label: "GitHub", href: GITHUB_URL },
+    next: ["safenest", "achievements"],
   },
   {
     id: "education",
@@ -62,7 +87,7 @@ export const aboutNotes: Note[] = [
   {
     id: "achievements",
     question: "What has Tanish won?",
-    asks: ["achievements", "awards", "hackathons", "prizes", "did tanish win anything", "technothon", "smart india hackathon", "grafest tech sprint", "cardiogram", "ecg heart monitor", "competitions", "accomplishments", "most proud of"],
+    asks: ["achievements", "awards", "hackathons", "prizes", "did tanish win anything", "technothon", "smart india hackathon", "grafest tech sprint", "competitions", "accomplishments", "most proud of"],
     text: "Tanish won second place at Technothon 2025 with SafeNest, a newborn safety system. They were a finalist at Grafest Tech Sprint with a wearable heart monitor, and were selected at national level in Smart India Hackathon 2024.",
     source: EXPERIENCE,
     next: ["safenest", "education"],

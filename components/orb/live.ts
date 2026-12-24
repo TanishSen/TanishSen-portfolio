@@ -39,7 +39,7 @@ export const session = createSession({
   // My own notes answer at once. The short wait shows that the question arrived and is being looked up.
   ask: async (...question) => {
     const thinking = wait(THINKING_MS);
-    const answer = await ask(...question);
+    const answer = await ask(...question, window.location.pathname);
     if (speaker && isVoiceOn()) await Promise.race([speaker.prepare(answer.text, answer.pass), wait(VOICE_MS)]);
     await thinking;
     return answer;

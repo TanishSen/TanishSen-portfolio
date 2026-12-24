@@ -5,8 +5,10 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { KIND_LABEL, type Flow } from "@/lib/flow/types";
+import { onCue } from "@/lib/flow/cue";
 import { cn } from "@/lib/utils";
 import { AgentGraph } from "./agent-graph";
+import { useFollow } from "./use-follow";
 import { passedSoFar, useRun } from "./use-run";
 
 interface FlowPlayerProps {
@@ -43,6 +45,17 @@ export function FlowPlayer({ flow, editable = true, children, more, drawIn, clas
     near.observe(root.current);
     return () => near.disconnect();
   }, [load]);
+
+  const follow = useFollow(root, run.step >= 0 ? flow.path[run.step] : null, run.playing);
+  const start = useRef(() => {});
+  useEffect(() => {
+    start.current = () => {
+      setPicked(null);
+      follow();
+      run.play();
+    };
+  });
+  useEffect(() => onCue(flow.id, () => start.current()), [flow.id]);
 
   const activeId = run.step >= 0 ? flow.path[run.step] : picked;
   const node = flow.nodes.find((n) => n.id === activeId);

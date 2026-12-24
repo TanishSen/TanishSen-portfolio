@@ -89,7 +89,7 @@ export default async function ProjectPage({ params }: Props) {
           <FlowPlayer flow={project.flow} editable={project.agents}>
             <h2
               id="flow"
-              className="text-[clamp(2rem,1.5rem+2vw,3.25rem)] leading-none font-semibold tracking-[-0.04em] text-balance text-zinc-900 dark:text-white"
+              className="scroll-mt-28 text-[clamp(2rem,1.5rem+2vw,3.25rem)] leading-none font-semibold tracking-[-0.04em] text-balance text-zinc-900 dark:text-white"
             >
               Follow One Request
             </h2>

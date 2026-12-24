@@ -1,9 +1,8 @@
 import { z } from "zod";
 import type { Line } from "@/lib/orb/line";
+import { NEEDS_THE_OWNER } from "../owner-errors";
 
 const TIMEOUT_MS = 20_000;
-/** Wrong key, no credits left, or a voice this account may not use. Trying again changes nothing. */
-const NEEDS_THE_OWNER = new Set([401, 402, 403, 404]);
 
 export interface Voice {
   key: string;

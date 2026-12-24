@@ -9,7 +9,7 @@ My portfolio: who I am, where I've worked, and the AI agents and apps I build.
 ## Stack
 
 Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS 4, Motion and GSAP. The studio uses React Flow and the
-voice orb can use the AI SDK. Hosted on Vercel.
+voice orb can think with Claude. Hosted on Vercel.
 
 ## What is on it
 
@@ -18,7 +18,8 @@ voice orb can use the AI SDK. Hosted on Vercel.
   then the problem, how it works and what was hard.
 - **`/studio`**: an editor for agent graphs. Start from one of my projects or from an empty canvas, change it, run a
   pretend request and copy the LangGraph code. Nothing you make is sent to a server.
-- **The orb** in the bottom right corner: ask it about my work by typing or by voice, and it answers out loud.
+- **The orb** in the bottom right corner: ask it about my work by typing or by voice. It answers out loud, opens the
+  page it talks about and plays the graph there.
 - **`/orrery`**: my one-tap browser game.
 
 ## Run it
@@ -59,11 +60,11 @@ date when you change its words.
 [`docs/search.md`](docs/search.md) is what to do so that people who search for my name find this site.
 [`docs/domains.md`](docs/domains.md) is how `backpac.tanishsen.com` and the other project addresses work.
 
-## The orb (optional model)
+## The orb (optional keys)
 
-Without any keys the orb answers from my notes. To let a model try the questions my notes do not answer, set `ORB_MODEL`
-to a `provider/model` name and `AI_GATEWAY_API_KEY` to a Vercel AI Gateway key. The model searches the same notes, and a
-reply that names none of them is dropped. Set a spending limit on the key.
+Without any keys the orb answers from my notes, in the browser. With `ANTHROPIC_API_KEY`, Claude thinks about each question
+and answers from the same facts, and the notes take over when it fails. With an ElevenLabs key and voice it speaks with a
+recorded voice. [`docs/orb.md`](docs/orb.md) has both. Set a spending limit on each key.
 
 ## Orrery and its top players
 

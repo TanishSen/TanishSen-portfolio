@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { DRIBBBLE_URL, GITHUB_URL } from "@/lib/constants";
 import { jobs } from "@/lib/content";
 import { allProjects } from "@/lib/work/projects";
 import { answerLocally, SUGGESTIONS } from "../answer";
@@ -12,15 +13,16 @@ const homeSections = new Set([...readFileSync("app/page.tsx", "utf8").matchAll(/
 const workPages = new Set(allProjects.map((p) => `/work/${p.slug}`));
 
 function pageExists(href: string) {
+  if (href.startsWith("http")) return [GITHUB_URL, DRIBBBLE_URL].includes(href);
   if (href.startsWith("/#")) return homeSections.has(href.slice(2));
   if (href.startsWith("/work/")) return workPages.has(href);
   return existsSync(`app${href === "/" ? "" : href}/page.tsx`);
 }
 
 describe("the notes", () => {
-  it("has 40 to 60 of them, each with its own id", () => {
+  it("has 40 to 70 of them, each with its own id", () => {
     expect(NOTES.length).toBeGreaterThanOrEqual(40);
-    expect(NOTES.length).toBeLessThanOrEqual(60);
+    expect(NOTES.length).toBeLessThanOrEqual(70);
     expect(new Set(NOTES.map((n) => n.id)).size).toBe(NOTES.length);
   });
 
