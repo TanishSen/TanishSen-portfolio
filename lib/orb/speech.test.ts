@@ -79,7 +79,7 @@ function setUp(voices: Pick<SpeechSynthesisVoice, "name" | "lang" | "localServic
     language: "en-US",
   });
   const said: number[] = [];
-  const handlers = { onSaid: (n) => said.push(n), onBeat: vi.fn(), onDone: vi.fn() } satisfies SpeechHandlers;
+  const handlers = { onSaid: (n) => said.push(n), onDone: vi.fn() } satisfies SpeechHandlers;
   return { queue, synth, speaker, said, handlers };
 }
 
@@ -113,7 +113,6 @@ describe("createSpeaker", () => {
     queue[0].onstart?.();
     vi.advanceTimersByTime(400);
     expect(said).toEqual([8]);
-    expect(handlers.onBeat).toHaveBeenCalled();
   });
 
   it("starts again at the sentence it was stopped in", () => {

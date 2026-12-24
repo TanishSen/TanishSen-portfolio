@@ -62,16 +62,16 @@ export default async function ProjectPage({ params }: Props) {
           )}
         </header>
 
-        {/* At tablet width the outer cards of a graph can reach a little past the screen. */}
-        <section aria-labelledby="flow" className="-mx-4 overflow-x-clip px-4">
+        <section aria-labelledby="flow">
           <div className="py-16 md:py-20">
-            <h2 id="flow" className="section-heading text-center">
-              Follow One Request
-            </h2>
-            <p className="mx-auto mt-6 mb-12 max-w-2xl text-center text-lg text-zinc-700 dark:text-zinc-300">
-              Press play to send a request through the graph and see what each step does.
-            </p>
-            <FlowPlayer flow={project.flow} controls="above" editable={project.agents} />
+            <FlowPlayer flow={project.flow} editable={project.agents}>
+              <h2 id="flow" className="section-heading text-balance">
+                Follow One Request
+              </h2>
+              <p className="mt-6 mb-8 max-w-2xl text-lg text-pretty text-zinc-700 dark:text-zinc-300">
+                Press play to send a request through the graph and see what each step does.
+              </p>
+            </FlowPlayer>
           </div>
           <SectionDivider />
         </section>

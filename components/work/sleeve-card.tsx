@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 /** The large card of the About section: a soft navy gradient that shows as an edge. */
 export function SleeveCard({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div data-flow-card className="group relative h-full overflow-hidden rounded-3xl">
+    <div className="group relative h-full overflow-hidden rounded-3xl">
       <div
         aria-hidden="true"
         className="from-primary/20 to-secondary/20 absolute inset-0 bg-gradient-to-br via-purple-500/10 opacity-70 transition-opacity duration-300 [@media(hover:hover)]:group-hover:opacity-100 dark:from-indigo-400/25 dark:to-indigo-300/20"

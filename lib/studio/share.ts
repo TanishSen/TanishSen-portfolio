@@ -1,5 +1,5 @@
 import type { EdgeTint, NodeKind } from "@/lib/flow/types";
-import { parseGraph } from "./json";
+import { VERSION, parseGraph } from "./json";
 import type { Graph, Result } from "./types";
 
 /** Longest link part that is read, and the most text it may unpack to. Real graphs stay far below both. */
@@ -11,7 +11,7 @@ const BROKEN = "This link does not hold a graph the studio can read. It may have
 
 /** Short keys keep the link short. The order of the entries is part of the format, so only add at the end. */
 type Packed = [
-  version: 1,
+  version: number,
   title: string,
   example: string,
   steps: [kind: NodeKind, label: string, detail: string, x: number, y: number, flags: number][],
@@ -22,7 +22,7 @@ type Packed = [
 export async function toHash(graph: Graph): Promise<string> {
   const index = new Map(graph.steps.map((s, i) => [s.id, i]));
   const packed: Packed = [
-    1,
+    VERSION,
     graph.title,
     graph.example,
     graph.steps.map((s) => [s.kind, s.label, s.detail, s.x, s.y, (s.all ? 1 : 0) + (s.last ? 2 : 0)]),

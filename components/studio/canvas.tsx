@@ -1,16 +1,14 @@
-import { ReactFlow, useKeyPress, useReactFlow } from "@xyflow/react";
+import { Background, ReactFlow, useKeyPress, useReactFlow } from "@xyflow/react";
 import { useMemo, useState, type ComponentProps, type DragEvent, type ReactNode, type RefObject } from "react";
 import { KIND_LABEL, type NodeKind } from "@/lib/flow/types";
-import { lineCurve } from "@/lib/studio/geometry";
+import type { Curve } from "@/lib/flow/path";
+import { lineWay } from "@/lib/studio/geometry";
 import { KINDS, findStep, nameOf, outgoing } from "@/lib/studio/graph";
 import { CARD, SNAP } from "@/lib/studio/grid";
-import { asking, leaving } from "@/lib/studio/simulate";
-import type { Graph } from "@/lib/studio/types";
+import type { Graph, Line } from "@/lib/studio/types";
 import { cn } from "@/lib/utils";
 import { LineView, type LineEdge } from "./line";
-import { Notes } from "./notes";
 import { CANVAS_HEIGHT } from "./skeleton";
-import { Staff } from "./staff";
 import { StepCard, type StepNode } from "./step-card";
 import { useStudio } from "./studio-context";
 import { stepOf, useCanvasKeys } from "./use-canvas-keys";
@@ -27,8 +25,8 @@ const ZOOM_KEYS = ["Meta", "Control"];
 
 /** Where lines are pulled from and dropped. Given up front, so the library never has to measure. */
 const HANDLES = [
-  { type: "source", position: "right", x: CARD.width, y: CARD.height / 2, width: 1, height: 1 },
-  { type: "target", position: "left", x: 0, y: CARD.height / 2, width: 1, height: 1 },
+  { type: "source", position: "bottom", x: CARD.width / 2, y: CARD.height, width: 1, height: 1 },
+  { type: "target", position: "top", x: CARD.width / 2, y: 0, width: 1, height: 1 },
 ] as StepNode["handles"];
 
 type FlowProps = ComponentProps<typeof ReactFlow<StepNode, LineEdge>>;
@@ -42,9 +40,9 @@ export function Canvas({ box, view, children }: { box: RefObject<HTMLDivElement 
   const onKeyDown = useCanvasKeys(box, view);
   useTouchPan(box, isTouch);
 
+  const lines = useLines();
   const nodes = useNodes(isTouch);
-  const edges = useEdges();
-  const travelling = useTravelling();
+  const edges = useEdges(lines);
 
   const onNodesChange: FlowProps["onNodesChange"] = (changes) => {
     for (const { id, position } of changes.getByType("position")) {
@@ -74,7 +72,7 @@ export function Canvas({ box, view, children }: { box: RefObject<HTMLDivElement 
       onDrop={onDrop}
       data-touch={isTouch || undefined}
       data-connecting={connecting || undefined}
-      className={cn("studio-canvas relative isolate scroll-mt-20 outline-none", CANVAS_HEIGHT)}
+      className={cn("studio-canvas relative isolate scroll-mt-20 focus-visible:-outline-offset-2", CANVAS_HEIGHT)}
     >
       <ReactFlow<StepNode, LineEdge>
         aria-label={`${graph.title || "Your graph"}. Press Tab to go from step to step. Arrow keys move a step, Enter opens it and Delete removes it.`}
@@ -112,12 +110,38 @@ export function Canvas({ box, view, children }: { box: RefObject<HTMLDivElement 
         selectionKeyCode={null}
         multiSelectionKeyCode={null}
       >
-        <Staff />
-        <Notes lines={travelling} />
+        <Background gap={2 * SNAP} size={2} />
       </ReactFlow>
       {children}
     </div>
   );
+}
+
+interface DrawnLine {
+  line: Line;
+  way: Curve;
+  isLit: boolean;
+}
+
+/** Every line with its way around the cards. The ones a run has passed are navy, or else those of the picked step. */
+function useLines(): DrawnLine[] {
+  const { graph, picked, player } = useStudio();
+  const run = player.playback?.run;
+  const ways = useMemo(
+    () =>
+      graph.lines.flatMap((line) => {
+        const from = findStep(graph, line.from);
+        const to = findStep(graph, line.to);
+        if (!from || !to) return [];
+        return [{ line, way: lineWay(from, to, graph.steps.filter((s) => s !== from && s !== to)) }];
+      }),
+    [graph],
+  );
+  return useMemo(() => {
+    const isLit = (line: Line) => (run ? run.passed.has(line.id) : picked !== null && [line.id, line.from, line.to].includes(picked.id));
+    // Branches share a piece of line, so the navy ones go on top.
+    return ways.map((w) => ({ ...w, isLit: isLit(w.line) })).sort((a, b) => Number(a.isLit) - Number(b.isLit));
+  }, [ways, run, picked]);
 }
 
 function useNodes(isTouch: boolean): StepNode[] {
@@ -128,14 +152,15 @@ function useNodes(isTouch: boolean): StepNode[] {
     const troubled = new Set(issues.map((i) => i.stepId));
     return graph.steps.map((step): StepNode => {
       const selected = picked?.type === "step" && picked.id === step.id;
-      const active = run?.active.includes(step.id);
+      const isActive = Boolean(run?.active.includes(step.id));
       return {
         id: step.id,
         type: "step",
         position: { x: step.x, y: step.y },
         data: {
           step,
-          run: run ? (active ? (isWorking ? "working" : "active") : run.passed.has(step.id) ? null : "dim") : null,
+          state: !run ? "idle" : isActive && isWorking ? "working" : run.passed.has(step.id) ? "done" : "waiting",
+          isActive,
           hasIssue: troubled.has(step.id),
         },
         selected,
@@ -159,34 +184,17 @@ function describe(graph: Graph, step: Graph["steps"][number]) {
   return `${nameOf(step)}, ${KIND_LABEL[step.kind]}. ${list ? `Goes to ${list}.` : "Nothing after it."}`;
 }
 
-function useEdges(): LineEdge[] {
-  const { graph, picked, player, inspect } = useStudio();
-  const run = player.playback?.run;
+function useEdges(lines: DrawnLine[]): LineEdge[] {
+  const { picked, inspect } = useStudio();
   return useMemo(() => {
     const onPick = (id: string) => inspect({ type: "line", id });
-    return graph.lines.flatMap((line): LineEdge[] => {
-      const from = findStep(graph, line.from);
-      const to = findStep(graph, line.to);
-      if (!from || !to) return [];
-      return [
-        {
-          id: line.id,
-          type: "line",
-          source: line.from,
-          target: line.to,
-          selected: picked?.type === "line" && picked.id === line.id,
-          data: { line, curve: lineCurve(from, to), dim: Boolean(run && !run.passed.has(line.id)), onPick },
-        },
-      ];
-    });
-  }, [graph, picked, run, inspect]);
-}
-
-/** The lines the request is on right now. */
-function useTravelling() {
-  const { graph, player } = useStudio();
-  const { playback } = player;
-  if (playback?.phase === "move") return leaving(graph, playback.run);
-  if (playback?.phase === "work") return asking(graph, playback.run);
-  return [];
+    return lines.map(({ line, way, isLit }) => ({
+      id: line.id,
+      type: "line",
+      source: line.from,
+      target: line.to,
+      selected: picked?.type === "line" && picked.id === line.id,
+      data: { line, way, isLit, onPick },
+    }));
+  }, [lines, picked, inspect]);
 }

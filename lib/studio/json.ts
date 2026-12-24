@@ -1,9 +1,11 @@
 import type { EdgeTint } from "@/lib/flow/types";
 import { KINDS, lineId } from "./graph";
+import { tidy } from "./layout";
 import { MAX } from "./limits";
 import type { Graph, Line, Result, Step } from "./types";
 
-const VERSION = 1;
+/** Graphs of version 1 ran from left to right. They are laid out again when they are opened. */
+export const VERSION = 2;
 const TINTS: EdgeTint[] = ["primary", "blue", "rose", "emerald", "amber", "zinc"];
 
 /** The graph as JSON a person can read, change and import again. */
@@ -63,7 +65,7 @@ export function parseGraph(data: unknown): Result<Graph> {
 
 function read(data: unknown): Graph {
   if (!isRecord(data)) return refuse("This JSON is not a graph. It should be an object with “steps” and “lines”.");
-  if (data.version !== undefined && data.version !== VERSION) {
+  if (data.version !== undefined && data.version !== VERSION && data.version !== 1) {
     return refuse(`This graph has version ${show(data.version)}. The studio reads version ${VERSION}.`);
   }
   const steps = list(data.steps, "steps", MAX.steps);
@@ -107,12 +109,13 @@ function read(data: unknown): Graph {
     return { id, from, to, label: text(raw.label, `${where}: the label`, MAX.condition), ...(tint && { tint }) };
   };
 
-  return {
+  const graph: Graph = {
     title: text(data.title, "The title", MAX.title),
     example: text(data.example, "The example", MAX.example),
     steps: steps.map(readStep),
     lines: lines.map(readLine),
   };
+  return data.version === 1 ? tidy(graph) : graph;
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>

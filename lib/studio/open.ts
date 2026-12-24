@@ -1,3 +1,4 @@
+import { isCrowded, tidy } from "./layout";
 import { isOwnWork, findPreset, presets } from "./presets";
 import { fromHash, hasSharedGraph } from "./share";
 import type { Graph } from "./types";
@@ -18,12 +19,12 @@ interface Asked {
 
 /** Decides what the studio shows first: a shared graph, one of mine, the visitor's own, or the first of mine. */
 export async function firstGraph({ flow, hash, saved }: Asked): Promise<Opening> {
-  const own = saved && isOwnWork(saved) ? saved : undefined;
+  const own = saved && isOwnWork(saved) ? roomy(saved) : undefined;
   const kept = own ? " Your own graph is one undo away." : "";
 
   if (hasSharedGraph(hash)) {
     const shared = await fromHash(hash);
-    if (shared.ok) return { graph: shared.value, before: own, notice: `This is the graph from the link.${kept}` };
+    if (shared.ok) return { graph: roomy(shared.value), before: own, notice: `This is the graph from the link.${kept}` };
     return { graph: own ?? presets[0], notice: shared.error };
   }
   if (flow !== null) {
@@ -37,3 +38,5 @@ export async function firstGraph({ flow, hash, saved }: Asked): Promise<Opening>
   }
   return own ? { graph: own, notice: "This is the graph you worked on last time." } : { graph: presets[0] };
 }
+
+const roomy = (graph: Graph) => (isCrowded(graph) ? tidy(graph) : graph);

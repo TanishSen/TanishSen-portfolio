@@ -149,8 +149,6 @@ export interface Parts {
   speaker: Speaker | null;
   listener: Listener | null;
   voice: boolean;
-  /** Called for each word said or heard, so the orb can move with it. */
-  onBeat: (strength: number) => void;
 }
 
 const FAILED: Answer = {
@@ -164,7 +162,7 @@ const FAILED: Answer = {
  * Runs the parts that make sound, listen and look things up. They only follow the state: a new
  * turn first silences whatever the old one started, then the phase says what to start.
  */
-export function createSession({ ask, greeting, speaker, listener, voice, onBeat }: Parts) {
+export function createSession({ ask, greeting, speaker, listener, voice }: Parts) {
   let session = newSession(voice && speaker !== null);
   let question: AbortController | null = null;
   const watchers = new Set<() => void>();
@@ -197,14 +195,12 @@ export function createSession({ ask, greeting, speaker, listener, voice, onBeat 
     if (phase === "speaking" && last?.from === "orb") {
       speaker?.speak(last.answer.text, last.said, {
         onSaid: (upTo) => send({ type: "said", turn, upTo }),
-        onBeat,
         onDone: (failed) => send({ type: "spoken", turn, failed }),
       });
     }
     if (phase === "listening") {
       listener?.listen({
         onHeard: (text) => send({ type: "heard", turn, text }),
-        onBeat,
         onDone: (text) => send({ type: "ask", question: text, turn }),
         onProblem: (problem) => send({ type: "unheard", turn, problem }),
       });

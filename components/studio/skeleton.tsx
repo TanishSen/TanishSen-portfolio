@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 
 /** Heights that the editor and its placeholder share, so nothing below them jumps. */
-export const CANVAS_HEIGHT = "h-[26rem] sm:h-[28rem] lg:h-[34rem]";
+export const CANVAS_HEIGHT = "h-[30rem] sm:h-[34rem] lg:h-[46rem]";
 export const STRIP_HEIGHT = "min-h-36 sm:min-h-[4.3125rem]";
 export const FRAME = "overflow-hidden rounded-3xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900";
 

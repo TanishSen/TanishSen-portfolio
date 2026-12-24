@@ -26,7 +26,7 @@ export function ProjectFeature({ project }: { project: Project }) {
           View project
         </p>
       </div>
-      <FlowCover flow={project.flow} className="max-lg:order-first lg:col-span-7" />
+      <FlowCover flow={project.flow} className="aspect-[4/3] w-full rounded-2xl border border-zinc-200 max-lg:order-first sm:aspect-[16/10] lg:col-span-7 dark:border-zinc-800" />
     </SleeveCard>
   );
 }

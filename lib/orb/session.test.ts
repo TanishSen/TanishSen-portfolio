@@ -17,7 +17,6 @@ function setUp(parts: Partial<Parts> = {}) {
   const session = createSession({
     greeting: GREETING,
     voice: true,
-    onBeat: () => {},
     speaker: {
       speak: (text, from, handlers) => {
         log.push(`speak ${text}`);

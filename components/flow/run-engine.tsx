@@ -6,8 +6,10 @@ import type { Flow } from "@/lib/flow/types";
 import { gsap, MOTION_OK, MOTION_REDUCED, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import type { RunState } from "./use-run";
 
-/** Seconds between one column of cards and the next while a graph is drawn. */
-const BEAT = 0.16;
+/** Seconds between one card and the next while a graph is drawn. */
+const BEAT = 0.08;
+/** Seconds a step works before the request moves on. */
+const WORK = 0.65;
 /** The graph never waits longer than this for the visitor to scroll on. */
 const LONGEST_WAIT = 1.2;
 
@@ -29,9 +31,9 @@ interface RunEngineProps {
 }
 
 /**
- * Moves the parts of a `FlowMap`. It holds everything that needs GSAP, so `useRun` can load it late.
- * A note follows each edge on the path and the node it reaches becomes active. With reduced motion
- * the nodes light up in turn and nothing travels.
+ * Moves the parts of an `AgentGraph`. It holds everything that needs GSAP, so `useRun` can load it
+ * late. A light runs along each line on the path and the step it reaches starts to work. In the
+ * list, and with reduced motion, the steps light up in turn and nothing travels.
  */
 export function RunEngine({ flow, root, drawIn, onState, ref }: RunEngineProps) {
   const timeline = useRef<gsap.core.Timeline | null>(null);
@@ -63,19 +65,16 @@ export function RunEngine({ flow, root, drawIn, onState, ref }: RunEngineProps) 
   };
 
   const stop = () => {
-    timeline.current?.kill();
+    timeline.current?.revert();
     timeline.current = null;
-    const train = root.current?.querySelectorAll("[data-note]");
-    if (train) gsap.set(train, { autoAlpha: 0 });
   };
 
   const play = contextSafe(() => {
     finishDrawing();
-    timeline.current?.kill();
+    stop();
     const map = visibleMap(root.current);
     if (!map) return;
     const still = window.matchMedia(MOTION_REDUCED).matches;
-    const train = map.querySelector<SVGGElement>("[data-note]");
     let step = 0;
 
     const tl = gsap.timeline({
@@ -84,30 +83,21 @@ export function RunEngine({ flow, root, drawIn, onState, ref }: RunEngineProps) 
       onComplete: () => onState({ step, playing: false }),
     });
     tl.call(() => onState({ step: 0, playing: true }), undefined, 0);
-    tl.to({}, { duration: 0.35 });
+    tl.to({}, { duration: still ? 0.9 : WORK });
 
     flow.path.slice(1).forEach((id, i) => {
-      const from = flow.path[i];
-      const forward = map.querySelector<SVGPathElement>(`[data-edge="${edgeKey({ from, to: id })}"]`);
-      const back = forward ? null : map.querySelector<SVGPathElement>(`[data-edge="${edgeKey({ from: id, to: from })}"]`);
-      const track = forward ?? back;
-      if (track && train && !still) {
-        const [start, end] = forward ? [0, 1] : [1, 0];
-        const seconds = gsap.utils.clamp(0.45, 1.1, track.getTotalLength() / 340);
-        tl.set(train, { autoAlpha: 1 });
-        tl.to(train, {
-          duration: seconds,
-          ease: "power2.inOut",
-          motionPath: { path: track, align: track, alignOrigin: [0.5, 0.5], start, end },
-        });
+      const key = edgeKey({ from: flow.path[i], to: id });
+      const beam = still ? null : map.querySelector<SVGPathElement>(`[data-beam="${key}"]`);
+      if (beam) {
+        tl.set(beam, { visibility: "visible" });
+        tl.fromTo(beam, { drawSVG: "0%" }, { drawSVG: "100%", duration: gsap.utils.clamp(0.3, 0.7, beam.getTotalLength() / 260), ease: "power2.inOut" });
       }
       tl.call(() => {
         step = i + 1;
         onState({ step, playing: true });
       });
-      tl.to({}, { duration: still ? 0.9 : 0.55 });
+      tl.to({}, { duration: still ? 0.9 : WORK });
     });
-    if (train) tl.to(train, { autoAlpha: 0, duration: 0.2 });
     timeline.current = tl;
   });
 
@@ -116,28 +106,30 @@ export function RunEngine({ flow, root, drawIn, onState, ref }: RunEngineProps) 
   return null;
 }
 
-/** The staff is ruled first, then cards land on it column by column and each one sends out its edges. */
+/** Cards land in the order a request can reach them, and each one sends out its lines. */
 function drawGraph(map: HTMLElement, flow: Flow) {
-  const column = new Map(flow.nodes.map((n) => [n.id, n.col]));
-  const startOf = (id = "") => 0.15 + (column.get(id) ?? 0) * BEAT;
+  const place = new Map(flow.nodes.map((n, i) => [n.id, i]));
+  const startOf = (id = "") => (place.get(id) ?? 0) * BEAT;
   const tl = gsap.timeline({ paused: true });
-
-  const staff = map.querySelectorAll("[data-staff]");
-  // The narrow layout has lanes and no staff.
-  if (staff.length) tl.from(staff, { scaleX: 0, transformOrigin: "left", duration: 0.9, ease: "power3.out", stagger: 0.04 }, 0);
 
   map.querySelectorAll<HTMLElement>("[data-node]").forEach((card) => {
     const at = startOf(card.dataset.node);
     tl.from(card, { opacity: 0, duration: 0.25, ease: "power2.out", clearProps: "opacity" }, at);
-    tl.from(card, { y: -16, duration: 0.55, ease: "back.out(1.7)", clearProps: "transform" }, at);
+    tl.from(card, { y: -10, duration: 0.4, ease: "power3.out", clearProps: "transform" }, at);
   });
   const edges = map.querySelectorAll<SVGPathElement>("[data-edge]");
   edges.forEach((edge) => {
     const [from] = (edge.dataset.edge ?? "").split("__");
     tl.from(edge, { drawSVG: "0%", duration: 0.45, ease: "power2.inOut" }, startOf(from) + 0.15);
   });
-  if (staff.length) tl.set(staff, { clearProps: "transform,transformOrigin" });
-  return tl.set(edges, { clearProps: "strokeDasharray,strokeDashoffset" });
+  const labels = map.querySelectorAll<HTMLElement>("[data-label]");
+  labels.forEach((label) => {
+    const [from] = (label.dataset.label ?? "").split("__");
+    tl.from(label, { opacity: 0, duration: 0.25, clearProps: "opacity" }, startOf(from) + 0.4);
+  });
+  const rails = map.querySelectorAll("[data-rail]");
+  if (rails.length) tl.from(rails, { opacity: 0, duration: 0.3, stagger: BEAT / 2, clearProps: "opacity" }, 0.2);
+  return edges.length ? tl.set(edges, { clearProps: "strokeDasharray,strokeDashoffset" }) : tl;
 }
 
 /** Of the wide and the tall map, the one CSS is showing. */

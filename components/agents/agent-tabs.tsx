@@ -1,6 +1,6 @@
 "use client";
 
-import { AudioLines, BookOpenCheck, Bot, Building2, type LucideIcon } from "lucide-react";
+import { AudioLines, BookOpenCheck, Building2, Workflow, type LucideIcon } from "lucide-react";
 import { motion } from "motion/react";
 import { useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -16,7 +16,7 @@ const looks: Record<string, { label: string; icon: LucideIcon }> = {
 
 const tabs = agentProjects.map((project) => ({
   project,
-  ...(looks[project.slug] ?? { label: project.title, icon: Bot }),
+  ...(looks[project.slug] ?? { label: project.title, icon: Workflow }),
 }));
 
 /** The agent projects, one tab each, in one large card like the ones in About. */
@@ -58,7 +58,8 @@ export function AgentTabs() {
         ))}
       </TabsList>
 
-      <div className="relative overflow-hidden rounded-3xl">
+      {/* Clipped and not hidden, because the words beside a graph are sticky. */}
+      <div className="relative overflow-clip rounded-3xl">
         <div className="from-primary/20 to-secondary/20 absolute inset-0 bg-gradient-to-br via-purple-500/10 opacity-70" />
         <div className="absolute inset-px rounded-3xl bg-white/80 dark:bg-zinc-900/80" />
         {tabs.map(({ project, icon }) => (

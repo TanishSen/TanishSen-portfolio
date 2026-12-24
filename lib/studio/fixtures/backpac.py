@@ -47,7 +47,7 @@ def orchestrator(state: State) -> dict:
     """Reads the conversation and hands the turn to one specialist, or asks a short
     question itself."""
     # TODO: ask a model or write a rule. This placeholder always picks the same way.
-    way = "Flights agent"
+    way = "flight"
     return {"notes": ["Orchestrator: " + way], "decisions": {"orchestrator": way}}
 
 
@@ -114,9 +114,9 @@ builder.add_conditional_edges(
     "orchestrator",
     after_orchestrator,
     {
-        "Flights agent": "flights_agent",
-        "Trains agent": "trains_agent",
-        "Stays agent": "stays_agent",
+        "flight": "flights_agent",
+        "train": "trains_agent",
+        "stay": "stays_agent",
     },
 )
 builder.add_edge("trains_agent", "card_dispatcher")

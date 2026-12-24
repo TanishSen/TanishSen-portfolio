@@ -19,9 +19,7 @@ export function ProjectCard({ project }: { project: Project }) {
             className="h-full w-full object-cover object-top transition-transform duration-500 [@media(hover:hover)]:group-hover:scale-105"
           />
         ) : (
-          <div className="flex h-full items-center p-6">
-            <FlowCover flow={project.flow} className="mx-auto w-full max-w-lg" />
-          </div>
+          <FlowCover flow={project.flow} className="size-full border-b border-zinc-200 dark:border-zinc-800" />
         )}
       </div>
       <div className="p-5">

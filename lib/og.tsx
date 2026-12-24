@@ -2,23 +2,28 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import type { ReactElement, ReactNode } from "react";
-import { KIND_LOOK } from "@/components/flow/kind";
-import { placeWide } from "./flow/layout";
-import type { EdgeTint, Flow, NodeKind } from "./flow/types";
+import { STEP_ICON } from "./flow/icons";
+import { CANVAS_WIDTH, heightOf, placeWide } from "./flow/layout";
+import { KIND_LABEL, type Flow, type NodeKind } from "./flow/types";
 
 export const ogSize = { width: 1200, height: 630 };
 
 // These pictures are drawn outside the page and cannot read its CSS. The values are the dark theme's.
-const EDGE: Record<EdgeTint, string> = { primary: "#818cf8", blue: "#60a5fa", rose: "#fb7185", emerald: "#34d399", amber: "#fbbf24", zinc: "#71717a" };
-const KIND: Record<NodeKind, { back: string; icon: string }> = {
-  start: { back: "#272b52", icon: "#a5b4fc" },
-  router: { back: "#3a2247", icon: "#c084fc" },
-  agent: { back: "#42300f", icon: "#fbbf24" },
-  tool: { back: "#152f4d", icon: "#60a5fa" },
-  data: { back: "#44202b", icon: "#fb7185" },
-  check: { back: "#123a30", icon: "#34d399" },
-  human: { back: "#3a2247", icon: "#c084fc" },
-  end: { back: "#272b52", icon: "#a5b4fc" },
+const LINE = "#52525b";
+const PERSON = { back: "#2a2440", text: "#c4b5fd" };
+const AGENT = { back: "#1a2a44", text: "#93c5fd" };
+const DECISION = { back: "#352a12", text: "#fcd34d" };
+const CODE = { back: "#2c2c30", text: "#d4d4d8" };
+const RESULT = { back: "#123226", text: "#6ee7b7" };
+const KIND: Record<NodeKind, typeof PERSON> = {
+  start: PERSON,
+  human: PERSON,
+  agent: AGENT,
+  router: DECISION,
+  check: DECISION,
+  tool: CODE,
+  data: CODE,
+  end: RESULT,
 };
 const AMBER = "#e6a817";
 
@@ -70,59 +75,69 @@ async function picture(children: ReactNode) {
   );
 }
 
-/** For a project: its name, one sentence, and the real graph of its flow on a staff. */
+/** For a project: its name, one sentence, and a window onto the real graph of its flow. */
 export function projectPicture({ title, text, flow }: { title: string; text: string; flow: Flow }) {
   const placed = placeWide(flow);
-  // The graph fills the width, unless a tall one would run into the title.
-  const box = { x: 14, y: 14, width: placed.width - 28, height: placed.height - 28 };
-  const scale = Math.min(1072 / box.width, 296 / box.height);
-  const width = box.width * scale;
-  const height = box.height * scale;
-  const left = (ogSize.width - width) / 2;
-  const top = 222 + (296 - height) / 2;
-  const badge = 58;
+  const window = { left: 600, top: 48, width: 552, height: 460 };
+  const scale = 1.12;
+  const left = window.width / 2 - (CANVAS_WIDTH * scale) / 2;
 
   return picture(
     <>
-      <div style={{ position: "absolute", left: 64, width: 1072, top: 48, display: "flex", flexDirection: "column" }}>
-        <div style={{ fontSize: 80, fontWeight: 700, lineHeight: 1.05, letterSpacing: "-0.03em" }}>{title}</div>
-        <div style={{ fontSize: 36, fontWeight: 500, marginTop: 10, color: "#d4d4d8" }}>{text}</div>
+      <div style={{ position: "absolute", left: 64, width: 496, top: 48, height: 460, display: "flex", flexDirection: "column", justifyContent: "center" }}>
+        <div style={{ fontSize: title.length > 16 ? 64 : 80, fontWeight: 700, lineHeight: 1.05, letterSpacing: "-0.03em" }}>{title}</div>
+        <div style={{ fontSize: 36, fontWeight: 500, marginTop: 20, lineHeight: 1.3, color: "#d4d4d8" }}>{text}</div>
       </div>
-      {[-2, -1, 0, 1, 2].map((line) => (
-        <div
-          key={line}
-          style={{ position: "absolute", left: 0, width: ogSize.width, height: 1, top: top + (placed.main - box.y) * scale + line * 13, background: "rgba(165, 180, 252, 0.22)" }}
-        />
-      ))}
-      <svg viewBox={`${box.x} ${box.y} ${box.width} ${box.height}`} width={width} height={height} fill="none" style={{ position: "absolute", left, top }}>
-        {placed.edges.map(({ key, edge, d }) => (
-          <path key={key} d={d} stroke={EDGE[edge.tint ?? "primary"]} strokeWidth={4 / scale} strokeLinecap="round" />
-        ))}
-      </svg>
-      {placed.order.map((node) => {
-        const { icon: Icon } = KIND_LOOK[node.kind];
-        const { back, icon } = KIND[node.kind];
-        return (
-          <div
-            key={node.id}
-            style={{
-              position: "absolute",
-              left: left + (placed.at[node.id].x - box.x) * scale - badge / 2,
-              top: top + (placed.at[node.id].y - box.y) * scale - badge / 2,
-              width: badge,
-              height: badge,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              borderRadius: 999,
-              background: back,
-              border: "4px solid #101229",
-            }}
-          >
-            {plain(<Icon size={28} color={icon} />)}
-          </div>
-        );
-      })}
+      <div style={{ position: "absolute", ...window, display: "flex", overflow: "hidden", borderRadius: 24, border: "1px solid #3f3f46", background: "#0c0c0e" }}>
+        <svg
+          viewBox={`0 0 ${CANVAS_WIDTH} ${placed.height}`}
+          width={CANVAS_WIDTH * scale}
+          height={placed.height * scale}
+          fill="none"
+          style={{ position: "absolute", left, top: 0 }}
+        >
+          {placed.edges.map(({ key, d }) => (
+            <path key={key} d={d} stroke={LINE} strokeWidth={1.75} />
+          ))}
+        </svg>
+        {placed.cards.map((card) => {
+          const { node, at, width } = card;
+          const Icon = STEP_ICON[node.icon];
+          const { back, text: color } = KIND[node.kind];
+          return (
+            <div
+              key={node.id}
+              style={{ position: "absolute", left: left + (at.x - width / 2) * scale, top: (at.y - 30) * scale, width: width * scale, display: "flex", flexDirection: "column", alignItems: "flex-start" }}
+            >
+              <div style={{ display: "flex", alignItems: "center", height: 27, padding: "0 9px", borderRadius: 8, background: back, color, fontSize: 15, fontWeight: 700 }}>
+                {KIND_LABEL[node.kind]}
+              </div>
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "flex-start",
+                  width: "100%",
+                  height: heightOf(card) * scale,
+                  marginTop: 6,
+                  padding: 11,
+                  borderRadius: 18,
+                  background: "#18181b",
+                  border: "1px solid #3f3f46",
+                }}
+              >
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 45, height: 45, flexShrink: 0, borderRadius: 11, background: back }}>
+                  {plain(<Icon size={23} strokeWidth={1.75} color={color} />)}
+                </div>
+                <div style={{ display: "flex", flexDirection: "column", marginLeft: 13 }}>
+                  <div style={{ fontSize: 18, fontWeight: 700, lineHeight: 1.3, whiteSpace: "nowrap" }}>{node.label}</div>
+                  <div style={{ fontSize: 15, fontWeight: 500, lineHeight: 1.35, whiteSpace: "nowrap", color: "#a1a1aa" }}>{node.does}</div>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+        <div style={{ position: "absolute", left: 0, bottom: 0, width: window.width, height: 90, background: "linear-gradient(to top, #0c0c0e, rgba(12, 12, 14, 0))" }} />
+      </div>
     </>,
   );
 }

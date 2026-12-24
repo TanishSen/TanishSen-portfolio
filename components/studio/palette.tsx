@@ -1,5 +1,5 @@
-import { KIND_LOOK } from "@/components/flow/kind";
-import { KIND_LABEL, type NodeKind } from "@/lib/flow/types";
+import { StepTile } from "@/components/flow/kind";
+import { KIND_LABEL } from "@/lib/flow/types";
 import { KINDS, KIND_HELP } from "@/lib/studio/graph";
 import { MAX } from "@/lib/studio/limits";
 import { cn } from "@/lib/utils";
@@ -8,15 +8,6 @@ import { useStudio } from "./studio-context";
 
 const chip =
   "border border-zinc-200 bg-white text-zinc-800 transition-[border-color,background-color,scale] duration-150 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 [@media(hover:hover)]:hover:border-primary dark:[@media(hover:hover)]:hover:border-indigo-400/60";
-
-function Icon({ kind, className }: { kind: NodeKind; className: string }) {
-  const { icon: KindIcon, tint } = KIND_LOOK[kind];
-  return (
-    <span aria-hidden="true" className={cn("grid flex-none place-items-center rounded-full bg-gradient-to-br", tint, className)}>
-      <KindIcon className="size-4" />
-    </span>
-  );
-}
 
 /** One row above the canvas. Press a kind to add it after the picked step, or drag it to a place. */
 export function PaletteRow() {
@@ -38,9 +29,9 @@ export function PaletteRow() {
             event.dataTransfer.effectAllowed = "copy";
           }}
           onClick={() => add(kind)}
-          className={cn(chip, "inline-flex h-11 cursor-grab items-center gap-2 rounded-full pr-4 pl-2 text-sm font-medium")}
+          className={cn(chip, "inline-flex h-11 cursor-grab items-center gap-2 rounded-xl pr-3.5 pl-2 text-sm font-medium")}
         >
-          <Icon kind={kind} className="size-7" />
+          <StepTile kind={kind} className="size-7" />
           {KIND_LABEL[kind]}
         </button>
       ))}
@@ -65,7 +56,7 @@ export function PaletteList() {
         {KINDS.map((kind) => (
           <li key={kind}>
             <button type="button" disabled={isFull} onClick={() => add(kind)} className={cn(chip, "flex w-full items-center gap-3 rounded-xl p-2.5 text-left")}>
-              <Icon kind={kind} className="size-9" />
+              <StepTile kind={kind} />
               <span>
                 <span className="block text-sm font-semibold">{KIND_LABEL[kind]}</span>
                 <span className="block text-sm text-zinc-600 dark:text-zinc-400">{KIND_HELP[kind]}</span>

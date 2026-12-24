@@ -15,7 +15,7 @@ export function Outro({ project, next }: { project: Project; next: Project }) {
       <Reveal className="md:col-span-7 lg:col-span-8">
         <SleeveCard className="flex flex-col">
           <SleeveTitle icon={<SkipForwardIcon className="size-6" />}>Up Next</SleeveTitle>
-          <FlowCover flow={next.flow} className="mx-auto my-8 w-full max-w-xl" />
+          <FlowCover flow={next.flow} className="my-8 aspect-[2/1] w-full rounded-2xl border border-zinc-200 dark:border-zinc-800" />
           <div className="mt-auto">
             <h3 className="text-3xl font-bold text-zinc-900 dark:text-zinc-100">
               <Link href={`/work/${next.slug}`} className="after:absolute after:inset-0 after:z-10 after:rounded-3xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-primary dark:focus-visible:after:outline-indigo-400 [@media(hover:hover)]:group-hover:underline underline-offset-4 decoration-2">

@@ -3,7 +3,6 @@ import { ask } from "@/lib/orb/ask";
 import { browserRecognition, createListener } from "@/lib/orb/listen";
 import { createSession } from "@/lib/orb/session";
 import { browserSpeech, createSpeaker } from "@/lib/orb/speech";
-import { voiceLevel } from "./level";
 import { isVoiceOn, rememberVoice } from "./voice-choice";
 
 const speech = browserSpeech();
@@ -19,7 +18,6 @@ export const session = createSession({
   speaker: speech && createSpeaker(speech),
   listener: RecognitionType && createListener(RecognitionType),
   voice: isVoiceOn(),
-  onBeat: voiceLevel.bump,
 });
 
 export function setVoice(on: boolean) {

@@ -8,7 +8,7 @@ import type { Graph, Line } from "@/lib/studio/types";
 const PATIENCE = 5;
 
 /**
- * Plays a run on the stage: the canvas and the strip under it. The notes and the countdown are
+ * Plays a run on the stage: the canvas and the strip under it. The lines and the countdown are
  * found by data attribute, like in FlowPlayer.
  */
 export function usePlayback(graph: Graph, stage: RefObject<HTMLElement | null>) {
@@ -56,10 +56,10 @@ export function usePlayback(graph: Graph, stage: RefObject<HTMLElement | null>) 
         if (!still) tl.fromTo("[data-countdown]", { scaleX: 1 }, { scaleX: 0, duration: PATIENCE, ease: "none" }, 0);
       } else if (phase === "work") {
         tl.to({}, { duration: still ? 1.1 : 0.7 });
-        if (!still) asking(now, run).forEach((line) => travel(tl, stage.current, line, 0.15, true));
+        if (!still) asking(now, run).forEach((line) => draw(tl, stage.current, line, 0.15));
       } else {
         tl.to({}, { duration: 0.15 });
-        if (!still) leaving(now, run).forEach((line) => travel(tl, stage.current, line, 0));
+        if (!still) leaving(now, run).forEach((line) => draw(tl, stage.current, line, 0));
       }
       timeline.current = tl;
     },
@@ -82,15 +82,10 @@ export function usePlayback(graph: Graph, stage: RefObject<HTMLElement | null>) 
   return { playback, play, stop, dismiss, pick, auto, setAuto, hold };
 }
 
-/** Moves the amber note along a line, and back again when a tool answers its agent. */
-function travel(tl: gsap.core.Timeline, stage: HTMLElement | null, line: Line, at: number, back = false) {
-  const note = stage?.querySelector(`[data-note="${line.id}"]`);
-  const path = stage?.querySelector<SVGPathElement>(`[data-line="${line.id}"]`);
-  const d = path?.getAttribute("d");
-  if (!note || !path || !d) return;
-  const duration = gsap.utils.clamp(0.4, 1.1, path.getTotalLength() / 300);
-  const way = (start: number, end: number) => ({ duration, ease: "power2.inOut", motionPath: { path: d, start, end } });
-  tl.set(note, { autoAlpha: 1 }, at).to(note, way(0, 1), at);
-  if (back) tl.to(note, way(1, 0), at + duration + 0.2);
-  tl.set(note, { autoAlpha: 0 });
+/** Draws a line in navy, from the step the request leaves to the one it goes to. */
+function draw(tl: gsap.core.Timeline, stage: HTMLElement | null, line: Line, at: number) {
+  const beam = stage?.querySelector<SVGPathElement>(`[data-beam="${line.id}"]`);
+  if (!beam) return;
+  const duration = gsap.utils.clamp(0.3, 0.7, beam.getTotalLength() / 260);
+  tl.set(beam, { visibility: "visible" }, at).fromTo(beam, { drawSVG: "0%" }, { drawSVG: "100%", duration, ease: "power2.inOut" }, at);
 }

@@ -1,10 +1,10 @@
 import { entries, outgoing } from "./graph";
-import { COLUMN, ROW } from "./grid";
+import { CARD, COLUMN, ROW, TAG } from "./grid";
 import type { Graph } from "./types";
 
 interface Item {
   id: string;
-  /** Items in the column to the left and to the right that this one is connected to. */
+  /** Items in the rank above and in the one below that this one is connected to. */
   before: string[];
   after: string[];
   /** How hard it is to push out of the way. Long lines stay straight and cards make room for them. */
@@ -12,29 +12,35 @@ interface Item {
 }
 
 const SWEEPS = 8;
+/** Keeps two values that are 1 apart, give or take a rounding error, on the same side of a half. */
+const TINY = 1e-6;
 
 /**
- * Lays the graph out from left to right, one column per step of the run. Lines that go back do not
- * count, long lines keep a free place in the columns they cross, and the first step stays on row 0.
+ * Lays the graph out from top to bottom, one rank per step of the run. Lines that go back do not
+ * count, long lines keep a free place in the ranks they cross, and the first step is at x = 0.
  */
 export function tidy(graph: Graph): Graph {
   if (graph.steps.length === 0) return graph;
   const forward = withoutLoops(graph);
-  const column = columns(graph, forward);
-  const items = connect(graph, forward, column);
-  const grid = order(items, column);
-  const row = wholeRows(rows(grid, items), forward, column);
-  const first = row.get(entries(graph)[0].id) ?? 0;
+  const rank = ranks(graph, forward);
+  const items = connect(graph, forward, rank);
+  const grid = order(items, rank);
+  const place = halfPlaces(places(grid, items), forward, rank);
+  const first = place.get(entries(graph)[0].id) ?? 0;
 
   return {
     ...graph,
     steps: graph.steps.map((s) => ({
       ...s,
-      x: (column.get(s.id) ?? 0) * COLUMN,
-      y: ((row.get(s.id) ?? 0) - first) * ROW + 0,
+      x: ((place.get(s.id) ?? 0) - first) * COLUMN + 0,
+      y: (rank.get(s.id) ?? 0) * ROW,
     })),
   };
 }
+
+/** True when cards lie on top of each other. */
+export const isCrowded = ({ steps }: Graph) =>
+  steps.some((a, i) => steps.slice(i + 1).some((b) => Math.abs(a.x - b.x) < CARD.width && Math.abs(a.y - b.y) < CARD.height + TAG));
 
 type Pair = readonly [from: string, to: string];
 
@@ -59,15 +65,15 @@ function withoutLoops(graph: Graph): Pair[] {
   return kept;
 }
 
-/** The longest way to a step decides its column. */
-function columns(graph: Graph, forward: Pair[]) {
-  const column = new Map<string, number>();
+/** The longest way to a step decides its rank. */
+function ranks(graph: Graph, forward: Pair[]) {
+  const rank = new Map<string, number>();
   const at = (id: string): number => {
-    const known = column.get(id);
+    const known = rank.get(id);
     if (known !== undefined) return known;
     const sources = forward.filter(([, to]) => to === id).map(([from]) => at(from));
     const value = sources.length > 0 ? Math.max(...sources) + 1 : 0;
-    column.set(id, value);
+    rank.set(id, value);
     return value;
   };
   graph.steps.forEach((s) => at(s.id));
@@ -75,14 +81,14 @@ function columns(graph: Graph, forward: Pair[]) {
   for (const step of graph.steps) {
     const next = forward.filter(([from]) => from === step.id).map(([, to]) => at(to));
     if (step.kind !== "start" && next.length > 0 && !forward.some(([, to]) => to === step.id)) {
-      column.set(step.id, Math.min(...next) - 1);
+      rank.set(step.id, Math.min(...next) - 1);
     }
   }
-  return column;
+  return rank;
 }
 
-/** Adds a stand-in for a long line to every column the line crosses. */
-function connect(graph: Graph, forward: Pair[], column: Map<string, number>) {
+/** Adds a stand-in for a long line to every rank the line crosses. */
+function connect(graph: Graph, forward: Pair[], rank: Map<string, number>) {
   const items = new Map<string, Item>(graph.steps.map((s) => [s.id, { id: s.id, before: [], after: [], weight: 1 }]));
   const link = (from: string, to: string) => {
     items.get(from)?.after.push(to);
@@ -90,10 +96,10 @@ function connect(graph: Graph, forward: Pair[], column: Map<string, number>) {
   };
   for (const [from, to] of forward) {
     let last = from;
-    for (let c = (column.get(from) ?? 0) + 1; c < (column.get(to) ?? 0); c++) {
+    for (let c = (rank.get(from) ?? 0) + 1; c < (rank.get(to) ?? 0); c++) {
       const id = `${from}>${to}>${c}`;
       items.set(id, { id, before: [], after: [], weight: 4 });
-      column.set(id, c);
+      rank.set(id, c);
       link(last, id);
       last = id;
     }
@@ -102,10 +108,10 @@ function connect(graph: Graph, forward: Pair[], column: Map<string, number>) {
   return items;
 }
 
-/** Sorts each column by where its neighbours are, back and forth, and keeps the order with the fewest crossings. */
-function order(items: Map<string, Item>, column: Map<string, number>): string[][] {
+/** Sorts each rank by where its neighbours are, back and forth, and keeps the order with the fewest crossings. */
+function order(items: Map<string, Item>, rank: Map<string, number>): string[][] {
   let grid: string[][] = [];
-  for (const id of items.keys()) (grid[column.get(id) ?? 0] ??= []).push(id);
+  for (const id of items.keys()) (grid[rank.get(id) ?? 0] ??= []).push(id);
   grid = Array.from(grid, (c) => c ?? []);
 
   let best = grid;
@@ -142,47 +148,48 @@ function crossings(grid: string[][], items: Map<string, Item>) {
   return count;
 }
 
-/** Gives every item a row close to its neighbours, with room between the items of a column. */
-function rows(grid: string[][], items: Map<string, Item>) {
-  const row = new Map<string, number>();
-  for (const ids of grid) ids.forEach((id, i) => row.set(id, i - (ids.length - 1) / 2));
+/** Gives every item a place close to its neighbours, with room between the items of a rank. */
+function places(grid: string[][], items: Map<string, Item>) {
+  const place = new Map<string, number>();
+  for (const ids of grid) ids.forEach((id, i) => place.set(id, i - (ids.length - 1) / 2));
 
   for (let pass = 0; pass < SWEEPS; pass++) {
     const side = pass % 2 === 0 ? "before" : "after";
     for (const ids of side === "before" ? grid : [...grid].reverse()) {
       const wanted = ids.map(
-        (id) => mean((items.get(id)?.[side] ?? []).map((n) => row.get(n) ?? 0)) ?? row.get(id) ?? 0,
+        (id) => mean((items.get(id)?.[side] ?? []).map((n) => place.get(n) ?? 0)) ?? place.get(id) ?? 0,
       );
       const weights = ids.map((id) => items.get(id)?.weight ?? 1);
-      spread(wanted, weights).forEach((value, i) => row.set(ids[i], value));
+      spread(wanted, weights).forEach((value, i) => place.set(ids[i], value));
     }
   }
-  return row;
+  return place;
 }
 
 /**
- * Rounds to whole rows, so every card sits on a staff. Items that are 1 apart stay 1 apart wherever
+ * Rounds to halves, so cards line up and two branches can sit left and right of the middle.
+ * Items that are 1 apart stay 1 apart wherever
  * the rounding starts, so it tries a few places and keeps the one with the straightest lines.
  */
-function wholeRows(rows: Map<string, number>, forward: Pair[], column: Map<string, number>) {
+function halfPlaces(places: Map<string, number>, forward: Pair[], rank: Map<string, number>) {
   const cards = new Set(forward.flat());
-  const cost = (row: Map<string, number>) =>
+  const cost = (place: Map<string, number>) =>
     forward.reduce((sum, [from, to]) => {
-      const [a, b] = [row.get(from) ?? 0, row.get(to) ?? 0];
-      const [start, end] = [column.get(from) ?? 0, column.get(to) ?? 0];
+      const [a, b] = [place.get(from) ?? 0, place.get(to) ?? 0];
+      const [start, end] = [rank.get(from) ?? 0, rank.get(to) ?? 0];
       const behind = [...cards].filter((id) => {
-        const c = column.get(id) ?? 0;
-        return c > start && c < end && Math.abs(a + ((b - a) * (c - start)) / (end - start) - (row.get(id) ?? 0)) < 0.5;
+        const c = rank.get(id) ?? 0;
+        return c > start && c < end && Math.abs(a + ((b - a) * (c - start)) / (end - start) - (place.get(id) ?? 0)) < 0.5;
       });
       return sum + Math.abs(b - a) + behind.length * 10;
     }, 0);
 
-  let best = rows;
+  let best = places;
   let least = Infinity;
-  for (let shift = 0.5; shift < 1.5; shift += 0.1) {
-    const row = new Map([...rows].map(([id, value]) => [id, Math.floor(value + shift)]));
-    const now = cost(row);
-    if (now < least - 1e-9) [best, least] = [row, now];
+  for (let shift = 0.25; shift < 0.75; shift += 0.05) {
+    const place = new Map([...places].map(([id, value]) => [id, Math.floor((value + shift) * 2 + TINY) / 2]));
+    const now = cost(place);
+    if (now < least - 1e-9) [best, least] = [place, now];
   }
   return best;
 }

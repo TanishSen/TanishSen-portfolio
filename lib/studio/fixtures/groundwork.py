@@ -77,7 +77,7 @@ def manager_approval(state: State) -> dict:
 def send_checks(state: State) -> dict:
     """Looks at the daily limit and the do-not-contact list just before sending."""
     # TODO: test the work here.
-    way = "Email sent"
+    way = "clear"
     return {"notes": ["Send checks: " + way], "decisions": {"send_checks": way}}
 
 
@@ -116,7 +116,7 @@ builder.add_conditional_edges(
     "send_checks",
     after_send_checks,
     {
-        "Email sent": "email_sent",
+        "clear": "email_sent",
         "blocked": "manager_approval",
     },
 )

@@ -4,9 +4,13 @@
 */
 .studio-canvas {
   --studio-line: var(--color-primary);
+  --xy-background-color: var(--color-zinc-50);
+  --xy-background-pattern-color: var(--color-zinc-300);
 }
 .dark .studio-canvas {
   --studio-line: var(--color-indigo-400);
+  --xy-background-color: var(--color-zinc-950);
+  --xy-background-pattern-color: var(--color-zinc-800);
 }
 
 /* The site's focus ring is too dark to see on the dark cards. */
@@ -22,7 +26,7 @@
 }
 .studio-canvas .react-flow__node {
   cursor: pointer;
-  border-radius: 0.875rem;
+  border-radius: var(--radius-2xl);
 }
 .studio-canvas .react-flow__node.dragging {
   cursor: grabbing;
@@ -31,13 +35,9 @@
   cursor: pointer;
 }
 
-.studio-staff {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
+/* The library lifts the lines of a picked step, and they would run over their own conditions. */
+.studio-canvas .react-flow__edgelabel-renderer {
+  z-index: 1001;
 }
 
 /* The dot a line is pulled from. The area to grab is larger than the dot. */
@@ -67,7 +67,7 @@
   width: 100%;
   height: 100%;
   border: 0;
-  border-radius: 0.875rem;
+  border-radius: var(--radius-2xl);
   background: none;
   opacity: 1;
   transform: none;
@@ -81,7 +81,7 @@
 }
 .studio-canvas .react-flow__connection-path {
   stroke: var(--studio-line);
-  stroke-width: 2.5;
+  stroke-width: 1.5;
   stroke-dasharray: 6 6;
 }
 

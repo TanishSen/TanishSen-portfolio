@@ -3,7 +3,6 @@
 export interface SpeechHandlers {
   /** `upTo` counts characters from the start of the text. */
   onSaid: (upTo: number) => void;
-  onBeat: (strength: number) => void;
   /** Called once: at the end, or as soon as it is clear that no voice will come. */
   onDone: (failed: boolean) => void;
 }
@@ -133,7 +132,7 @@ export function createSpeaker({ synth, Utterance, language }: SpeechParts): Spea
     else forget();
   }
 
-  function speak(text: string, from: number, { onSaid, onBeat, onDone }: SpeechHandlers) {
+  function speak(text: string, from: number, { onSaid, onDone }: SpeechHandlers) {
     stop();
     const pieces = splitForSpeech(text).filter((piece) => piece.end > from);
     // One voice for the whole answer, even if a better one loads halfway.
@@ -164,11 +163,6 @@ export function createSpeaker({ synth, Utterance, language }: SpeechParts): Spea
       utterance.lang = voice?.lang.replace("_", "-") ?? "en-US";
       if (voice) utterance.voice = voice;
 
-      const hum = () => {
-        onBeat(0.45 + Math.random() * 0.4);
-        later(170 + Math.random() * 150, hum);
-      };
-
       utterance.onstart = () => {
         if (!alive.has(utterance) || started) return;
         started = true;
@@ -180,9 +174,7 @@ export function createSpeaker({ synth, Utterance, language }: SpeechParts): Spea
         });
         // Others do not report words. Then the caption follows the sentence instead.
         later(NO_WORDS_MS, () => {
-          if (words) return;
-          onSaid(piece.end);
-          hum();
+          if (!words) onSaid(piece.end);
         });
       };
       utterance.onboundary = (event) => {
@@ -190,7 +182,6 @@ export function createSpeaker({ synth, Utterance, language }: SpeechParts): Spea
         words = true;
         const word = /^\S*/.exec(piece.text.slice(event.charIndex))?.[0] ?? "";
         onSaid(piece.start + event.charIndex + word.length);
-        onBeat(Math.min(1, 0.5 + word.length * 0.06));
       };
       utterance.onend = () => {
         if (!alive.has(utterance)) return;

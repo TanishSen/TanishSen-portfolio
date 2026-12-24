@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { AgentState } from "@/components/ui/agent-state";
 import { cn } from "@/lib/utils";
-import { Ball } from "./ball";
 import { isVoiceOn } from "./voice-choice";
 
 const APPEAR_MS = 3000;
@@ -44,6 +44,8 @@ function isFirstPage() {
 }
 
 const never = () => () => {};
+
+const LOOK = { ready: "idle", loading: "thinking", failed: "error" } as const;
 
 /** The round button in the corner that opens my assistant. */
 export function Orb() {
@@ -141,7 +143,8 @@ export function Orb() {
           open && "scale-90 opacity-0 duration-150",
         )}
       >
-        <Ball mood={state === "loading" ? "thinking" : "idle"} live={shown} className="size-full" />
+        {/* The shape fills two thirds of its picture, so the picture is wider than the button. */}
+        <AgentState status={LOOK[state]} className="absolute top-1/2 left-1/2 w-20 max-w-none -translate-1/2" />
         <span
           aria-hidden="true"
           className={cn(

@@ -1,5 +1,6 @@
 import type { NodeKind } from "@/lib/flow/types";
 import { lineId } from "./graph";
+import { ROW } from "./grid";
 import type { Graph, Step } from "./types";
 
 /** Builds small graphs for the tests: `graph({ a: "start", b: "end" }, ["a b"])`. */
@@ -12,8 +13,8 @@ export function graph(kinds: Record<string, NodeKind>, lines: string[] = [], mor
       kind,
       label: id.toUpperCase(),
       detail: `Does ${id}.`,
-      x: i * 192,
-      y: 0,
+      x: 0,
+      y: i * ROW,
       ...more[id],
     })),
     lines: lines.map((text) => {

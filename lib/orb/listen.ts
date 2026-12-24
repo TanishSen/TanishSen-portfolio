@@ -4,7 +4,6 @@ export type MicProblem = "blocked" | "missing" | "silent" | "failed";
 
 export interface ListenHandlers {
   onHeard: (text: string) => void;
-  onBeat: (strength: number) => void;
   onDone: (text: string) => void;
   onProblem: (problem: MicProblem) => void;
 }
@@ -64,7 +63,7 @@ export function createListener(RecognitionType: RecognitionClass): Listener {
     recognition?.abort();
   }
 
-  function listen({ onHeard, onBeat, onDone, onProblem }: ListenHandlers) {
+  function listen({ onHeard, onDone, onProblem }: ListenHandlers) {
     stop();
     const recognition = new RecognitionType();
     current = recognition;
@@ -85,7 +84,6 @@ export function createListener(RecognitionType: RecognitionClass): Listener {
       if (current !== recognition) return;
       text = joinResults(Array.from(results, (result) => result[0].transcript));
       onHeard(text);
-      onBeat(0.8);
       clearTimeout(pause);
       pause = setTimeout(finish, PAUSE_MS);
     };

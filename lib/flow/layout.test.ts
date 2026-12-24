@@ -1,48 +1,101 @@
 import { describe, expect, it } from "vitest";
 import { allProjects } from "@/lib/work/projects";
-import { placeTall, placeWide } from "./layout";
+import { CANVAS_WIDTH, edgeKey, heightOf, placeList, placeWide, type Card } from "./layout";
+import { pointsOn } from "./path";
+import type { Flow } from "./types";
 
 const flows = allProjects.map((p) => [p.slug, p.flow] as const);
+const flowOf = (slug: string) => allProjects.find((p) => p.slug === slug)?.flow as Flow;
 
-/** Points along a path made of M, L, C and Q commands. */
-function points(d: string) {
-  const out: { x: number; y: number }[] = [];
-  let at = { x: 0, y: 0 };
-  for (const [, letter, rest] of d.matchAll(/([MLCQ])([^MLCQ]+)/g)) {
-    const n = rest.trim().split(/[ ,]+/).map(Number);
-    const p = [at, ...Array.from({ length: n.length / 2 }, (_, i) => ({ x: n[2 * i], y: n[2 * i + 1] }))];
-    if (letter === "M") p.shift();
-    for (let i = 0; i <= 60; i++) {
-      // De Casteljau: works for a line, a quadratic and a cubic curve alike.
-      let row = p;
-      while (row.length > 1) row = row.slice(1).map((b, j) => ({ x: row[j].x + (b.x - row[j].x) * (i / 60), y: row[j].y + (b.y - row[j].y) * (i / 60) }));
-      out.push(row[0]);
-    }
-    at = p[p.length - 1];
-  }
-  return out;
-}
+describe.each(flows)("the graph of %s", (_, flow) => {
+  const { cards, edges, height } = placeWide(flow);
+  const find = (id: string) => cards.find((c) => c.node.id === id) as Card;
+  const endsOf = (key: string) => key.split("__");
 
-describe("flow layout", () => {
-  it.each(flows)("draws no line of %s behind a card it does not belong to", (_, flow) => {
-    const { at, edges } = placeWide(flow);
-    const crossed = edges.flatMap(({ key, edge, d }) =>
-      flow.nodes
-        .filter((n) => n.id !== edge.from && n.id !== edge.to)
-        .filter((n) => points(d).some((p) => Math.abs(p.x - at[n.id].x) < 62 && Math.abs(p.y - at[n.id].y) < 44))
-        .map((n) => `${key} behind ${n.id}`),
+  it("draws no line behind a card it does not belong to", () => {
+    const crossed = edges.flatMap(({ key, d }) =>
+      cards
+        .filter((c) => !endsOf(key).includes(c.node.id))
+        .filter((c) => pointsOn(d, 60).some((p) => Math.abs(p.x - c.at.x) < c.width / 2 + 6 && p.y > c.at.y - 6 && p.y < c.at.y + heightOf(c) + 6))
+        .map((c) => `${key} behind ${c.node.id}`),
     );
     expect(crossed).toEqual([]);
   });
 
-  it.each(flows)("ends every line of %s at its two cards", (_, flow) => {
-    for (const place of [placeWide(flow), placeTall(flow)]) {
-      for (const { edge, d } of place.edges) {
-        const line = points(d);
-        expect(line[0]).toEqual(place.at[edge.from]);
-        expect(line[line.length - 1].x).toBeCloseTo(place.at[edge.to].x);
-        expect(line[line.length - 1].y).toBeCloseTo(place.at[edge.to].y);
+  it("goes from the bottom of a card to the top of the next one", () => {
+    for (const { key, d, head } of edges) {
+      if (head) continue;
+      const [from, to] = endsOf(key).map(find);
+      const line = pointsOn(d);
+      expect(line[0]).toEqual({ x: from.at.x, y: from.at.y + heightOf(from) });
+      expect(line[line.length - 1]).toEqual(to.at);
+    }
+  });
+
+  it("keeps conditions off the cards and their tags", () => {
+    for (const { key, label, middle } of edges) {
+      if (!label) continue;
+      for (const c of cards) {
+        const isBeside = Math.abs(middle.x - c.at.x) > c.width / 2 + 16;
+        expect(isBeside || middle.y + 12 <= c.at.y - 30 || middle.y - 12 >= c.at.y + heightOf(c), `${key} on ${c.node.id}`).toBe(true);
       }
     }
+  });
+
+  it("lets lines meet only where they share a card", () => {
+    const crossed = edges.flatMap((a, i) =>
+      edges.slice(i + 1).flatMap((b) => {
+        if (endsOf(a.key).some((id) => endsOf(b.key).includes(id))) return [];
+        const other = pointsOn(b.d, 60);
+        return pointsOn(a.d, 60).some((p) => other.some((q) => Math.hypot(p.x - q.x, p.y - q.y) < 3)) ? [`${a.key} and ${b.key}`] : [];
+      }),
+    );
+    // Lines that lead to the same card, or come from the same one, join on purpose.
+    expect(crossed).toEqual([]);
+  });
+
+  it("shows every step once, and every edge", () => {
+    const shown = [...new Set([...cards.map((c) => c.node.id), ...cards.flatMap((c) => c.tools.map((t) => t.id))])];
+    expect(shown.sort()).toEqual(flow.nodes.map((n) => n.id).sort());
+    const inCards = cards.flatMap((c) => [...c.tools, ...c.back].map((to) => edgeKey({ from: c.node.id, to: to.id })));
+    expect([...edges.map((e) => e.key), ...inCards].sort()).toEqual(flow.edges.map(edgeKey).sort());
+  });
+
+  it("has a line, or a tool in the card, for every step of the example run", () => {
+    const asks = cards.flatMap((c) => c.tools.map((t) => edgeKey({ from: c.node.id, to: t.id })));
+    const keys = new Set([...edges.map((e) => e.key), ...asks]);
+    flow.path.slice(1).forEach((to, i) => {
+      const from = flow.path[i];
+      expect(keys.has(edgeKey({ from, to })) || keys.has(edgeKey({ from: to, to: from })), `${from} to ${to}`).toBe(true);
+    });
+  });
+
+  it("keeps the cards inside the picture and apart from each other", () => {
+    for (const [i, c] of cards.entries()) {
+      expect(c.at.x - c.width / 2).toBeGreaterThanOrEqual(12);
+      expect(c.at.x + c.width / 2).toBeLessThanOrEqual(CANVAS_WIDTH - 12);
+      expect(c.at.y + heightOf(c)).toBeLessThan(height);
+      for (const other of cards.slice(i + 1)) {
+        const isBeside = Math.abs(c.at.x - other.at.x) >= (c.width + other.width) / 2 + 16;
+        expect(isBeside || Math.abs(c.at.y - other.at.y) > 100, `${c.node.id} and ${other.node.id}`).toBe(true);
+      }
+    }
+  });
+
+  it("fits what a step does on one line", () => {
+    for (const { does } of flow.nodes) expect(does).toMatch(/^[A-Z0-9][^.]{0,24}$/);
+  });
+});
+
+describe("the list for narrow screens", () => {
+  it("hangs steps that others pass on the rail", () => {
+    const list = placeList(flowOf("backpac"));
+    expect(list.filter((i) => i.branch).map((i) => i.node.id)).toEqual(["trains", "flights", "stays", "voice"]);
+    expect(list.filter((i) => i.tools.length > 0).map((i) => i.node.id)).toEqual(["trains", "flights", "stays"]);
+  });
+
+  it("leads the rail past a step with nothing after it", () => {
+    const assistant = placeList(flowOf("groundwork")).find((i) => i.node.id === "assistant");
+    expect(assistant).toMatchObject({ branch: true, into: ["facts__assistant"], below: ["facts__fit"] });
   });
 });

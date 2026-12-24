@@ -61,7 +61,7 @@ export default function WorkPage() {
             </h2>
             <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-6">
               {others.map((project, i) => (
-                <li key={project.slug} data-flow-card className={cn("sm:max-lg:last:odd:col-span-2 sm:max-lg:last:odd:[&_.aspect-video]:aspect-[3/1]", i < inPairs ? "lg:col-span-3" : "lg:col-span-2")}>
+                <li key={project.slug} className={cn("sm:max-lg:last:odd:col-span-2 sm:max-lg:last:odd:[&_.aspect-video]:aspect-[3/1]", i < inPairs ? "lg:col-span-3" : "lg:col-span-2")}>
                   <Reveal index={i < inPairs ? i % 2 : (i - inPairs) % 3} className="h-full">
                     <ProjectCard project={project} />
                   </Reveal>

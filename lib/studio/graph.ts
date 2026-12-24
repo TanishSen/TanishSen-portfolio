@@ -1,5 +1,5 @@
 import { KIND_LABEL, type NodeKind } from "@/lib/flow/types";
-import { CARD, COLUMN, ROW } from "./grid";
+import { CARD, COLUMN, ROW, TAG } from "./grid";
 import type { Graph, Line, Point, Step } from "./types";
 
 /** What each kind of step does. Shown in the palette and used as the first description of a new step. */
@@ -144,10 +144,10 @@ export function freshId(graph: Graph) {
 /** The nearest place to `wanted` where a card does not cover another one. */
 export function freeSpot(graph: Graph, wanted: Point): Point {
   const taken = ({ x, y }: Point) =>
-    graph.steps.some((s) => Math.abs(s.x - x) < CARD.width + 12 && Math.abs(s.y - y) < CARD.height + 12);
+    graph.steps.some((s) => Math.abs(s.x - x) < CARD.width + 12 && Math.abs(s.y - y) < CARD.height + TAG + 12);
   for (let i = 0; i <= graph.steps.length; i++) {
-    for (const row of i === 0 ? [0] : [i, -i]) {
-      const spot = { x: wanted.x, y: wanted.y + row * ROW };
+    for (const column of i === 0 ? [0] : [i, -i]) {
+      const spot = { x: wanted.x + column * COLUMN, y: wanted.y };
       if (!taken(spot)) return spot;
     }
   }
@@ -155,7 +155,7 @@ export function freeSpot(graph: Graph, wanted: Point): Point {
 }
 
 /** Where a new step goes when it follows `step`. */
-export const spotAfter = (graph: Graph, step: Step) => freeSpot(graph, { x: step.x + COLUMN, y: step.y });
+export const spotAfter = (graph: Graph, step: Step) => freeSpot(graph, { x: step.x, y: step.y + ROW });
 
 /** Compares what the graph is, not where it came from. */
 export const sameGraph = (a: Graph, b: Graph) => comparable(a) === comparable(b);

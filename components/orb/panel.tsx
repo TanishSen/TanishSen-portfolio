@@ -4,12 +4,12 @@ import { Volume2, VolumeX, X } from "lucide-react";
 import { AnimatePresence, motion, useDragControls, useIsPresent, useReducedMotion, type PanInfo } from "motion/react";
 import { Dialog } from "radix-ui";
 import { useEffect, useRef, useSyncExternalStore } from "react";
+import { AgentState, type AgentStatus } from "@/components/ui/agent-state";
 import { Button } from "@/components/ui/button";
 import type { MicProblem } from "@/lib/orb/listen";
 import { isUnfinished, type Phase, type Session } from "@/lib/orb/session";
 import { cn } from "@/lib/utils";
 import { AskForm } from "./ask-form";
-import { Ball } from "./ball";
 import { canListen, canSpeak, hearAgain, session, setVoice } from "./live";
 import { Transcript } from "./transcript";
 import { useMedia } from "./use-media";
@@ -27,6 +27,14 @@ const STATE: Record<Phase, string> = {
   listening: "Listening",
   thinking: "Thinking",
   speaking: "Speaking",
+};
+
+const LOOK: Record<Phase, AgentStatus> = {
+  closed: "idle",
+  idle: "idle",
+  listening: "needs-input",
+  thinking: "thinking",
+  speaking: "working",
 };
 
 const PROBLEM: Record<MicProblem, string> = {
@@ -160,7 +168,6 @@ function Panel({ phone, state }: { phone: boolean; state: Session }) {
         </header>
 
         <div className="relative flex flex-none flex-col items-center gap-5 pt-4 pb-4 group-data-compact/panel:flex-row group-data-compact/panel:px-6 group-data-compact/panel:py-2">
-          <Staff />
           <button
             type="button"
             aria-label={busy ? "Stop" : "Read the last answer out loud"}
@@ -168,7 +175,7 @@ function Panel({ phone, state }: { phone: boolean; state: Session }) {
             onClick={busy ? session.stop : hearAgain}
             className={cn("relative size-28 flex-none rounded-full outline-offset-8 transition-[scale] duration-200 group-data-compact/panel:size-12 active:scale-95", FOCUS)}
           >
-            <Ball live mood={phase === "closed" ? "idle" : phase} className="size-full" />
+            <AgentState status={LOOK[phase]} className="absolute top-1/2 left-1/2 w-[143%] max-w-none -translate-1/2" />
           </button>
           <div className="relative text-center group-data-compact/panel:text-left">
             <p role="status" className="text-sm font-semibold">
@@ -222,20 +229,6 @@ const FADE = {
   animate: { opacity: 1, transition: { duration: 0.2 } },
   exit: { opacity: 0, transition: { duration: 0.15 } },
 };
-
-/** Five staff lines behind the orb, so it sits on them like a note. */
-function Staff() {
-  return (
-    <span
-      aria-hidden="true"
-      className="absolute inset-x-0 top-12 flex flex-col gap-2.5 [mask-image:linear-gradient(to_right,transparent,black_20%,black_80%,transparent)] group-data-compact/panel:hidden"
-    >
-      {Array.from({ length: 5 }, (_, i) => (
-        <span key={i} className="bg-primary/25 h-px dark:bg-indigo-400/25" />
-      ))}
-    </span>
-  );
-}
 
 function hintFor({ phase, voice, entries }: Session) {
   const last = entries.at(-1);

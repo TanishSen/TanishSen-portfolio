@@ -22,7 +22,7 @@ class FakeRecognition implements Recognition {
 }
 
 const setUp = () => {
-  const handlers = { onHeard: vi.fn(), onBeat: vi.fn(), onDone: vi.fn(), onProblem: vi.fn() } satisfies ListenHandlers;
+  const handlers = { onHeard: vi.fn(), onDone: vi.fn(), onProblem: vi.fn() } satisfies ListenHandlers;
   const listener = createListener(FakeRecognition);
   listener.listen(handlers);
   return { handlers, listener };

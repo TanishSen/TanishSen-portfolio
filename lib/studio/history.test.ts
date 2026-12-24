@@ -57,7 +57,7 @@ describe("studioReducer", () => {
     );
     expect(edited.past).toHaveLength(2);
     const back = run(edited, { type: "undo" });
-    expect(back.now.steps[0]).toMatchObject({ label: "A", x: 96, y: 32 });
+    expect(back.now.steps[0]).toMatchObject({ label: "A", x: 96, y: 36 });
     expect(run(back, { type: "redo" }).now.steps[0].label).toBe("Hi");
   });
 

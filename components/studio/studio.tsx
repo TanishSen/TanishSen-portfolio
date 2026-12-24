@@ -51,7 +51,7 @@ function Editor(props: OpeningProps) {
         <p className="mt-3 text-center text-sm text-pretty text-zinc-600 dark:text-zinc-400">
           Your graph stays in this browser.{" "}
           <span className="max-lg:hidden">
-            Pull the dot on the right of a step to connect it. Hold Ctrl or ⌘ and scroll to zoom.
+            Pull the dot under a step to connect it. Hold Ctrl or ⌘ and scroll to zoom.
           </span>
         </p>
         <span role="status" className="sr-only">

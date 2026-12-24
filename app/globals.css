@@ -485,7 +485,7 @@
   }
 }
 
-/* Flow graphs: side by side when the container has room for the cards, else a list with lanes. */
+/* Flow graphs: on a canvas when there is room for three cards in a row, else one below the other. */
 @layer components {
   .flow-map {
     container-type: inline-size;
@@ -493,76 +493,19 @@
   .flow-wide {
     display: none;
   }
-  @container (min-width: 420px) {
-    .flow-map[data-cols='2'] > .flow-wide {
+  @container (min-width: 724px) {
+    .flow-map > .flow-wide {
       display: block;
     }
-    .flow-map[data-cols='2'] > .flow-tall {
+    .flow-map > .flow-tall {
       display: none;
     }
   }
-  @container (min-width: 420px) {
-    .flow-map[data-cols='3'] > .flow-wide {
-      display: block;
-    }
-    .flow-map[data-cols='3'] > .flow-tall {
-      display: none;
-    }
+  .flow-canvas {
+    background: radial-gradient(circle, var(--color-zinc-300) 1px, transparent 1.25px) center top / 22px 22px var(--color-zinc-50);
   }
-  @container (min-width: 454px) {
-    .flow-map[data-cols='4'] > .flow-wide {
-      display: block;
-    }
-    .flow-map[data-cols='4'] > .flow-tall {
-      display: none;
-    }
-  }
-  @container (min-width: 806px) {
-    .flow-map[data-cols='5'] > .flow-wide {
-      display: block;
-    }
-    .flow-map[data-cols='5'] > .flow-tall {
-      display: none;
-    }
-  }
-  @container (min-width: 900px) {
-    .flow-map[data-cols='6'] > .flow-wide {
-      display: block;
-    }
-    .flow-map[data-cols='6'] > .flow-tall {
-      display: none;
-    }
-  }
-  @container (min-width: 900px) {
-    .flow-map[data-cols='7'] > .flow-wide {
-      display: block;
-    }
-    .flow-map[data-cols='7'] > .flow-tall {
-      display: none;
-    }
-  }
-  @container (min-width: 902px) {
-    .flow-map[data-cols='8'] > .flow-wide {
-      display: block;
-    }
-    .flow-map[data-cols='8'] > .flow-tall {
-      display: none;
-    }
-  }
-  @container (min-width: 1014px) {
-    .flow-map[data-cols='9'] > .flow-wide {
-      display: block;
-    }
-    .flow-map[data-cols='9'] > .flow-tall {
-      display: none;
-    }
-  }
-  @container (min-width: 1126px) {
-    .flow-map[data-cols='10'] > .flow-wide {
-      display: block;
-    }
-    .flow-map[data-cols='10'] > .flow-tall {
-      display: none;
-    }
+  .dark .flow-canvas {
+    background-color: var(--color-zinc-950);
+    background-image: radial-gradient(circle, var(--color-zinc-800) 1px, transparent 1.25px);
   }
 }

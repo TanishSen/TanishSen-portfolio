@@ -1,118 +1,143 @@
+import { fall, loop, type Curve, type Point } from "./path";
 import type { Flow, FlowEdge, FlowNode } from "./types";
 
-export interface Point {
-  x: number;
-  y: number;
+export type { Point } from "./path";
+
+export interface PlacedEdge extends Curve {
+  key: string;
+  label?: string;
 }
 
-export interface PlacedEdge {
-  key: string;
-  edge: FlowEdge;
-  d: string;
+export interface Card {
+  node: FlowNode;
+  /** The middle of its top edge. */
+  at: Point;
+  width: number;
+  /** Steps that only answer this one. They sit in the card. */
+  tools: FlowNode[];
+  /** Earlier steps this one can send the work back to, where no line shows it. */
+  back: FlowNode[];
 }
 
 export interface Placed {
-  width: number;
   height: number;
-  at: Record<string, Point>;
+  /** In the order they are read. */
+  cards: Card[];
   edges: PlacedEdge[];
-  /** Nodes in the order a request can reach them. */
-  order: FlowNode[];
-  /** Height of the row most requests travel on. */
-  main: number;
 }
+
+export const CANVAS_WIDTH = 720;
+export const CARD_HEIGHT = 60;
+/** A second row in the card, for its tools and the step it can go back to. */
+export const EXTRA_HEIGHT = 36;
+
+/** Three cards in a row are narrower. So is a card beside the middle, because a line can pass it there. */
+const WIDTH = { middle: 288, beside: 256, third: 212 };
+/** From one card in a row to the next. */
+const STEP = { pair: 304, third: 232 };
+/** Between two rows. Lines bend in the upper part, so they never cross the tag of the next card. */
+const ROW_GAP = 90;
+const BEND = 58;
+const EDGE = { top: 60, bottom: 40 };
+/** Lines stay this far from cards they pass. */
+const CLEAR = 12;
+const LOOP_REACH = 52;
 
 export const edgeKey = (e: { from: string; to: string }) => `${e.from}__${e.to}`;
 
-export function bounds(flow: Flow) {
-  return {
-    cols: Math.max(...flow.nodes.map((n) => n.col)) + 1,
-    rows: Math.max(...flow.nodes.map((n) => n.row)) + 1,
-  };
+export const heightOf = ({ tools, back }: Pick<Card, "tools" | "back">) => CARD_HEIGHT + (tools.length + back.length > 0 ? EXTRA_HEIGHT : 0);
+
+const TOOL_KINDS = new Set(["tool", "data"]);
+
+/** A step that only answers the one that asks it, so nothing comes after it. */
+const isTool = (flow: Flow, node: FlowNode) => TOOL_KINDS.has(node.kind) && !flow.edges.some((e) => e.from === node.id);
+
+/** What the cards of a flow show, without a place for them. */
+function cardsOf(flow: Flow): Omit<Card, "at" | "width">[] {
+  const place = new Map(flow.nodes.map((n, i) => [n.id, i]));
+  const next = (node: FlowNode) => flow.nodes.filter((n) => flow.edges.some((e) => e.from === node.id && e.to === n.id));
+  return flow.nodes
+    .filter((node) => !isTool(flow, node))
+    .map((node) => ({
+      node,
+      tools: next(node).filter((n) => isTool(flow, n)),
+      back: next(node).filter((n) => (place.get(n.id) ?? 0) < (place.get(node.id) ?? 0)),
+    }));
 }
 
-const CARD = { width: 128, height: 92 };
+/** The edges that are drawn as lines: from one card on to a later one. */
+function onward(flow: Flow, ids: string[]): FlowEdge[] {
+  return flow.edges.filter((e) => ids.includes(e.from) && ids.indexOf(e.to) > ids.indexOf(e.from));
+}
 
-/** Wide layout: the request travels left to right, branches sit above and below. */
+/** From top to bottom around the middle of the canvas. A step can send work back over a line beside the card right above it. */
 export function placeWide(flow: Flow): Placed {
-  const { cols, rows } = bounds(flow);
-  const colW = Math.max(146, Math.min(232, (1180 - CARD.width) / Math.max(cols - 1, 1)));
-  const rowH = 128;
-  const loops = flow.edges.some((e) => goesBack(flow, e));
-  const padTop = CARD.height / 2 + (loops && mainRow(flow) === 0 ? 58 : 10);
-  const main = padTop + mainRow(flow) * rowH;
-  const at = Object.fromEntries(
-    flow.nodes.map((n) => [n.id, { x: CARD.width / 2 + 6 + n.col * colW, y: padTop + n.row * rowH }]),
-  );
+  const all = cardsOf(flow);
+  const isAbove = (to: FlowNode, from: FlowNode) => to.col === from.col && to.row === from.row - 1;
+  const parts = all.map((c) => ({ ...c, back: c.back.filter((to) => !isAbove(to, c.node)) }));
+  const rows = Array.from({ length: Math.max(...parts.map((c) => c.node.row)) + 1 }, (_, row) => parts.filter((c) => c.node.row === row));
+
+  const cards: Card[] = [];
+  let y = EDGE.top;
+  for (const row of rows) {
+    const isThird = row.length > 2;
+    const step = isThird ? STEP.third : STEP.pair;
+    for (const c of row) {
+      const width = isThird ? WIDTH.third : c.node.col === 0 ? WIDTH.middle : WIDTH.beside;
+      cards.push({ ...c, width, at: { x: CANVAS_WIDTH / 2 + c.node.col * step, y } });
+    }
+    y += Math.max(...row.map(heightOf)) + ROW_GAP;
+  }
+
+  const find = (id: string) => cards.find((c) => c.node.id === id) as Card;
+  const forward = onward(flow, cards.map((c) => c.node.id)).map((e) => ({ key: edgeKey(e), label: e.label, ...way(find(e.from), find(e.to), cards) }));
+  const back = flow.edges
+    .filter((e) => all.some((c) => c.node.id === e.from && c.back.some((to) => to.id === e.to && isAbove(to, c.node))))
+    .map((e) => {
+      const side = (c: Card) => ({ x: c.at.x + c.width / 2, y: c.at.y + CARD_HEIGHT / 2 });
+      return { key: edgeKey(e), label: e.label, ...loop(side(find(e.from)), side(find(e.to)), LOOP_REACH) };
+    });
+
   return {
-    width: CARD.width + 12 + (cols - 1) * colW,
-    height: padTop + (rows - 1) * rowH + CARD.height / 2 + 10,
-    at,
-    edges: flow.edges.map((e) => ({ key: edgeKey(e), edge: e, d: sideCurve(at[e.from], at[e.to], colW, main) })),
-    order: ordered(flow),
-    main,
+    height: y - ROW_GAP + EDGE.bottom,
+    cards: parts.map((c) => find(c.node.id)),
+    edges: [...forward, ...back],
   };
 }
 
-/** Narrow layout: one node per line, branches become lanes on the left. */
-export function placeTall(flow: Flow): Placed {
-  const { rows } = bounds(flow);
-  const laneW = 30;
-  const rowH = 108;
-  const loops = flow.edges.some((e) => goesBack(flow, e));
-  const padX = loops ? 40 : 20;
-  const padY = 22;
-  const order = ordered(flow);
-  const mainX = padX + mainRow(flow) * laneW;
-  const at = Object.fromEntries(order.map((n, i) => [n.id, { x: padX + n.row * laneW, y: padY + i * rowH }]));
-  return {
-    width: padX + (rows - 1) * laneW + 20,
-    height: padY * 2 + (order.length - 1) * rowH + 30,
-    at,
-    edges: flow.edges.map((e) => ({ key: edgeKey(e), edge: e, d: downCurve(at[e.from], at[e.to], mainX) })),
-    order,
-    main: 0,
-  };
+/** Bends right above the second card, or right below the first one if another card is in the way. */
+function way(a: Card, b: Card, cards: Card[]): Curve {
+  const start = { x: a.at.x, y: a.at.y + heightOf(a) };
+  const between = cards.filter((c) => c !== a && c !== b && c.at.y + heightOf(c) > start.y && c.at.y < b.at.y);
+  const isFree = (x: number) => between.every((c) => Math.abs(c.at.x - x) >= c.width / 2 + CLEAR);
+  if (between.length > 0 && !isFree(start.x)) return fall(start, b.at, start.y, start.y + BEND);
+  const top = b.at.y - ROW_GAP;
+  return fall(start, b.at, top, top + BEND);
 }
 
-/** Leaves on the right of one card and enters on the left of the next. Cards hide both ends. */
-function sideCurve(a: Point, b: Point, colW: number, main: number) {
-  const half = CARD.width / 2;
-  if (b.x <= a.x && a.y === b.y) {
-    const top = a.y - CARD.height / 2 - 48;
-    return `M${a.x} ${a.y}C${a.x} ${top} ${b.x} ${top} ${b.x} ${b.y}`;
-  }
-  if (a.y === b.y) return `M${a.x} ${a.y}L${b.x} ${b.y}`;
-  if (Math.abs(b.x - a.x) < half) return `M${a.x} ${a.y}L${b.x} ${b.y}`;
-  // A line that skips a column stays in the row beside the main one, so it does not run behind other cards.
-  if (Math.abs(b.x - a.x) > colW * 1.5 && (a.y === main || b.y === main)) {
-    const [cx, cy] = a.y === main ? [a.x, b.y] : [b.x, a.y];
-    return `M${a.x} ${a.y}Q${cx} ${cy} ${b.x} ${b.y}`;
-  }
-  const dir = Math.sign(b.x - a.x);
-  const from = a.x + half * 0.8 * dir;
-  const to = b.x - half * 0.8 * dir;
-  const mid = (from + to) / 2;
-  return `M${a.x} ${a.y}L${from} ${a.y}C${mid} ${a.y} ${mid} ${b.y} ${to} ${b.y}L${b.x} ${b.y}`;
+/** One step of the list for narrow screens, and the edges behind each piece of the rail beside it. */
+export interface ListItem extends Omit<Card, "at" | "width"> {
+  /** Other lines pass this step, so it hangs on the rail instead of standing in its way. */
+  branch: boolean;
+  /** The rail from the step before down to this one. */
+  above: string[];
+  /** The rail from this one on. */
+  below: string[];
+  /** The bend from the rail to a branch. */
+  into: string[];
 }
 
-function downCurve(a: Point, b: Point, mainX: number) {
-  if (b.y <= a.y && a.x === b.x) return `M${a.x} ${a.y}C${a.x - 40} ${a.y - 12} ${b.x - 40} ${b.y + 12} ${b.x} ${b.y}`;
-  if (a.x === b.x) return `M${a.x} ${a.y}L${b.x} ${b.y}`;
-  const bend = Math.sign(b.y - a.y) * 58;
-  // Joins the main lane just before the card, so it does not cover the main line on the way.
-  if (b.x === mainX) {
-    return `M${a.x} ${a.y}L${a.x} ${b.y - bend * 1.5}C${a.x} ${b.y - bend * 0.5} ${b.x} ${b.y - bend * 0.9} ${b.x} ${b.y}`;
-  }
-  return `M${a.x} ${a.y}C${a.x} ${a.y + bend * 0.9} ${b.x} ${a.y + bend * 0.5} ${b.x} ${a.y + bend * 1.5}L${b.x} ${b.y}`;
+/** One below the other: a rail runs down the left side and branches hang on it. */
+export function placeList(flow: Flow): ListItem[] {
+  const cards = cardsOf(flow);
+  const ids = cards.map((c) => c.node.id);
+  const edges = onward(flow, ids).map((e) => ({ key: edgeKey(e), from: ids.indexOf(e.from), to: ids.indexOf(e.to) }));
+  const keys = (test: (e: { from: number; to: number }) => boolean) => edges.filter(test).map((e) => e.key);
+  return cards.map((card, i) => ({
+    ...card,
+    branch: edges.some((e) => e.from < i && e.to > i),
+    above: keys((e) => e.from < i && e.to >= i),
+    below: keys((e) => e.from <= i && e.to > i),
+    into: keys((e) => e.to === i),
+  }));
 }
-
-function goesBack(flow: Flow, e: FlowEdge) {
-  const a = flow.nodes.find((n) => n.id === e.from);
-  const b = flow.nodes.find((n) => n.id === e.to);
-  return Boolean(a && b && b.col <= a.col && b.row === a.row);
-}
-
-const mainRow = (flow: Flow) => flow.nodes.find((n) => n.id === flow.path[0])?.row ?? 0;
-
-const ordered = (flow: Flow) => [...flow.nodes].sort((a, b) => a.col - b.col || a.row - b.row);
