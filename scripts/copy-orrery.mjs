@@ -10,9 +10,13 @@ for (const name of ["index.html", "src", "css", "fonts", "assets"]) {
   cpSync(new URL(name, from), new URL(name, to), { recursive: true });
 }
 
-// The page is at /orrery with no slash after it, so its links need a base.
+// The page is at /orrery with no slash after it, so its links need a base. It also
+// needs to know where the scoreboard is: app/api/orrery/scores.
 const page = new URL("index.html", to);
 const html = readFileSync(page, "utf8");
-const based = html.replace('<meta charset="utf-8" />', '$&\n    <base href="/orrery/" />');
-if (based === html) throw new Error("Could not set the base address in Orrery's page");
-writeFileSync(page, based);
+const ready = html.replace(
+  '<meta charset="utf-8" />',
+  '$&\n    <base href="/orrery/" />\n    <meta name="scores" content="/api/orrery/scores" />',
+);
+if (ready === html) throw new Error("Could not set up Orrery's page");
+writeFileSync(page, ready);

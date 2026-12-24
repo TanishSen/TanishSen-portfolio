@@ -34,7 +34,7 @@ Open http://localhost:3000.
 |---|---|
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript, no output |
-| `npm test` | Vitest |
+| `npm test` | Vitest, then the scoreboard tests, which need a Redis |
 | `npm run build` | Production build |
 
 CI runs lint, typecheck, tests and build on every pull request and on every push to `main` and `dev`.
@@ -64,6 +64,26 @@ date when you change its words.
 Without any keys the orb answers from my notes. To let a model try the questions my notes do not answer, set `ORB_MODEL`
 to a `provider/model` name and `AI_GATEWAY_API_KEY` to a Vercel AI Gateway key. The model searches the same notes, and a
 reply that names none of them is dropped. Set a spending limit on the key.
+
+## Orrery and its top players
+
+[Orrery](https://github.com/TanishSen/orrery) is a small game served at `/orrery`. The version is pinned in
+`package.json` and copied into `public/orrery` before each build.
+
+Its scoreboard is `app/api/orrery/scores`. The game sends the moments the player let go, and the server flies
+the same game again to work out the score. Best scores are kept in an [Upstash Redis](https://upstash.com)
+database: connect one to the project in Vercel, under Storage, and redeploy. Until then the game keeps scores
+on each player's device.
+
+`npm run test:orrery` checks all this against a Redis on port 6379, or on `REDIS_PORT`.
+
+To take a name off the board for good, run these in the database's console, with the name in small letters:
+
+```
+HSET orrery:owners "the name" removed
+ZREM orrery:scores "the name"
+HDEL orrery:players "the name"
+```
 
 ## Spotify card (optional)
 
