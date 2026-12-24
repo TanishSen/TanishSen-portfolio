@@ -18,7 +18,8 @@ Header with the "tanish" wordmark and its four sound bars, then:
 4. Projects: "Digital Compositions", four sleeves in a crate and a list of the rest
 5. Agents: "Agents in Concert"
 6. Experience: "Experience Snapshot" and Achievements
-7. Stories: "Recorded Live", one story as its cover with a second photo lying on it, and what a company said about it
+7. Stories: "Recorded Live", one story as its cover with a second photo lying on it and what a company said about it, and
+   the other stories as cards
 8. Skills: "Technical Symphony", with where I used each tool
 9. Approach: "From Rough Take to Record", one line drawn four times
 10. Contact: "Let's Compose Together", and the footer
