@@ -9,6 +9,8 @@ with no model and no key: it picks the best of its written notes, or says that t
 | How a question finds its note | `lib/orb/notes/words.ts` and `match.ts` |
 | Greetings, refusals, follow-up questions | `lib/orb/answer.ts` |
 | Notes first, then the server | `lib/orb/ask.ts` |
+| The conversation, by voice or typed | `lib/orb/session.ts` |
+| The recorded voice | `app/api/voice` and `lib/orb/line-speaker.ts` |
 | The optional agent | `app/api/ask` |
 
 ## Change what it says
@@ -17,6 +19,25 @@ Edit a note. Each one has a question, other ways to ask it, an answer to be read
 60 words at most, no links or symbols), the page it comes from and two notes that lead on. When a real question
 finds the wrong note, add it to the table in `lib/orb/answer.test.ts` and then to that note's `asks`.
 `npm test` checks that every note, follow-up and link works.
+
+A question asked by voice starts a talk: after each spoken answer the orb listens again. The talk ends when the
+visitor says nothing, says goodbye, types, or presses the orb, and after two questions in a row it has no answer to.
+
+## Turn on the recorded voice
+
+Set `ELEVENLABS_API_KEY` and `ELEVENLABS_VOICE_ID`, then deploy again. `ELEVENLABS_MODEL` is optional and is
+`eleven_v3` when it is not set. Without the first two, `GET /api/voice` answers `{"line": null}` and the orb speaks
+with the browser's own voice, as it also does for a line that fails or takes longer than five seconds.
+
+- Keep both values out of git. In Vercel, add them as sensitive variables. Only the server reads them, and the
+  route never sends or logs them.
+- Use a key of its own for this site, allowed to do text to speech and nothing else, with a credit limit.
+- The route reads out the written lines in `lib/orb/lines.ts` and answers of the agent that carry a pass. It refuses
+  any other text, so nobody can use it to make speech on your bill.
+- Each line is recorded the first time somebody hears it and then kept in Next's data cache, also after a new
+  deployment. A new text, voice or model makes a new recording. All lines together are about 12,000 characters.
+
+The recording comes with the time of every word, which is what the mouth and the caption follow.
 
 ## Turn on the agent
 

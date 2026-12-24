@@ -37,8 +37,8 @@ const PROBLEM: Record<MicProblem, string> = {
 };
 
 const FINE_PRINT = [
-  canSpeak && "The voice comes from your browser, and some browsers make it on their maker's servers.",
-  canListen && "If you use the microphone, your browser may send the audio to its maker's servers.",
+  canSpeak && "The voice is made by a computer.",
+  canListen && "If you use the microphone, I listen again after each answer, and your browser may send the audio to its maker's servers.",
 ]
   .filter(Boolean)
   .join(" ");

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { cn } from "@/lib/utils";
 import { Ball } from "./ball";
-import { isVoiceOn } from "./voice-choice";
+import { unlockVoice } from "./player";
 
 const APPEAR_MS = 3000;
 const HINT_MS = 6000;
@@ -19,17 +19,6 @@ function loadPanel() {
     throw error;
   });
   return loading;
-}
-
-/**
- * iOS lets a page speak only after it has spoken once inside a press. If the panel is still
- * loading at that moment, this silent utterance uses the press.
- */
-function unlockVoice() {
-  if (!isVoiceOn() || !("speechSynthesis" in window)) return;
-  const silence = new SpeechSynthesisUtterance(" ");
-  silence.volume = 0;
-  window.speechSynthesis.speak(silence);
 }
 
 /** The hint is for the first page of a visit. After that it would only cover the page. */
@@ -104,9 +93,8 @@ export function Orb() {
 
   async function press() {
     setHint(false);
-    // Already loaded: open inside the press itself, so the voice may start.
-    if (panel) return panel.session.open();
     unlockVoice();
+    if (panel) return panel.session.open();
     setState("loading");
     try {
       const loaded = await loadPanel();

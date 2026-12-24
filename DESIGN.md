@@ -117,7 +117,7 @@ indigo above, rose and amber below. No music on it.
 
 - **The face says what it does.** At rest it breathes, blinks and looks around. Listening: wide eyes and rings that go out.
   Thinking: it looks up, the smoke turns fast and two lights run round it. Speaking: the mouth. Failed: pale and sad.
-- **The mouth follows the voice.** The browser says when each word starts, and `lib/orb/mouth.ts` turns its letters into
+- **The mouth follows the voice.** The recording, or the browser, says when each word starts, and `lib/orb/mouth.ts` turns its letters into
   mouth shapes. If a voice does not report words, they are worked out from its pace.
 - **It reacts.** The eyes follow the pointer, the finger and what is typed. It gives way when pressed, stretches when
   pulled and blushes when stroked. A pull is play and does not press the button.

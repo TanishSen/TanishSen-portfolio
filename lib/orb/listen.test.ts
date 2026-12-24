@@ -1,7 +1,19 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createListener, joinResults, type ListenHandlers, type Recognition } from "./listen";
+import { createListener, englishOf, joinResults, type ListenHandlers, type Recognition } from "./listen";
 
 let current: FakeRecognition;
+
+describe("englishOf", () => {
+  it.each([
+    ["en-IN", "en-IN"],
+    ["en_gb", "en-GB"],
+    ["en", "en-US"],
+    ["en-DE", "en-US"],
+    ["hi-IN", "en-US"],
+    ["de-DE", "en-US"],
+    ["", "en-US"],
+  ])("listens to %j as %s", (language, expected) => expect(englishOf(language)).toBe(expected));
+});
 
 class FakeRecognition implements Recognition {
   lang = "";

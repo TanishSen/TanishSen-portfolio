@@ -49,6 +49,14 @@ export function browserRecognition(): RecognitionClass | null {
   return scope.SpeechRecognition ?? scope.webkitSpeechRecognition ?? null;
 }
 
+const ENGLISH = new Set("AU CA GB IE IN KE NG NZ PH SG US ZA".split(" "));
+
+/** The visitor's own English where the recognizer knows it, because it hears an accent better that way. */
+export function englishOf(language: string) {
+  const [spoken, region = ""] = language.split(/[-_]/);
+  return spoken.toLowerCase() === "en" && ENGLISH.has(region.toUpperCase()) ? `en-${region.toUpperCase()}` : "en-US";
+}
+
 export function joinResults(parts: string[]) {
   return parts.reduce((text, part) => {
     const next = part.trim();
@@ -58,7 +66,7 @@ export function joinResults(parts: string[]) {
   }, "");
 }
 
-export function createListener(RecognitionType: RecognitionClass): Listener {
+export function createListener(RecognitionType: RecognitionClass, language = "en-US"): Listener {
   let current: Recognition | null = null;
   let pause: ReturnType<typeof setTimeout> | undefined;
 
@@ -83,7 +91,7 @@ export function createListener(RecognitionType: RecognitionClass): Listener {
       else onProblem(problem ?? "silent");
     };
 
-    recognition.lang = "en-US";
+    recognition.lang = language;
     recognition.continuous = false;
     recognition.interimResults = true;
     recognition.onaudiostart = () => {

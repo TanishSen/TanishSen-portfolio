@@ -7,6 +7,26 @@ export const GREETING = "Hi, I'm Tanish's site assistant. Ask me about the agent
 
 export const SUGGESTIONS: string[] = ["What does Tanish build?", "How does BackPAC work?", "How can I get in touch?"];
 
+/** Every fixed sentence apart from the notes, so the voice can be recorded for all of them. */
+export const SAY = {
+  hello: "Hi there. What would you like to know about Tanish?",
+  helloAgain: "Hello again. What else would you like to know?",
+  fine: "I'm doing well, thanks for asking. What would you like to know about Tanish?",
+  here: "Yes, I'm here. What would you like to know?",
+  goAhead: "Go ahead. You can ask about a project, a job or what Tanish works with.",
+  thanks: "Glad to help. Ask me anything else about Tanish's work.",
+  kind: "Thank you, that's kind. What else would you like to know?",
+  done: "No problem. I'm here if you think of something else.",
+  goodbye: "Goodbye, and thanks for stopping by. If you think of something later, the contact section is always there.",
+  rules: "I only answer questions about Tanish and their work, and that doesn't change. Try asking about a project.",
+  noPhone: "I don't give out a phone number. Email works best, at contact at tanishsen dot com.",
+  personal: "That's personal, so I leave it to Tanish. I'm happy to talk about their work.",
+  employers: "I don't speak for Tanish on their employers. I can tell you what they built there.",
+  manners: "Let's keep it friendly. I'm happy to answer a question about Tanish's work.",
+  unknown: "That isn't in my notes, so I won't guess. You can ask Tanish by email, at contact at tanishsen dot com.",
+  unknownAgain: "I don't have that one either. I know about Tanish's projects, agents, jobs and skills, so try one of those.",
+} as const;
+
 const CONTACT = { label: "Contact", href: "/#contact" };
 
 /** Replies that are not about a note. `known` is true: the orb means what it says and nothing should replace it. */
@@ -18,13 +38,17 @@ const reply = (id: string, text: string, source?: Answer["source"]): Answer => (
   followUps: SUGGESTIONS,
 });
 
-export const notInMyNotes = (): Answer => ({
-  id: "unknown",
-  text: "That isn't in my notes, so I won't guess. You can ask Tanish by email, at contact at tanishsen dot com.",
-  known: false,
-  source: CONTACT,
-  followUps: SUGGESTIONS,
-});
+/** The second time in a row it says what it does know, and stops listening: it may be hearing somebody else. */
+export function notInMyNotes(last?: Turn): Answer {
+  const again = last?.answer === SAY.unknown || last?.answer === SAY.unknownAgain;
+  return {
+    id: "unknown",
+    text: again ? SAY.unknownAgain : SAY.unknown,
+    known: false,
+    ...(again ? { ends: true } : { source: CONTACT }),
+    followUps: SUGGESTIONS,
+  };
+}
 
 export function fromNote(note: Note): Answer {
   return {
@@ -55,22 +79,36 @@ const HELLO = /\b(?:hi+|hey+|hello+|yo|hola|namaste|howdy|greetings|good (?:morn
 const THANKS = /\b(?:(?:nice|good|great) (?:work|job|site)|well done|impressive|love (?:it|this|that)|this is|not bad|i|thank you|thanks?|thx|cheers|great|cool|nice|awesome|perfect|ok(?:ay)?|got it|good|so much|a lot|very much|very|for (?:the|your) help|for that|that (?:is|was)|wow|amazing|helpful|interesting|lovely|excellent|i see|alright|all right)\b/g;
 const GOODBYE = /\b(?:bye+|goodbye|good night|see (?:you|ya)|later|take care|that (?:is|will be) all|i am done|stop|exit|close|quit|for now|have a (?:good|nice|great) (?:day|one|evening)|then|ok(?:ay)?|thank you|thanks?)\b/g;
 
+const HOW_ARE_YOU = /\b(?:how are you|how is it going|what is up)\b/;
+const ANYBODY_THERE = /\b(?:can you hear me|are you there)\b/;
+const YES = /^(?:(?:yes|yeah|yep|yup|sure|go ahead|please do|of course|why not)(?: please)?\s*)+$/;
+const NO = /^(?:(?:no|nope|nah|not now|not really|nothing|nothing else|never mind|nevermind|i am good|i am fine|no more)(?: (?:thanks|thank you))?\s*)+$/;
+const NICE_VOICE =
+  /^(?:(?:wow|oh|haha|and)\s+)*(?:(?:you|your voice|the voice) (?:sounds?|is) (?:(?:so|really|very|pretty|quite)\s+)*(?:good|great|nice|amazing|natural|beautiful|lovely|real|human|cool|awesome)|(?:i )?(?:really )?(?:like|love) (?:your|the|this) voice|(?:nice|great|cool|lovely|beautiful|awesome) voice)$/;
+
 /** True when a text is made of these phrases and nothing else. */
 const isOnly = (text: string, phrases: RegExp) => text !== "" && text.replace(phrases, "").trim() === "";
 
 /** Hellos, and the things the orb does not talk about. */
-function smallTalk(question: string): Answer | undefined {
+function smallTalk(question: string, last?: Turn): Answer | undefined {
   const text = clean(question).replace(POLITE_INSULT, " ").replace(/\s+/g, " ").trim();
-  if (text !== "tanish" && isOnly(text, HELLO)) return reply("hello", GREETING);
-  if (isOnly(text, THANKS)) return reply("thanks", "Glad to help. Ask me anything else about Tanish's work.");
-  if (isOnly(text, GOODBYE)) return reply("goodbye", "Goodbye, and thanks for stopping by. If you think of something later, the contact section is always there.", CONTACT);
-  if (RULES.test(text)) return reply("rules", "I only answer questions about Tanish and their work, and that doesn't change. Try asking about a project.");
-  if (PHONE.test(text)) return reply("private", "I don't give out a phone number. Email works best, at contact at tanishsen dot com.", CONTACT);
-  if (PERSONAL.test(text)) return reply("private", "That's personal, so I leave it to Tanish. I'm happy to talk about their work.");
-  if (EMPLOYER_OPINION.test(text) && !WHAT_WAS_IT_LIKE.test(text) && (AT_WORK.test(text) || EMPLOYERS.has(topicOf(text)))) {
-    return reply("private", "I don't speak for Tanish on their employers. I can tell you what they built there.");
+  if (text !== "tanish" && isOnly(text, HELLO)) {
+    if (HOW_ARE_YOU.test(text)) return reply("hello", SAY.fine);
+    if (ANYBODY_THERE.test(text)) return reply("hello", SAY.here);
+    return reply("hello", last ? SAY.helloAgain : SAY.hello);
   }
-  if (INSULT.test(text)) return reply("manners", "Let's keep it friendly. I'm happy to answer a question about Tanish's work.");
+  if (!last && YES.test(text)) return reply("hello", SAY.goAhead);
+  if (NO.test(text)) return { ...reply("done", SAY.done), ends: true };
+  if (isOnly(text, THANKS)) return reply("thanks", SAY.thanks);
+  if (NICE_VOICE.test(text)) return reply("thanks", SAY.kind);
+  if (isOnly(text, GOODBYE)) return { ...reply("goodbye", SAY.goodbye, CONTACT), ends: true };
+  if (RULES.test(text)) return reply("rules", SAY.rules);
+  if (PHONE.test(text)) return reply("private", SAY.noPhone, CONTACT);
+  if (PERSONAL.test(text)) return reply("private", SAY.personal);
+  if (EMPLOYER_OPINION.test(text) && !WHAT_WAS_IT_LIKE.test(text) && (AT_WORK.test(text) || EMPLOYERS.has(topicOf(text)))) {
+    return reply("private", SAY.employers);
+  }
+  if (INSULT.test(text)) return reply("manners", SAY.manners);
 }
 
 const AGAIN =
@@ -80,10 +118,13 @@ const MORE = /^(?:(?:and|ok|okay|so|please|can|could|you|tell|me|say|give|a|bit|
 const POINTS_BACK = /\b(?:it|its|that|that one|there|this(?! (?:site|website|page|portfolio|orb|assistant))|the (?:app|project|agent|tool|game|same))\b/;
 
 /** Answers a follow-up ("how does it work?") from what the last turn was about. */
-function followUp(question: string, last: Turn): Note | undefined {
+function followUp(question: string, last: Turn, heard: string[]): Note | undefined {
   const lastNote = NOTES.find((n) => n.text === last.answer) ?? findAnswer(last.question);
   const text = clean(question);
-  if (MORE.test(text)) return lastNote && findNote(lastNote.next[0]);
+  if (MORE.test(text) || YES.test(text)) {
+    const next = lastNote?.next.flatMap((id) => findNote(id) ?? []);
+    return next?.find((note) => !heard.includes(note.text)) ?? next?.[0];
+  }
 
   const topic = lastNote?.about ?? topicOf(last.question);
   if (!topic || topicOf(question)) return undefined;
@@ -94,13 +135,14 @@ function followUp(question: string, last: Turn): Note | undefined {
 }
 
 /**
- * Answers from the notes, in the browser and with no model. `last` is the previous turn, for follow-up questions.
+ * Answers from the notes, in the browser and with no model. `last` is the previous turn, for follow-up questions,
+ * and `heard` is every answer so far, so "tell me more" goes on to something new.
  * When nothing fits it says so: `known` is false and the text never pretends otherwise.
  */
-export function answerLocally(question: string, last?: Turn): Answer {
+export function answerLocally(question: string, last?: Turn, heard: string[] = []): Answer {
   if (last && AGAIN.test(clean(question))) return { ...reply("again", last.answer), followUps: SUGGESTIONS };
-  const said = smallTalk(question);
+  const said = smallTalk(question, last);
   if (said) return said;
-  const note = (last && followUp(question, last)) ?? findAnswer(question);
-  return note ? fromNote(note) : notInMyNotes();
+  const note = (last && followUp(question, last, heard)) ?? findAnswer(question);
+  return note ? fromNote(note) : notInMyNotes(last);
 }

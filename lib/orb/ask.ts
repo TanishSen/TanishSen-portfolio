@@ -17,7 +17,11 @@ let serverIsOff = false;
  */
 export async function ask(question: string, history: Turn[], signal: AbortSignal): Promise<Answer> {
   signal.throwIfAborted();
-  const local = answerLocally(question, history.at(-1));
+  const local = answerLocally(
+    question,
+    history.at(-1),
+    history.map((turn) => turn.answer),
+  );
   if (local.known || serverIsOff || !question.trim() || question.length > MAX_QUESTION) return local;
 
   const answer = await askServer(question, history.slice(-MAX_TURNS), signal);
