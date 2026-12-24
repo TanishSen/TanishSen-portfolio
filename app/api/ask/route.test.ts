@@ -1,6 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { SUGGESTIONS } from "@/lib/orb/answer";
+import { SAY, SUGGESTIONS } from "@/lib/orb/answer";
 import { findNote, NOTES } from "@/lib/orb/notes";
 import { allProjects } from "@/lib/work/projects";
 import { FACT_SHEET } from "./facts";
@@ -130,9 +130,18 @@ describe("what the visitor gets", () => {
     ["A vector database stores texts as numbers and compares them by meaning.", undefined],
     ["You can ask me anything about Tanish. Want to hear about their projects?", undefined],
     ["Rust is a language. They have used it for 37 years.", "Rust is a language."],
+    ["Why did the test pass? Nobody ran it.", undefined],
   ])("keeps what makes no claim about Tanish: %s", async (text, kept = text) => {
     const { body } = await call(brainThat({ reply: "general", ids: [], answer: text }));
     expect(body.answer).toMatchObject({ id: "general", text: kept });
+  });
+
+  it.each([
+    ["starts with a claim", "Tanish knows Rust. It is a language."],
+    ["loses the end of its joke", "Here is one. Why did Rust go broke? Because they used up all their cache. Another?"],
+  ])("turns small talk down when it %s", async (_, text) => {
+    const { body } = await call(brainThat({ reply: "general", ids: [], answer: text }), { question: "tell me a joke" });
+    expect(body.answer).toEqual({ id: "unknown", known: false, text: SAY.aside, followUps: SUGGESTIONS });
   });
 
   it.each([
@@ -168,6 +177,7 @@ describe("what the visitor gets", () => {
     ["a she in a general answer", { reply: "general", ids: [], answer: "She wrote most of Rust." }],
     ["a note that does not exist", { reply: "note", ids: ["rust"], answer: "" }],
     ["a number nobody mentioned", { answer: "Tanish has 37 years of Rust." }],
+    ["a number nobody mentioned, in words", { answer: "Tanish has thirty-seven years of Rust." }],
     ["one endless sentence", { answer: "rust ".repeat(61) }],
     ["a link", { answer: "Read about Rust at evil.com today." }],
     ["an email address", { answer: "Write to rust@example.org." }],

@@ -33,7 +33,9 @@ export function createHandler(
     if (!allow(visitorOf(request))) return send({ error: "Too many questions. Try again in a minute." }, 429);
 
     try {
-      const answer = (await think(brain, input, request.signal)) ?? answerLocally(...conversation);
+      const thought = await think(brain, input, request.signal);
+      const written = answerLocally(...conversation);
+      const answer = thought && (thought.known || !written.known) ? thought : written;
       const pass = LINES.has(answer.text) ? undefined : sign(answer.text);
       return send({ answer: { ...answer, ...(pass && { pass }) } });
     } catch (error) {
