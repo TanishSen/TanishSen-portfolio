@@ -23,7 +23,7 @@
     "next": "15.5.31",
     "next-themes": "^0.4.4",
     "obscenity": "^0.4.6",
-    "orrery": "github:TanishSen/orrery#3189460ddd6bc91497e1443cf9e72865a6893344",
+    "orrery": "github:TanishSen/orrery#675aca6a1f4177545a190f1f616e027bf077524a",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "tailwind-merge": "^2.6.0",
