@@ -10,6 +10,7 @@ import { Header } from '@/components/header'
 import { Footer } from '@/components/footer'
 import { HeroSection } from '@/components/sections/hero'
 import { AboutSection } from '@/components/sections/about'
+import { AgentsSection } from '@/components/sections/agents'
 import { SkillsSection } from '@/components/sections/skills'
 import { ExperienceSection } from '@/components/sections/experience'
 import { ProjectsSection } from '@/components/sections/projects'
@@ -17,7 +18,6 @@ import { AchievementsSection } from '@/components/sections/achievements'
 import { ContactSection } from '@/components/sections/contact'
 import { SectionDivider } from '@/components/ui/section-divider'
 import { ChevronUp } from 'lucide-react'
-import { MusicPlayer } from '@/components/ui/music-player'
 import { MusicBackground } from '@/components/ui/music-background'
 import { MusicMarquee } from '@/components/ui/music-marquee'
 
@@ -142,7 +142,7 @@ export default function Home() {
         </motion.div>
 
         {/* Main content */}
-        <main className="relative">
+        <main id="main" tabIndex={-1} className="relative outline-none">
           <div className="snap-y snap-mandatory">
             {/* Hero Section with Aurora Background */}
             <section className="relative h-screen snap-start">
@@ -160,6 +160,11 @@ export default function Home() {
               <section id="about" className="snap-start scroll-mt-20">
                 <SectionDivider />
                 <AboutSection />
+              </section>
+
+              <section id="agents" className="snap-start scroll-mt-20">
+                <SectionDivider />
+                <AgentsSection />
               </section>
 
               <section id="skills" className="snap-start scroll-mt-20">
@@ -208,9 +213,6 @@ export default function Home() {
       >
         <ChevronUp size={24} />
       </motion.button>
-
-      {/* Music */}
-      <MusicPlayer />
     </>
   )
 }

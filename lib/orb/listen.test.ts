@@ -1,0 +1,82 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { createListener, joinResults, type ListenHandlers, type Recognition } from "./listen";
+
+let current: FakeRecognition;
+
+class FakeRecognition implements Recognition {
+  lang = "";
+  continuous = true;
+  interimResults = false;
+  onresult: Recognition["onresult"] = null;
+  onerror: Recognition["onerror"] = null;
+  onend: Recognition["onend"] = null;
+  start = vi.fn();
+  abort = vi.fn(() => this.onend?.());
+  constructor() {
+    // eslint-disable-next-line @typescript-eslint/no-this-alias
+    current = this;
+  }
+  hear(...parts: string[]) {
+    this.onresult?.({ results: parts.map((transcript) => [{ transcript }]) });
+  }
+}
+
+const setUp = () => {
+  const handlers = { onHeard: vi.fn(), onBeat: vi.fn(), onDone: vi.fn(), onProblem: vi.fn() } satisfies ListenHandlers;
+  const listener = createListener(FakeRecognition);
+  listener.listen(handlers);
+  return { handlers, listener };
+};
+
+describe("joinResults", () => {
+  it("joins the parts of one sentence", () => {
+    expect(joinResults(["what do", " you build"])).toBe("what do you build");
+  });
+
+  it("does not repeat a sentence that grows", () => {
+    expect(joinResults(["what", "What do", "what do you build"])).toBe("what do you build");
+  });
+});
+
+describe("createListener", () => {
+  beforeEach(() => void vi.useFakeTimers());
+  afterEach(() => void vi.useRealTimers());
+
+  it("hands over the text once, when the browser ends", () => {
+    const { handlers } = setUp();
+    current.hear("hello");
+    expect(handlers.onHeard).toHaveBeenCalledWith("hello");
+    current.onend?.();
+    vi.advanceTimersByTime(5000);
+    expect(handlers.onDone).toHaveBeenCalledExactlyOnceWith("hello");
+  });
+
+  it("closes the microphone itself after a pause", () => {
+    const { handlers } = setUp();
+    current.hear("hello");
+    vi.advanceTimersByTime(2000);
+    expect(current.abort).toHaveBeenCalled();
+    expect(handlers.onDone).toHaveBeenCalledExactlyOnceWith("hello");
+  });
+
+  it.each([
+    ["not-allowed", "blocked"],
+    ["audio-capture", "missing"],
+    ["no-speech", "silent"],
+    ["network", "failed"],
+  ])("explains %s as %s", (error, problem) => {
+    const { handlers } = setUp();
+    current.onerror?.({ error });
+    current.onend?.();
+    expect(handlers.onProblem).toHaveBeenCalledExactlyOnceWith(problem);
+  });
+
+  it("reports nothing after it was stopped", () => {
+    const { handlers, listener } = setUp();
+    current.hear("hello");
+    listener.stop();
+    vi.advanceTimersByTime(5000);
+    expect(handlers.onDone).not.toHaveBeenCalled();
+    expect(handlers.onProblem).not.toHaveBeenCalled();
+  });
+});

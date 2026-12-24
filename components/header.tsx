@@ -2,15 +2,18 @@
 import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'motion/react'
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import { useTheme } from 'next-themes'
 import { MoonIcon, SunIcon, MenuIcon, XIcon } from 'lucide-react'
 
 const navItems = [
   { name: 'Home', href: '#home' },
   { name: 'About', href: '#about' },
+  { name: 'Agents', href: '#agents' },
   { name: 'Skills', href: '#skills' },
   { name: 'Experience', href: '#experience' },
   { name: 'Projects', href: '#projects' },
+  { name: 'Studio', href: '/studio' },
   { name: 'Contact', href: '#contact' },
 ]
 
@@ -19,6 +22,9 @@ export function Header() {
   const { theme, setTheme } = useTheme()
   const [isOpen, setIsOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  const pathname = usePathname()
+  // The sections are on the home page, so other pages have to link back to it.
+  const linkTo = (href: string) => (href.startsWith('#') && pathname !== '/' ? `/${href}` : href)
 
   useEffect(() => {
     setMounted(true)
@@ -54,7 +60,7 @@ export function Header() {
       transition={{ duration: 0.5 }}
     >
       <div className="mx-auto flex max-w-screen-xl items-center justify-between px-4 py-4">
-        <Link href="/" className="flex items-center space-x-2">
+        <Link href="/" aria-label="Tanish Sen, home" className="flex items-center space-x-2">
           <motion.div
             className="flex items-center"
             whileHover={{ scale: 1.05 }}
@@ -75,11 +81,11 @@ export function Header() {
 
         {/* Desktop Navigation */}
         <nav className="hidden md:block">
-          <ul className="flex space-x-8">
+          <ul className="flex space-x-4 lg:space-x-8">
             {navItems.map((item) => (
               <motion.li key={item.name} whileHover={{ y: -2 }}>
                 <Link
-                  href={item.href}
+                  href={linkTo(item.href)}
                   className={`hover:text-primary dark:hover:text-primary-light transition-colors ${scrolled ? 'text-zinc-700 dark:text-zinc-300' : 'text-zinc-800 dark:text-zinc-100'} ${!scrolled && 'drop-shadow-sm'}`}
                 >
                   {item.name}
@@ -143,7 +149,7 @@ export function Header() {
                     transition={{ type: 'spring', stiffness: 300 }}
                   >
                     <Link
-                      href={item.href}
+                      href={linkTo(item.href)}
                       className="hover:text-primary dark:hover:text-primary-light block text-zinc-700 transition-colors dark:text-zinc-300"
                       onClick={() => setIsOpen(false)}
                     >

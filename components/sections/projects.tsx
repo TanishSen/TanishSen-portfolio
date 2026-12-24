@@ -2,7 +2,9 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, useInView, AnimatePresence } from "motion/react";
 import { AnimatedCard } from "@/components/ui/animated-card";
+import { Button } from "@/components/ui/button";
 import Image from "next/image";
+import Link from "next/link";
 import { ExternalLinkIcon, XIcon } from "lucide-react";
 import { projects, type Project } from "@/lib/content";
 
@@ -28,7 +30,7 @@ function Links({ project }: { project: Project }) {
   ].filter((link) => link.href);
 
   return (
-    <div className="mt-4 flex gap-5">
+    <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
       {links.map(({ label, href }) => (
         <a
           key={label}
@@ -42,6 +44,15 @@ function Links({ project }: { project: Project }) {
           <ExternalLinkIcon size={14} />
         </a>
       ))}
+      {project.slug && (
+        <Link
+          href={`/work/${project.slug}`}
+          aria-label={`${project.title}: how it works`}
+          className="text-primary inline-flex items-center text-sm font-medium hover:underline dark:text-indigo-300"
+        >
+          How it works
+        </Link>
+      )}
     </div>
   );
 }
@@ -158,6 +169,12 @@ export function ProjectsSection() {
               </AnimatedCard>
             </motion.div>
           ))}
+        </motion.div>
+
+        <motion.div className="mt-12 flex justify-center" variants={itemVariants}>
+          <Button variant="outline" asChild>
+            <Link href="/work">All projects</Link>
+          </Button>
         </motion.div>
 
         {/* Project Modal */}

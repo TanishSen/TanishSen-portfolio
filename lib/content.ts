@@ -9,6 +9,8 @@ export interface Job {
 
 export interface Project {
   title: string;
+  /** Its page under /work. */
+  slug?: string;
   tagline: string;
   description: string;
   image: string;
@@ -91,6 +93,7 @@ export const jobs: Job[] = [
 export const projects: Project[] = [
   {
     title: "BackPAC",
+    slug: "backpac",
     tagline: "A travel planner you talk to",
     description:
       "Tell the app where you want to go and it plans the trip out loud. A LangGraph orchestrator hands each request to a train, flight or hotel agent, all in one live voice call. I built the Flutter app, the FastAPI backend and the agents.",
@@ -100,6 +103,7 @@ export const projects: Project[] = [
   },
   {
     title: "Carsgoo",
+    slug: "carsgoo",
     tagline: "Chauffeur-driven luxury car rental",
     description:
       "Browse cars across eight Indian cities, get a price from the published tariff and book. Customers, workers and admins each get their own dashboard, backed by a NestJS API with role-based access.",
@@ -110,6 +114,7 @@ export const projects: Project[] = [
   },
   {
     title: "Pathfinding Visualizer",
+    slug: "pathfinding",
     tagline: "See how search algorithms think",
     description:
       "Draw walls or generate a maze, then watch BFS, DFS, Dijkstra and A* explore the grid step by step and compare what each one costs.",
@@ -120,6 +125,7 @@ export const projects: Project[] = [
   },
   {
     title: "LearnScope",
+    slug: "learnscope",
     tagline: "Peer-to-peer learning for college students",
     description:
       "Students ask questions, answer each other, and get help on a call. A full-stack TypeScript app whose API tests run against both PostgreSQL and an in-memory store.",
@@ -130,6 +136,7 @@ export const projects: Project[] = [
   },
   {
     title: "logo-maker",
+    slug: "logo-maker",
     tagline: "An agent skill that designs logos",
     description:
       "Describe a company in plain words and get three SVG logo concepts, a preview page, a full set of variations and a small brand sheet. Open source.",
@@ -139,6 +146,7 @@ export const projects: Project[] = [
   },
   {
     title: ".doT",
+    slug: "dot",
     tagline: "AI chatbot",
     description:
       "A chatbot on Google's Gemini API in plain JavaScript, with no dependencies. Answers stream in as they are written, and the key stays on the server.",

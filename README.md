@@ -1,6 +1,6 @@
 # tanishsen.com
 
-My portfolio: who I am, where I've worked and the projects I'm proud of.
+My portfolio: who I am, where I've worked, and the AI agents and apps I build.
 
 **Live:** https://www.tanishsen.com
 
@@ -8,7 +8,18 @@ My portfolio: who I am, where I've worked and the projects I'm proud of.
 
 ## Stack
 
-Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS 4 and Motion. Hosted on Vercel.
+Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS 4, Motion and GSAP. The studio uses React Flow and the
+voice orb can use the AI SDK. Hosted on Vercel.
+
+## What is on it
+
+- **Home**: the landing page.
+- **`/work`**: a page for every project, with a graph you can play. It shows one request moving through the system,
+  then the problem, how it works and what was hard.
+- **`/studio`**: an editor for agent graphs. Start from one of my projects or from an empty canvas, change it, run a
+  pretend request and copy the LangGraph code. Nothing you make is sent to a server.
+- **The orb** in the bottom right corner: ask it about my work by typing or by voice, and it answers out loud.
+- **`/orrery`**: my one-tap browser game.
 
 ## Run it
 
@@ -23,15 +34,36 @@ Open http://localhost:3000.
 |---|---|
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript, no output |
+| `npm test` | Vitest |
 | `npm run build` | Production build |
 
-CI runs all three on every pull request.
+CI runs lint, typecheck, tests and build on every pull request and on every push to `main` and `dev`.
 
 ## Update the content
 
-Jobs, projects, skills and achievements all live in [`lib/content.ts`](lib/content.ts), newest or
-strongest first. Links and the email address are in [`lib/constants.ts`](lib/constants.ts). Project
-pictures go in `public/projects` at 1200x750.
+| What | Where |
+|---|---|
+| Jobs, skills, achievements and the project cards on the home page | [`lib/content.ts`](lib/content.ts) |
+| Project pages and their graphs | [`lib/work/agent-projects.ts`](lib/work/agent-projects.ts) and [`lib/work/other-projects.ts`](lib/work/other-projects.ts) |
+| What the orb knows | [`lib/orb/notes`](lib/orb/notes) |
+| Links and the email address | [`lib/constants.ts`](lib/constants.ts) |
+| Project pictures, 1200x750 | `public/projects` |
+
+A new entry in `lib/work` gets its page, its share image and its line in the sitemap by itself. Change its `updated`
+date when you change its words.
+
+[`DESIGN.md`](DESIGN.md) has the colours, type and motion the site uses.
+
+## Search and addresses
+
+[`docs/search.md`](docs/search.md) is what to do so that people who search for my name find this site.
+[`docs/domains.md`](docs/domains.md) is how `backpac.tanishsen.com` and the other project addresses work.
+
+## The orb (optional model)
+
+Without any keys the orb answers from my notes. To let a model try the questions my notes do not answer, set `ORB_MODEL`
+to a `provider/model` name and `AI_GATEWAY_API_KEY` to a Vercel AI Gateway key. The model searches the same notes, and a
+reply that names none of them is dropped. Set a spending limit on the key.
 
 ## Spotify card (optional)
 

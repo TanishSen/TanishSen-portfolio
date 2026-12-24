@@ -70,7 +70,7 @@ export function MusicMarquee({
           )}
         />
         {/* Music symbols floating in background */}
-        {symbols.map((symbol, index) => (
+        {mounted && symbols.map((symbol, index) => (
           <motion.div
             key={index}
             className={cn(

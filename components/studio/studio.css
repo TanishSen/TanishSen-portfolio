@@ -1,0 +1,104 @@
+/*
+  Not in a layer, because the styles of @xyflow/react sit in one that comes after Tailwind's and
+  would win over its utilities.
+*/
+.studio-canvas {
+  --studio-line: var(--color-primary);
+}
+.dark .studio-canvas {
+  --studio-line: var(--color-indigo-400);
+}
+
+/* The site's focus ring is too dark to see on the dark cards. */
+.dark .studio :focus-visible {
+  outline-color: var(--color-indigo-300);
+}
+
+.studio-canvas .react-flow__pane {
+  cursor: grab;
+}
+.studio-canvas .react-flow__pane.dragging {
+  cursor: grabbing;
+}
+.studio-canvas .react-flow__node {
+  cursor: pointer;
+  border-radius: 0.875rem;
+}
+.studio-canvas .react-flow__node.dragging {
+  cursor: grabbing;
+}
+.studio-canvas .react-flow__edge {
+  cursor: pointer;
+}
+
+.studio-staff {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* The dot a line is pulled from. The area to grab is larger than the dot. */
+.studio-canvas .studio-dot {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--background);
+  border-radius: 50%;
+  background: var(--studio-line);
+  opacity: 0;
+  transition: opacity 150ms ease-out;
+}
+.studio-canvas .studio-dot::after {
+  position: absolute;
+  inset: -13px;
+  border-radius: 50%;
+  content: '';
+}
+.studio-canvas .react-flow__node:is(:hover, :focus-visible, .selected) .studio-dot,
+.studio-canvas .studio-dot.connectingfrom {
+  opacity: 1;
+}
+
+/* While a line is being pulled, a whole card is the place to drop it. */
+.studio-canvas .studio-drop {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 0.875rem;
+  background: none;
+  opacity: 1;
+  transform: none;
+  pointer-events: none;
+}
+.studio-canvas[data-connecting] .studio-drop {
+  pointer-events: all;
+}
+.studio-canvas[data-connecting] .studio-drop.connectingto.valid {
+  box-shadow: 0 0 0 2px var(--studio-line);
+}
+.studio-canvas .react-flow__connection-path {
+  stroke: var(--studio-line);
+  stroke-width: 2.5;
+  stroke-dasharray: 6 6;
+}
+
+/* On touch screens the page scrolls up and down past the canvas. Only a picked card can be dragged. */
+.studio-canvas[data-touch] :is(.react-flow__pane, .react-flow__renderer, .react-flow__node:not(.selected)) {
+  touch-action: pan-y !important;
+}
+
+.studio-canvas .react-flow__attribution {
+  padding: 2px 8px;
+  border-top-left-radius: 0.5rem;
+  background: none;
+  font-size: 12px;
+}
+.studio-canvas .react-flow__attribution a {
+  color: var(--color-zinc-600);
+}
+.dark .studio-canvas .react-flow__attribution a {
+  color: var(--color-zinc-400);
+}

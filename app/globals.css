@@ -43,7 +43,7 @@
 
   /* Add focus styles for accessibility */
   :focus-visible {
-    @apply outline-primary outline-2 outline-offset-2;
+    @apply outline-primary outline-2 outline-offset-2 dark:outline-indigo-300;
   }
 }
 
@@ -482,5 +482,87 @@
   }
   body {
     @apply bg-background text-foreground;
+  }
+}
+
+/* Flow graphs: side by side when the container has room for the cards, else a list with lanes. */
+@layer components {
+  .flow-map {
+    container-type: inline-size;
+  }
+  .flow-wide {
+    display: none;
+  }
+  @container (min-width: 420px) {
+    .flow-map[data-cols='2'] > .flow-wide {
+      display: block;
+    }
+    .flow-map[data-cols='2'] > .flow-tall {
+      display: none;
+    }
+  }
+  @container (min-width: 420px) {
+    .flow-map[data-cols='3'] > .flow-wide {
+      display: block;
+    }
+    .flow-map[data-cols='3'] > .flow-tall {
+      display: none;
+    }
+  }
+  @container (min-width: 454px) {
+    .flow-map[data-cols='4'] > .flow-wide {
+      display: block;
+    }
+    .flow-map[data-cols='4'] > .flow-tall {
+      display: none;
+    }
+  }
+  @container (min-width: 806px) {
+    .flow-map[data-cols='5'] > .flow-wide {
+      display: block;
+    }
+    .flow-map[data-cols='5'] > .flow-tall {
+      display: none;
+    }
+  }
+  @container (min-width: 900px) {
+    .flow-map[data-cols='6'] > .flow-wide {
+      display: block;
+    }
+    .flow-map[data-cols='6'] > .flow-tall {
+      display: none;
+    }
+  }
+  @container (min-width: 900px) {
+    .flow-map[data-cols='7'] > .flow-wide {
+      display: block;
+    }
+    .flow-map[data-cols='7'] > .flow-tall {
+      display: none;
+    }
+  }
+  @container (min-width: 902px) {
+    .flow-map[data-cols='8'] > .flow-wide {
+      display: block;
+    }
+    .flow-map[data-cols='8'] > .flow-tall {
+      display: none;
+    }
+  }
+  @container (min-width: 1014px) {
+    .flow-map[data-cols='9'] > .flow-wide {
+      display: block;
+    }
+    .flow-map[data-cols='9'] > .flow-tall {
+      display: none;
+    }
+  }
+  @container (min-width: 1126px) {
+    .flow-map[data-cols='10'] > .flow-wide {
+      display: block;
+    }
+    .flow-map[data-cols='10'] > .flow-tall {
+      display: none;
+    }
   }
 }

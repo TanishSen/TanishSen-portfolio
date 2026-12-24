@@ -1,0 +1,16 @@
+/** One reply from the orb. `text` is both the caption and what is said out loud. */
+export interface Answer {
+  id: string;
+  text: string;
+  /** False when the notes hold no answer, so nothing is made up. */
+  known: boolean;
+  /** Page the answer comes from. */
+  source?: { label: string; href: string };
+  /** Up to three questions that lead on from here. */
+  followUps: string[];
+}
+
+export interface Turn {
+  question: string;
+  answer: string;
+}
