@@ -84,8 +84,14 @@ a story are in `lib/stories`, the files in `public/stories`.
 
 ## Motifs
 
-For the page itself, not for graphs or the orb: the record, its needle, the amber bars. Starting the record or spinning it
-by hand lets three notes out. There are no other music signs.
+For the page itself, not for graphs or the orb: the record, its needle, the amber bars. Starting the record lets three notes
+out. There are no other music signs.
+
+**The record is a real player, and the only switch for its music.** It stands still until someone presses it. Then it turns,
+the needle comes down and the music starts with it. A second press lifts the needle and the record runs out. A hand can turn
+it, and the music follows the hand. The bars beside my name show what is playing. The music gets quieter down the page and
+while the orb talks, is silent while the orb listens, and ends when the page is left. `scripts/side-a.py` makes the music, so
+nobody else has a right to it.
 
 ## Motion
 
@@ -93,14 +99,13 @@ Movement explains something or answers someone. If it does neither, it goes.
 
 - **Timing.** 160 to 240ms for an answer to a press or a pointer, 700 to 1100ms for an entrance. Everything enters with
   `--ease-out` and moves on screen with `--ease-in-out`.
-- **Page load** is CSS alone, so it starts with the first paint: the words rise line by line, the record arrives, the
-  needle drops, the bars start.
+- **Page load** is CSS alone, so it starts with the first paint: the words rise line by line and the record arrives.
 - **Scroll** is GSAP, in `components/motion`. Titles rise out of a mask, blocks follow, pictures open. Each scene is a
   function that finds its elements by a `data-` attribute. Sections stay server components.
 - What is on screen when the script arrives is never hidden. Without JavaScript the whole page is there.
-- **Nothing loops** except the record and its bars, and pressing the record stops both. Loops off screen are paused.
+- **Nothing loops** except the record and its bars, and only while it plays. Loops off screen are paused.
 - Transform, opacity and clip-path only. No scroll listeners: ScrollTrigger or IntersectionObserver.
-- With reduced motion, show the end state. The record waits until it is pressed.
+- With reduced motion, show the end state. The record still turns when it is pressed, and the bars stay still.
 - Sound never starts by itself.
 
 ## Flow graphs

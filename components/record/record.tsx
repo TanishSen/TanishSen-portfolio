@@ -1,143 +1,160 @@
 "use client";
 
-import { PauseIcon, PlayIcon } from "lucide-react";
-import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
-import { MOTION_QUERY } from "@/hooks/use-reduced-motion";
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { moveBars } from "./bars";
+import { canBeHeard, fetchMusic, prepareMusic, putAway, restMusic, setNear } from "./music";
+import { createTurntable, type Turntable } from "./turntable";
 
-/** Milliseconds for one turn, the same as `.turning` in globals.css. */
-const TURN = 22_000;
-/** Less than this many degrees is a press, not a spin. */
-const PRESS = 3;
-const FASTEST = 90;
+/** The needle needs this long to come down (`.needle` in globals.css), and the music starts when it does. */
+const LANDING_MS = 620;
+/** After this long without music the caption says why. */
+const LATE_MS = 1600;
+/** By then the record has run out and the music has faded. */
+const RUN_OUT_MS = 1200;
+
 const NOTES = [
   { sign: "♪", x: "2.5rem", turn: "18deg", at: "right-[8%] top-[22%]" },
   { sign: "♫", x: "-3rem", turn: "-16deg", at: "left-[6%] top-[28%]" },
   { sign: "♩", x: "1rem", turn: "24deg", at: "left-[52%] top-[2%]" },
 ];
 
+const CAPTION = {
+  off: ["Press the record", "to play music"],
+  on: ["Playing Side A", "Press to pause"],
+  late: ["The music", "is loading"],
+  failed: ["The music did not load", "Press to try again"],
+};
+
+const wait = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
+
+const angleOf = (e: PointerEvent) => {
+  const box = e.currentTarget.getBoundingClientRect();
+  return (Math.atan2(e.clientY - box.top - box.height / 2, e.clientX - box.left - box.width / 2) * 180) / Math.PI;
+};
+
 /**
- * The record in the hero. It turns by itself, a press on it or on the button stops it, and a drag
- * spins it by hand. The bars in the header move while it plays.
+ * The record in the hero, and the only switch for its music. A press starts and stops both. A drag turns the
+ * record by hand, and the music follows the hand. It plays on down the page, and ends when the page is left.
  */
 export function Record({ children, className }: { children: ReactNode; className?: string }) {
   const root = useRef<HTMLDivElement>(null);
-  const ring = useRef<HTMLDivElement>(null);
-  const grip = useRef<{
-    angle: number;
-    from: number;
-    turned: number;
-    speed: number;
-    time: number;
-  } | null>(null);
-  const [playing, setPlaying] = useState(true);
-  const [touched, setTouched] = useState(false);
-  const [seen, setSeen] = useState(true);
-  /** Counts the spins. Each one lets three notes out. */
-  const [spins, setSpins] = useState(0);
-  const on = playing && seen;
+  const ring = useRef<HTMLSpanElement>(null);
+  const table = useRef<Turntable | null>(null);
+  /** Counts the starts and stops. What an older one still wants to do is dropped. */
+  const press = useRef(0);
+  /** The click at the end of a spin is not a press. */
+  const spun = useRef(false);
+  const [state, setState] = useState<keyof typeof CAPTION>("off");
+  /** Counts the starts. Each one lets three notes out. */
+  const [starts, setStarts] = useState(0);
+  const on = state === "on" || state === "late";
 
   useEffect(() => {
-    if (window.matchMedia(MOTION_QUERY).matches) setPlaying(false);
-    const watch = new IntersectionObserver(([entry]) => setSeen(entry.isIntersecting));
-    if (root.current) watch.observe(root.current);
-    return () => watch.disconnect();
+    const made = createTurntable(ring.current!);
+    const count = press;
+    table.current = made;
+    const watch = new IntersectionObserver(([entry]) => {
+      made.setSeen(entry.isIntersecting);
+      setNear(entry.isIntersecting);
+    });
+    watch.observe(root.current!);
+    return () => {
+      count.current++;
+      watch.disconnect();
+      made.remove();
+      putAway();
+    };
   }, []);
 
   useEffect(() => {
-    if (on) document.documentElement.dataset.record = "on";
+    if (!on) return;
+    document.documentElement.dataset.record = "on";
+    const setDown = moveBars();
+
+    // Nobody listens to a page in the background. The needle goes back on when the visitor comes back.
+    async function onVisibility() {
+      const mine = ++press.current;
+      if (document.hidden) {
+        table.current?.setNeedle(false);
+        await wait(RUN_OUT_MS);
+        if (mine === press.current) restMusic();
+        return;
+      }
+      await Promise.race([prepareMusic().catch(() => {}), wait(RUN_OUT_MS)]);
+      if (mine !== press.current) return;
+      if (canBeHeard()) table.current?.setNeedle(true);
+      else stop();
+    }
+    document.addEventListener("visibilitychange", onVisibility);
     return () => {
+      document.removeEventListener("visibilitychange", onVisibility);
       delete document.documentElement.dataset.record;
+      setDown();
     };
   }, [on]);
 
-  const turning = () => ring.current?.getAnimations()[0];
-
-  /** Lets the ring slow down, or speed up, until it turns as fast as it plays. */
-  function settle(speed: number) {
-    const turn = turning();
-    if (!turn) return;
-    turn.updatePlaybackRate(speed);
-    turn.play();
-    const step = () => {
-      if (grip.current || ring.current === null) return;
-      speed += (1 - speed) * 0.045;
-      const done = Math.abs(speed - 1) < 0.02;
-      turn.updatePlaybackRate(done ? 1 : speed);
-      if (!done) requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
+  async function start() {
+    const mine = ++press.current;
+    setState("on");
+    setStarts((n) => n + 1);
+    table.current?.start();
+    const late = setTimeout(() => mine === press.current && setState("late"), LATE_MS);
+    try {
+      await Promise.all([prepareMusic(), wait(LANDING_MS)]);
+      if (mine !== press.current) return;
+      setState("on");
+      table.current?.setNeedle(true);
+    } catch {
+      if (mine === press.current) stop("failed");
+    } finally {
+      clearTimeout(late);
+    }
   }
 
-  const angleOf = (e: PointerEvent) => {
-    const box = e.currentTarget.getBoundingClientRect();
-    return (Math.atan2(e.clientY - box.top - box.height / 2, e.clientX - box.left - box.width / 2) * 180) / Math.PI;
-  };
-
-  function toggle() {
-    setTouched(true);
-    if (!playing) setSpins((n) => n + 1);
-    setPlaying(!playing);
+  async function stop(next: "off" | "failed" = "off") {
+    const mine = ++press.current;
+    setState(next);
+    table.current?.stop();
+    await wait(RUN_OUT_MS);
+    if (mine === press.current) restMusic();
   }
+
+  const reach = () => void fetchMusic().catch(() => {});
 
   function take(e: PointerEvent) {
-    if (e.button !== 0 || grip.current) return;
-    const turn = turning();
+    reach();
+    spun.current = false;
+    if (e.button !== 0 || !e.isPrimary) return;
     e.currentTarget.setPointerCapture(e.pointerId);
-    turn?.pause();
-    grip.current = {
-      angle: angleOf(e),
-      from: Number(turn?.currentTime ?? 0),
-      turned: 0,
-      speed: 0,
-      time: e.timeStamp,
-    };
-  }
-
-  function drag(e: PointerEvent) {
-    const held = grip.current;
-    if (!held) return;
-    const angle = angleOf(e);
-    const step = ((angle - held.angle + 540) % 360) - 180;
-    const time = Math.max(1, e.timeStamp - held.time);
-    held.turned += step;
-    held.speed = held.speed * 0.6 + ((step / time) * TURN * 0.4) / 360;
-    held.angle = angle;
-    held.time = e.timeStamp;
-    const turn = turning();
-    if (turn) turn.currentTime = (((held.from + (held.turned / 360) * TURN) % TURN) + TURN) % TURN;
+    table.current?.take(angleOf(e), e.timeStamp);
   }
 
   function release(e: PointerEvent) {
-    const held = grip.current;
-    if (!held) return;
-    grip.current = null;
-    if (Math.abs(held.turned) < PRESS) {
-      settle(1);
-      if (e.type === "pointerup") toggle();
-      return;
-    }
-    const waited = e.timeStamp - held.time > 80;
-    // An animation that repeats forever cannot run backwards past its start, so it starts far in.
-    const turn = turning();
-    if (turn) turn.currentTime = Number(turn.currentTime ?? 0) + TURN * 1000;
-    setTouched(true);
-    setPlaying(true);
-    setSpins((n) => n + 1);
-    settle(waited ? 0 : Math.max(-FASTEST, Math.min(FASTEST, held.speed)));
+    if (!table.current?.release(e.timeStamp)) return;
+    spun.current = true;
+    if (e.type === "pointerup" && !on) void start();
   }
 
   return (
-    <div ref={root} className={cn("record relative aspect-square", !on && "still", touched && "played", className)}>
-      <div
+    <div ref={root} data-on={on || undefined} className={cn("record relative aspect-square", className)}>
+      <button
+        type="button"
+        aria-label={on ? "Pause the music" : "Play music"}
+        onClick={() => {
+          if (!spun.current) void (on ? stop() : start());
+          spun.current = false;
+        }}
+        onPointerEnter={reach}
+        onFocus={reach}
         onPointerDown={take}
-        onPointerMove={drag}
+        onPointerMove={(e) => table.current?.drag(angleOf(e), e.timeStamp)}
         onPointerUp={release}
         onPointerCancel={release}
-        className="vinyl arrive absolute inset-0 cursor-grab touch-pan-y select-none active:cursor-grabbing"
+        className="vinyl arrive absolute inset-0 block cursor-pointer touch-pan-y outline-offset-4 transition-[scale] duration-200 ease-out select-none [-webkit-touch-callout:none] active:scale-[0.99]"
       >
-        <div className="absolute inset-[23%] rounded-full bg-[#273281] shadow-[0_0_0_2px_rgb(0_0_0/0.5)]">
-          <div ref={ring} aria-hidden="true" className="turning absolute inset-0">
+        <span className="absolute inset-[23%] rounded-full bg-[#273281] shadow-[0_0_0_2px_rgb(0_0_0/0.5)]">
+          <span ref={ring} aria-hidden="true" className="absolute inset-0">
             <svg viewBox="0 0 200 200" className="size-full overflow-visible">
               <path id="label-line" d="M100 10.5a89.5 89.5 0 1 1-.01 0" fill="none" />
               <text className="fill-white text-[12.5px] font-medium tracking-normal">
@@ -146,44 +163,41 @@ export function Record({ children, className }: { children: ReactNode; className
                 </textPath>
               </text>
             </svg>
-          </div>
-          <div className="absolute inset-[13%] overflow-hidden rounded-full">{children}</div>
-        </div>
-      </div>
+          </span>
+          <span className="absolute inset-[13%] overflow-hidden rounded-full">{children}</span>
+        </span>
+      </button>
 
       <Tonearm />
 
-      {spins > 0 &&
+      {starts > 0 &&
         NOTES.map(({ sign, x, turn, at }, i) => (
           <span
-            key={`${spins}-${sign}`}
+            key={`${starts}-${sign}`}
             aria-hidden="true"
             className={cn("text-accent pointer-events-none absolute text-4xl opacity-0 motion-reduce:hidden", at)}
-            style={
-              {
-                "--x": x,
-                "--turn": turn,
-                animation: `note 1500ms ${i * 130}ms var(--ease-out)`,
-              } as React.CSSProperties
-            }
+            style={{ "--x": x, "--turn": turn, animation: `note 1500ms ${LANDING_MS + i * 130}ms var(--ease-out)` } as CSSProperties}
           >
             {sign}
           </span>
         ))}
 
-      <button
-        type="button"
-        onClick={toggle}
-        className="appear absolute bottom-[2%] left-[2%] grid size-11 cursor-pointer place-items-center rounded-full border border-zinc-300 bg-white text-zinc-900 transition-[background-color,scale] duration-200 hover:bg-zinc-100 active:scale-95 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:hover:bg-zinc-800"
-        aria-label={playing ? "Stop the record" : "Play the record"}
+      <p
+        role="status"
+        className="appear pointer-events-none absolute bottom-[2%] left-[2%] text-sm leading-snug text-zinc-600 max-lg:-left-12 max-sm:left-[calc(2.5rem-22vw)] dark:text-zinc-400 [@media(scripting:none)]:hidden"
       >
-        {playing ? <PauseIcon aria-hidden="true" className="size-4" /> : <PlayIcon aria-hidden="true" className="size-4" />}
-      </button>
+        {/* The button already says the rest to a screen reader. */}
+        <span aria-hidden={state !== "failed"}>
+          {CAPTION[state][0]}
+          <br />
+          {CAPTION[state][1]}
+        </span>
+      </p>
     </div>
   );
 }
 
-/** The arm lifts off when the record stops. */
+/** The arm comes down when the record plays, and lifts off when it stops. */
 function Tonearm() {
   return (
     <svg aria-hidden="true" viewBox="0 0 400 400" className="needle pointer-events-none absolute inset-0 size-full overflow-visible">

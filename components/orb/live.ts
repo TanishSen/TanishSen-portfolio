@@ -1,3 +1,4 @@
+import { makeRoom } from "@/components/record/music";
 import { GREETING, SUGGESTIONS } from "@/lib/orb/answer";
 import { ask } from "@/lib/orb/ask";
 import { createLineSpeaker } from "@/lib/orb/line-speaker";
@@ -49,6 +50,12 @@ export const session = createSession({
   listener: RecognitionType && createListener(RecognitionType, englishOf(navigator.language)),
   voice: isVoiceOn(),
   face: sound,
+});
+
+// The music of the record steps back while the orb talks, and is silent while it listens.
+session.subscribe(() => {
+  const { phase } = session.get();
+  makeRoom(phase === "listening" ? "listening" : phase === "speaking" || phase === "thinking" ? "talking" : "none");
 });
 
 export function setVoice(on: boolean) {

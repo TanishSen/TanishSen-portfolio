@@ -48,7 +48,7 @@ export const aboutNotes: Note[] = [
     id: "music",
     question: "Why is there so much music here?",
     asks: ["music", "did tanish study design", "hobbies", "interests outside work", "what inspires tanish", "free time", "music theme", "listen to music", "vinyl", "philosophy", "films", "what does tanish care about", "record sleeve"],
-    text: "Tanish started out in design, and music and films are where a lot of their inspiration comes from. They think of a good product as a symphony, where every part has to play together.",
+    text: "Tanish started out in design, and music and films are where a lot of their inspiration comes from. They think of a good product as a symphony, where every part has to play together. Press the record on the home page to hear some.",
     source: ABOUT,
     next: ["site", "who"],
   },

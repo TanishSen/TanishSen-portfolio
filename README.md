@@ -95,6 +95,12 @@ The "Currently Playing" card reads from Spotify through `app/api/now-playing`. C
 `.env.local` and fill in a client id, a client secret and a refresh token with the
 `user-read-currently-playing` scope. Without them the card simply shows that nothing is playing.
 
+## The music
+
+The record on the home page plays "Canvas Meets Code", 80 seconds of music written in Python: `scripts/side-a.py` holds every
+note and computes every sound, so there is no license to keep. To play something else, put another file at
+`public/music/side-a.mp3` and set `LOOP` in `components/record/music.ts` to the part that repeats.
+
 ## Credits
 
 The layout started from [adityahimaone](https://github.com/adityahimaone)'s music-themed portfolio.
