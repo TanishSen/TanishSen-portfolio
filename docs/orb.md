@@ -1,7 +1,7 @@
 # The orb
 
 The orb in the corner answers questions about me, out loud or as text. By default it runs in the browser
-with no model and no key: it picks the best of 55 written notes, or says that the answer isn't in them.
+with no model and no key: it picks the best of its written notes, or says that the answer isn't in them.
 
 | Part | File |
 |---|---|

@@ -26,7 +26,7 @@ Look at the Performance report about four weeks later.
 | What | Where |
 |---|---|
 | Title and description of the home page | `lib/seo.ts` |
-| Title and description of a project | its `title`, `tagline` and `summary` in `lib/work` |
+| Title and description of a project | its `search` in `lib/work`. Without a `search.title`, the title is made from `title` and `tagline` |
 | Date in the sitemap | `updated` on the project, or `HOME_UPDATED` and `STUDIO_UPDATED` in `lib/seo.ts` |
 | Share images | `lib/og.tsx`, drawn from the project's graph |
 

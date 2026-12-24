@@ -233,8 +233,6 @@ export function createSession({ ask, greeting, speaker, listener, voice, onBeat 
   };
 }
 
-export type OrbSession = ReturnType<typeof createSession>;
-
 function isLate(session: Session, turn: number | undefined) {
   return turn !== undefined && turn !== session.turn;
 }

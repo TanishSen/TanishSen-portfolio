@@ -7,6 +7,7 @@ import { isVoiceOn } from "./voice-choice";
 
 const APPEAR_MS = 3000;
 const HINT_MS = 6000;
+const PHONE = "(max-width: 767px)";
 
 type Panel = typeof import("./panel");
 
@@ -59,15 +60,23 @@ export function Orb() {
 
   useEffect(() => {
     let hide: ReturnType<typeof setTimeout>;
+    // On a phone the hint would lie over the buttons in the hero, so it waits for a scroll.
+    const showHint = () => {
+      if (window.matchMedia(PHONE).matches && window.scrollY < window.innerHeight / 2) return;
+      window.removeEventListener("scroll", showHint);
+      setHint(true);
+      hide = setTimeout(() => setHint(false), HINT_MS);
+    };
     const appear = setTimeout(() => {
       setShown(true);
       if (!isFirstPage()) return;
-      setHint(true);
-      hide = setTimeout(() => setHint(false), HINT_MS);
+      window.addEventListener("scroll", showHint, { passive: true });
+      showHint();
     }, APPEAR_MS);
     return () => {
       clearTimeout(appear);
       clearTimeout(hide);
+      window.removeEventListener("scroll", showHint);
     };
   }, []);
 
