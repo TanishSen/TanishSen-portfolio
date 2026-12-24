@@ -3,7 +3,8 @@ import { stories } from "@/lib/stories";
 import { agentProjects } from "@/lib/work/agent-projects";
 import { allProjects } from "@/lib/work/projects";
 import { answerAtOnce, answerLocally, SAY } from "./answer";
-import { fits, IN_STUDIO, PROJECT_SLUGS, STORY_SLUGS } from "./show";
+import { PARTS } from "./notes/note";
+import { fits, IN_STUDIO, PROJECT_SLUGS, showPage, STORY_SLUGS } from "./show";
 
 const opens = (question: string, page = "/", last?: string) =>
   answerAtOnce(question, last === undefined ? undefined : { question: last, answer: answerLocally(last).text }, [], page)?.show;
@@ -14,6 +15,13 @@ it("knows every project and which ones the studio holds", () => {
   expect([...PROJECT_SLUGS].sort()).toEqual(allProjects.map((p) => p.slug).sort());
   expect([...STORY_SLUGS].sort()).toEqual(stories.map((s) => s.slug).sort());
   expect(IN_STUDIO).toEqual(agentProjects.map((p) => p.slug));
+});
+
+it.each(stories.map((story) => [story.slug, story] as const))("opens %s only at places that its page has", (_, story) => {
+  // The ids in app/stories/[slug]/page.tsx.
+  const places = ["facts", ...story.chapters.flatMap((c) => c.id ?? []), ...(story.posts.length ? ["posts"] : [])];
+  const opened = PARTS.map((part) => showPage(story.slug as (typeof STORY_SLUGS)[number], part).href.split("#")[1]);
+  expect([...new Set(opened.filter(Boolean))].sort()).toEqual(places.sort());
 });
 
 describe("asking to see something opens it at once", () => {
@@ -39,6 +47,7 @@ describe("asking to see something opens it at once", () => {
     ["open the cardio gram story", { href: "/stories/cardiogram" }],
     ["show me how Cardiogram works", { href: "/stories/cardiogram#how" }],
     ["show me the hard part of Cardiogram", { href: "/stories/cardiogram#hard" }],
+    ["show me the hard part of InSight", { href: "/stories/insight" }],
     ["show me the safe nest story", { href: "/stories/technothon" }],
     ["open insight", { href: "/stories/insight" }],
     ["open safenest", { href: "/work/safenest" }],

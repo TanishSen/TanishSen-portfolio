@@ -29,7 +29,7 @@ visitor says nothing, says goodbye, types, or presses the orb, and after two que
 
 "Show me BackPAC", "how does Groundwork work" or "take me to the skills" opens that page. A question about how a project
 works also plays its flow, and the page scrolls along with the step at work until the visitor scrolls. The panel gets
-small meanwhile. "Go back" goes back. The orb only opens pages of this site, and it leaves the studio only when asked to,
+small meanwhile, and the page under it can be used. "Go back" goes back. The orb only opens pages of this site, and it leaves the studio only when asked to,
 so nobody loses a graph. Each project note has a `part` that says where on the page its answer is.
 
 ## Turn on the recorded voice

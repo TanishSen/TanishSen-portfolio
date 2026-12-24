@@ -51,6 +51,13 @@ export type StorySlug = keyof typeof STORY_TOPICS;
 
 export const STORY_SLUGS = Object.keys(STORY_TOPICS) as StorySlug[];
 
+/** The parts a story can open at. The tests compare them with the stories. */
+const STORY_PARTS: Record<StorySlug, Part[]> = {
+  cardiogram: ["problem", "how", "hard", "facts", "posts", "visit"],
+  technothon: ["problem", "how", "facts"],
+  insight: ["problem", "how", "facts"],
+};
+
 /** Everything with a page of its own. */
 export type PageSlug = ProjectSlug | StorySlug;
 
@@ -71,7 +78,10 @@ const slugOf = (topic?: Topic) => PAGE_SLUGS.find((slug) => PAGE_TOPICS[slug] ==
 export function showPage(slug: PageSlug, part: Part = "top"): Show {
   const page = pageOf(slug);
   // A story has no graph. How the thing works is one of its chapters.
-  if (isStory(slug)) return { href: part === "top" || part === "studio" ? page : `${page}#${part === "flow" ? "how" : part}` };
+  if (isStory(slug)) {
+    const chapter = part === "flow" ? "how" : part;
+    return { href: STORY_PARTS[slug].includes(chapter) ? `${page}#${chapter}` : page };
+  }
   if (part === "studio" && IN_STUDIO.includes(slug)) return { href: `/studio?flow=${slug}` };
   if (part === "flow" || part === "studio") return { href: `${page}#flow`, play: slug };
   return { href: part === "top" || part === "posts" || part === "visit" ? page : `${page}#${part}` };

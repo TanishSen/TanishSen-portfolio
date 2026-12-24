@@ -122,11 +122,14 @@ function toPrompt({ question, history, page }: AskInput) {
   return JSON.stringify({ page, ...(history.length > 0 && { earlierInThisChat: history }), question });
 }
 
-/**
- * Without a fact behind it, a sentence can't be about me. "I can tell you about Tanish's work" is fine, and so is
- * "I can't speak for Tanish". Any other use of the name could be a claim.
- */
-const saysNothingAboutMe = (sentence: string) => !/tanish/i.test(sentence.replace(/\b(?:about|ask|for|on|to) Tanish\b/gi, ""));
+/** "I can tell you about Tanish's work" and "I can't speak for Tanish" offer something or turn it down. They claim nothing. */
+const OFFERS =
+  /\b(?:(?:tell you|talk|hear|know|ask(?: me)?|questions?)(?: \w+){0,2} about|ask|question for|speak for|leave (?:it|that|this) to) (?:Tanish(?!['’\w])|(?:Tanish['’]s|their) (?:work|projects?|agents?|jobs?|skills?|experience|stories)\b)/gi;
+/** Tanish, "he" or "she", or a "they" that no plural before it in the sentence explains. */
+const MAYBE_ME = /\b(?:tanish|he|she|him|her|his|hers)\b|^(?:(?!\b(?!(?:this|does|always|perhaps|years)\b)\w{3,}s\b).)*\b(?:they|them|their|theirs)\b/i;
+
+/** Without a fact behind it, a sentence can't be about me. When in doubt it is left out. */
+const saysNothingAboutMe = (sentence: string) => !MAYBE_ME.test(sentence.replace(OFFERS, ""));
 
 /** Takes out what can't be read aloud, and keeps whole sentences up to the longest answer the voice reads. */
 function toSpeech(answer: string, mayBeSaid: (sentence: string) => boolean = () => true) {

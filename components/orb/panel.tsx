@@ -12,6 +12,7 @@ import { AskForm } from "./ask-form";
 import { Ball } from "./ball";
 import { canListen, canSpeak, hearAgain, session, setVoice } from "./live";
 import { Transcript } from "./transcript";
+import { useCover } from "./use-cover";
 import { useGuide } from "./use-guide";
 import { useMedia } from "./use-media";
 import { useRoom } from "./use-room";
@@ -50,22 +51,29 @@ export function OrbPanel({ open }: { open: boolean }) {
   const state = useSyncExternalStore(session.subscribe, session.get, session.get);
   // A small panel leaves room for what the orb has just opened.
   const aside = state.entries.findLast((entry) => entry.from === "orb")?.answer.show !== undefined;
+  const covers = phone && !aside;
   useGuide(state);
+  useCover(open && covers);
 
+  // Never modal: changing that would build the panel anew in the middle of an answer. See use-cover.ts.
   return (
-    <Dialog.Root open={open} modal={phone} onOpenChange={(next) => !next && session.close()}>
+    <Dialog.Root open={open} modal={false} onOpenChange={(next) => !next && session.close()}>
       <AnimatePresence>
         {open && (
           <Dialog.Portal key="panel" forceMount>
             {phone && (
-              <Dialog.Overlay asChild forceMount>
-                <motion.div
-                  className={cn("fixed inset-0 z-[60] transition-colors duration-300", aside ? "bg-transparent" : "bg-black/50")}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1, transition: { duration: 0.25 } }}
-                  exit={{ opacity: 0, transition: { duration: 0.2 } }}
-                />
-              </Dialog.Overlay>
+              <motion.div
+                data-orb-cover=""
+                aria-hidden="true"
+                onClick={session.close}
+                className={cn(
+                  "fixed inset-0 z-[60] touch-none transition-colors duration-300",
+                  aside ? "pointer-events-none bg-transparent" : "bg-black/50",
+                )}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1, transition: { duration: 0.25 } }}
+                exit={{ opacity: 0, transition: { duration: 0.2 } }}
+              />
             )}
             <Panel phone={phone} aside={aside} state={state} />
           </Dialog.Portal>
@@ -109,15 +117,15 @@ function Panel({ phone, aside, state }: { phone: boolean; aside: boolean; state:
       asChild
       forceMount
       aria-describedby={undefined}
-      aria-modal={phone || undefined}
+      aria-modal={(phone && !aside) || undefined}
       onOpenAutoFocus={(event) => {
         event.preventDefault();
         focusStart();
       }}
       // The corner button takes the focus back itself, without waiting for the closing motion.
       onCloseAutoFocus={(event) => event.preventDefault()}
-      // On a large screen the page stays in use next to the panel.
-      onInteractOutside={(event) => !phone && event.preventDefault()}
+      // The page stays in use next to a small panel. On a phone a tap on the cover closes a large one.
+      onInteractOutside={(event) => event.preventDefault()}
     >
       <motion.div
         ref={panel}

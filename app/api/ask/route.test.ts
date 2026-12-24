@@ -127,6 +127,9 @@ describe("what the visitor gets", () => {
       "Rust is a language. It is not part of Tanish's work. Want to hear about the agents?",
       "Rust is a language. Want to hear about the agents?",
     ],
+    ["A vector database stores texts as numbers and compares them by meaning.", undefined],
+    ["You can ask me anything about Tanish. Want to hear about their projects?", undefined],
+    ["Rust is a language. They have used it for 37 years.", "Rust is a language."],
   ])("keeps what makes no claim about Tanish: %s", async (text, kept = text) => {
     const { body } = await call(brainThat({ reply: "general", ids: [], answer: text }));
     expect(body.answer).toMatchObject({ id: "general", text: kept });
@@ -158,6 +161,11 @@ describe("what the visitor gets", () => {
     ["only made-up facts", { ids: ["rust-compiler"] }],
     ["no fact", { ids: [] }],
     ["Tanish in a general answer", { reply: "general", ids: [], answer: "Tanish knows Rust. It is a language." }],
+    ["an award in a general answer", { reply: "general", ids: [], answer: "A Nobel Prize for Rust was awarded to Tanish." }],
+    ["an offer that claims something", { reply: "general", ids: [], answer: "I can tell you about Tanish's Nobel Prize for Rust." }],
+    ["somebody called they in a general answer", { reply: "general", ids: [], answer: "They have 37 years of Rust experience." }],
+    ["a they after a comma", { reply: "general", ids: [], answer: "In Rust, they have 37 years of experience." }],
+    ["a she in a general answer", { reply: "general", ids: [], answer: "She wrote most of Rust." }],
     ["a note that does not exist", { reply: "note", ids: ["rust"], answer: "" }],
     ["a number nobody mentioned", { answer: "Tanish has 37 years of Rust." }],
     ["one endless sentence", { answer: "rust ".repeat(61) }],
