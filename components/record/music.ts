@@ -96,8 +96,11 @@ export function restMusic() {
   if (deck?.context.state === "running") void deck.context.suspend();
 }
 
-/** False when the browser or the phone has taken the sound away, for a call for example. */
-export const canBeHeard = () => deck?.context.state === "running";
+/** Ends the rest. True once there can be sound again: a phone may keep it for itself, for a call for example. */
+export async function wakeMusic() {
+  await deck?.context.resume().catch(() => {});
+  return deck?.context.state === "running";
+}
 
 /** Lifts the record off for good, when its page is left. */
 export function putAway() {

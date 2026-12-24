@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { moveBars } from "./bars";
-import { canBeHeard, fetchMusic, prepareMusic, putAway, restMusic, setNear } from "./music";
+import { fetchMusic, prepareMusic, putAway, restMusic, setNear, wakeMusic } from "./music";
 import { createTurntable, type Turntable } from "./turntable";
 
 /** The needle needs this long to come down (`.needle` in globals.css), and the music starts when it does. */
@@ -81,10 +81,11 @@ export function Record({ children, className }: { children: ReactNode; className
         if (mine === press.current) restMusic();
         return;
       }
-      await Promise.race([prepareMusic().catch(() => {}), wait(RUN_OUT_MS)]);
+      const awake = await Promise.race([wakeMusic(), wait(RUN_OUT_MS)]);
       if (mine !== press.current) return;
-      if (canBeHeard()) table.current?.setNeedle(true);
-      else stop();
+      // It may still be loading, so this waits for it like a press does.
+      if (!awake) void stop();
+      else if (!(await play(mine))) void stop("failed");
     }
     document.addEventListener("visibilitychange", onVisibility);
     return () => {
@@ -99,14 +100,20 @@ export function Record({ children, className }: { children: ReactNode; className
     setState("on");
     setStarts((n) => n + 1);
     table.current?.start();
+    if (!(await play(mine, LANDING_MS))) void stop("failed");
+  }
+
+  /** Puts the needle on as soon as there is music, and says when that takes long. False when it did not load. */
+  async function play(mine: number, landing = 0) {
     const late = setTimeout(() => mine === press.current && setState("late"), LATE_MS);
     try {
-      await Promise.all([prepareMusic(), wait(LANDING_MS)]);
-      if (mine !== press.current) return;
+      await Promise.all([prepareMusic(), wait(landing)]);
+      if (mine !== press.current) return true;
       setState("on");
       table.current?.setNeedle(true);
+      return true;
     } catch {
-      if (mine === press.current) stop("failed");
+      return mine !== press.current;
     } finally {
       clearTimeout(late);
     }
