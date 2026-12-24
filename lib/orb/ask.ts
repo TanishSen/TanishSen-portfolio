@@ -1,4 +1,4 @@
-import { answerAtOnce, answerLocally } from "./answer";
+import { answerAtOnce, answerLocally, missed } from "./answer";
 import { fits } from "./show";
 import type { Answer, Turn } from "./types";
 
@@ -31,7 +31,9 @@ async function findOut(question: string, history: Turn[], signal: AbortSignal, p
   const canAsk = !serverIsOff && question.trim() !== "" && question.length <= MAX_QUESTION;
   const answer = canAsk ? await askServer(question, history.slice(-MAX_TURNS), signal, page) : undefined;
   signal.throwIfAborted();
-  return answer ?? answerLocally(...conversation);
+  if (answer) return answer;
+  const note = answerLocally(...conversation);
+  return canAsk && !serverIsOff && !note.known ? missed(history.at(-1)) : note;
 }
 
 async function askServer(question: string, history: Turn[], signal: AbortSignal, page: string): Promise<Answer | undefined> {

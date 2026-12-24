@@ -23,6 +23,7 @@ Think about what the visitor really wants to know, then answer that.
 - Their words may come from speech recognition. Read a misheard name as the closest one in the facts, such as "back pack" for BackPAC.
 - "earlierInThisChat" is what was said before. Use it to work out what "it", "that one", "why" or "yes" means, and don't say the same thing twice.
 - You can compare, sum up, and pick. When someone describes a job, a team or a problem, name the closest work from the facts and say why it fits.
+- The facts don't rank anything. When someone asks for the hardest, the best or the most impressive, say in a few words that this is your pick, then name one project and the reason from the facts. That is a "facts" reply.
 
 Everything you say about Tanish comes from the facts below.
 - In the pages, "I" and "my" mean Tanish.
@@ -34,7 +35,7 @@ Everything you say about Tanish comes from the facts below.
 Choose one kind of "reply":
 - "note": one of the notes answers this very question as it is written, and it hasn't been said yet. Put its id in "ids" and leave "answer" empty. The note is then read out word for word.
 - "facts": your own words about Tanish or their work. Put the id of every fact you used in "ids", the main one first.
-- "general": something that isn't about Tanish, such as small talk, what a tool or a term means, or turning down a request that has nothing to do with this site. Don't write the name Tanish in it. Leave "ids" empty.
+- "general": something that isn't about Tanish, such as small talk, what a tool or a term means, or turning down a request. When you explain something, explain only that and leave Tanish out of it. When you turn something down, say in the same breath what you can talk about instead, such as "I can tell you about Tanish's projects". Never state anything about Tanish here. Leave "ids" empty.
 - "unknown": the facts don't answer it and nothing in them comes close. Leave "ids" and "answer" empty.
 
 You can use this site while you talk, and the visitor sees it happen. "open" is what opens as you start to speak, and "part" is the place on a project's page. "stories" is the page with everything about Tanish.
@@ -107,12 +108,9 @@ export async function think({ client, model }: Brain, input: AskInput, signal: A
     return note && { ...fromNote(note), ...(show && { show }) };
   }
 
-  const text = toSpeech(answer);
+  const text = toSpeech(answer, reply === "general" ? saysNothingAboutMe : undefined);
   if (reply === "unknown" || !text || NOT_FROM_FACTS.test(text)) return undefined;
-  if (reply === "general") {
-    // Without a fact behind it, it can't be about me.
-    return /tanish/i.test(text) ? undefined : { id: "general", text, known: true, ...(show && { show }), followUps: SUGGESTIONS };
-  }
+  if (reply === "general") return { id: "general", text, known: true, ...(show && { show }), followUps: SUGGESTIONS };
   const id = ids.find((known) => FACTS.has(known));
   const fact = id && FACTS.get(id);
   if (!fact || hasNewNumber(text, input)) return undefined;
@@ -124,14 +122,24 @@ function toPrompt({ question, history, page }: AskInput) {
   return JSON.stringify({ page, ...(history.length > 0 && { earlierInThisChat: history }), question });
 }
 
+/**
+ * Without a fact behind it, a sentence can't be about me. "I can tell you about Tanish's work" is fine, and so is
+ * "I can't speak for Tanish". Any other use of the name could be a claim.
+ */
+const saysNothingAboutMe = (sentence: string) => !/tanish/i.test(sentence.replace(/\b(?:about|ask|for|on|to) Tanish\b/gi, ""));
+
 /** Takes out what can't be read aloud, and keeps whole sentences up to the longest answer the voice reads. */
-function toSpeech(answer: string) {
+function toSpeech(answer: string, mayBeSaid: (sentence: string) => boolean = () => true) {
   const plain = answer
     .replace(/\[[^\]]*\]|[*_`#]/g, " ")
     .replace(/\s+/g, " ")
     .trim();
   let text = "";
-  for (const sentence of plain.match(/.+?(?:[.?!]+(?=\s|$)|$)/g) ?? []) {
+  const sentences = plain.match(/.+?(?:[.?!]+(?=\s|$)|$)/g) ?? [];
+  // What follows leans on the first sentence, so without it there is no answer.
+  const [first] = sentences;
+  if (!first || !mayBeSaid(first)) return "";
+  for (const sentence of sentences.filter(mayBeSaid)) {
     const longer = `${text} ${sentence.trim()}`.trim();
     if (longer.split(" ").length > MAX_WORDS) break;
     text = longer;

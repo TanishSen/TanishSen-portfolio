@@ -98,7 +98,13 @@ describe("what the visitor gets", () => {
   it("is the model's own words, with the page and follow-ups of the fact it used", async () => {
     const { status, body } = await call(brainThat({ ids: ["no-such-fact", "skills"] }));
     expect(status).toBe(200);
-    expect(body.answer).toEqual({ id: "skills", known: true, text: ANSWER, source: findNote("skills")?.source, followUps: expect.any(Array) });
+    expect(body.answer).toEqual({
+      id: "skills",
+      known: true,
+      text: ANSWER,
+      source: findNote("skills")?.source,
+      followUps: expect.any(Array),
+    });
     expect(body.answer.followUps).toHaveLength(2);
   });
 
@@ -114,8 +120,24 @@ describe("what the visitor gets", () => {
   });
 
   it.each([
+    ["I can't write code here. I can tell you about Tanish's projects instead.", undefined],
+    ["I can't speak for Tanish on that.", undefined],
+    ["A vector database finds things by meaning. Tanish knows Rust.", "A vector database finds things by meaning."],
+    [
+      "Rust is a language. It is not part of Tanish's work. Want to hear about the agents?",
+      "Rust is a language. Want to hear about the agents?",
+    ],
+  ])("keeps what makes no claim about Tanish: %s", async (text, kept = text) => {
+    const { body } = await call(brainThat({ reply: "general", ids: [], answer: text }));
+    expect(body.answer).toMatchObject({ id: "general", text: kept });
+  });
+
+  it.each([
     [{ open: "none", part: "flow" }, undefined],
-    [{ open: "groundwork", part: "flow" }, { href: "/work/groundwork#flow", play: "groundwork" }],
+    [
+      { open: "groundwork", part: "flow" },
+      { href: "/work/groundwork#flow", play: "groundwork" },
+    ],
     [{ open: "groundwork", part: "top" }, { href: "/work/groundwork" }],
     [{ open: "backpac", part: "studio" }, { href: "/studio?flow=backpac" }],
     [{ open: "experience", part: "hard" }, { href: "/#experience" }],
@@ -135,7 +157,7 @@ describe("what the visitor gets", () => {
   it.each<[string, Partial<Reply>]>([
     ["only made-up facts", { ids: ["rust-compiler"] }],
     ["no fact", { ids: [] }],
-    ["Tanish in a general answer", { reply: "general", ids: [], answer: "Tanish knows Rust." }],
+    ["Tanish in a general answer", { reply: "general", ids: [], answer: "Tanish knows Rust. It is a language." }],
     ["a note that does not exist", { reply: "note", ids: ["rust"], answer: "" }],
     ["a number nobody mentioned", { answer: "Tanish has 37 years of Rust." }],
     ["one endless sentence", { answer: "rust ".repeat(61) }],
@@ -259,7 +281,8 @@ describe("when something goes wrong", () => {
     const timeout = vi.spyOn(AbortSignal, "timeout").mockImplementation(() => realTimeout(10));
     const claude = brainThat({});
     claude.service.mockImplementation(
-      (_, init) => new Promise((_, reject) => init?.signal?.addEventListener("abort", () => reject(new DOMException("Aborted", "AbortError")))),
+      (_, init) =>
+        new Promise((_, reject) => init?.signal?.addEventListener("abort", () => reject(new DOMException("Aborted", "AbortError")))),
     );
     expect((await call(claude)).status).toBe(502);
     expect(timeout).toHaveBeenCalledWith(8_000);

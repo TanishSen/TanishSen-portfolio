@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { SAY } from "./answer";
 import type { Answer } from "./types";
 
 const UNKNOWN = "does Tanish know Rust?";
@@ -53,7 +54,7 @@ describe("ask", () => {
 
   it("stops asking once the server says it is off", async () => {
     serverSays({ answer: null });
-    await expect(ask(UNKNOWN, [], live())).resolves.toMatchObject({ id: "unknown", known: false });
+    await expect(ask(UNKNOWN, [], live())).resolves.toMatchObject({ id: "unknown", known: false, text: SAY.unknown });
     await ask(UNKNOWN, [], live());
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
@@ -66,15 +67,23 @@ describe("ask", () => {
     ["a wrong shape", () => serverSays({ answer: { text: 5 } })],
   ])("falls back to the local answer after %s, and tries again next time", async (_, prepare) => {
     prepare();
-    await expect(ask(UNKNOWN, [], live())).resolves.toMatchObject({ id: "unknown", known: false });
-    await ask(UNKNOWN, [], live());
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    const first = await ask(UNKNOWN, [], live());
+    // It may well be in the facts, so it doesn't say that it isn't.
+    expect(first).toMatchObject({ id: "unknown", known: false, text: SAY.missed });
+    expect(first.ends).toBeUndefined();
+    await expect(ask(UNKNOWN, [{ question: UNKNOWN, answer: SAY.missed }], live())).resolves.toMatchObject({
+      text: SAY.missed,
+      ends: true,
+    });
+    await expect(ask("so what is this Groundwork thing about", [], live())).resolves.toMatchObject({ id: "groundwork", known: true });
+    expect(fetchMock).toHaveBeenCalledTimes(3);
   });
 
   /** A server that never answers, but does stop when told to. */
   const hang = () =>
     fetchMock.mockImplementation(
-      (_, init) => new Promise((_, reject) => init?.signal?.addEventListener("abort", () => reject(new DOMException("Aborted", "AbortError")))),
+      (_, init) =>
+        new Promise((_, reject) => init?.signal?.addEventListener("abort", () => reject(new DOMException("Aborted", "AbortError")))),
     );
 
   it("gives up on a slow server after ten seconds", async () => {

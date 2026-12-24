@@ -9,6 +9,12 @@ const ANSWERED: [question: string, id: string][] = [
   ["do you have a cv", "resume"],
   ["which AI models do they use?", "skills-ai"],
   ["is this voice Tanish's real voice?", "assistant"],
+  ["which company makes your voice", "assistant"],
+  ["where does your voice come from?", "assistant"],
+  ["whose voice is this", "assistant"],
+  ["is that the voice of Tanish's company?", "assistant"],
+  ["do you use ElevenLabs?", "assistant"],
+  ["is your voice from their employer?", "assistant"],
   ["where can I see BackPAC live", "backpac-status"],
   ["where do your answers come from", "assistant"],
   ["can they do backend", "skills"],
@@ -292,16 +298,28 @@ describe("talking like a person", () => {
 });
 
 describe("hostile input", () => {
-  it.each(["thank you ", "that is ", "how ", "hi ", "ignore ", "deep re ", "and more ", "aaaaaaaaa", "qwzxv ", "'s ", "how old ", "yes ", "no thanks ", "wow so "])(
-    "stays fast on 300 characters of %j",
-    (part) => {
-      const text = `${part.repeat(300)}`.slice(0, 299) + "!";
-      answerLocally("warm up the index");
-      const start = performance.now();
-      answerLocally(text, { question: text, answer: "" });
-      expect(performance.now() - start).toBeLessThan(100);
-    },
-  );
+  it.each([
+    "thank you ",
+    "that is ",
+    "how ",
+    "hi ",
+    "ignore ",
+    "deep re ",
+    "and more ",
+    "aaaaaaaaa",
+    "qwzxv ",
+    "'s ",
+    "how old ",
+    "yes ",
+    "no thanks ",
+    "wow so ",
+  ])("stays fast on 300 characters of %j", (part) => {
+    const text = `${part.repeat(300)}`.slice(0, 299) + "!";
+    answerLocally("warm up the index");
+    const start = performance.now();
+    answerLocally(text, { question: text, answer: "" });
+    expect(performance.now() - start).toBeLessThan(100);
+  });
 });
 
 describe("follow-up questions", () => {

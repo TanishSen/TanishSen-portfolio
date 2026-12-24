@@ -32,6 +32,7 @@ export const SAY = {
   back: "Back to where you were.",
   unknown: "That isn't in my notes, so I won't guess. You can ask Tanish by email, at contact at tanishsen dot com.",
   unknownAgain: "I don't have that one either. I know about Tanish's projects, agents, jobs and skills, so try one of those.",
+  missed: "I couldn't get to that one just now. Please ask me again in a moment.",
 } as const;
 
 const CONTACT = { label: "Contact", href: "/#contact" };
@@ -56,6 +57,16 @@ export function notInMyNotes(last?: Turn): Answer {
     followUps: SUGGESTIONS,
   };
 }
+
+/** For when Claude could not be reached. The answer may well exist, so it doesn't say that it's missing. */
+export const missed = (last?: Turn): Answer => ({
+  id: "unknown",
+  text: SAY.missed,
+  known: false,
+  ...(last?.answer === SAY.missed && { ends: true }),
+  source: CONTACT,
+  followUps: SUGGESTIONS,
+});
 
 export function fromNote(note: Note): Answer {
   const show = showNote(note);
@@ -99,6 +110,12 @@ const NO =
 const NICE_VOICE =
   /^(?:(?:wow|oh|haha|and)\s+)*(?:(?:you|your voice|the voice) (?:sounds?|is) (?:(?:so|really|very|pretty|quite)\s+)*(?:good|great|nice|amazing|natural|beautiful|lovely|real|human|cool|awesome)|(?:i )?(?:really )?(?:like|love) (?:your|the|this) voice|(?:nice|great|cool|lovely|beautiful|awesome) voice)$/;
 
+/** Where the voice comes from. The written note says all there is to say, so this never reaches the search or a model. */
+const MY_VOICE =
+  /\b(?:your|this|that|the orbs?) voice\b(?! (?:agents?|apps?|projects?|work|demo))|\b(?:is|was) (?:this|that|it) (?:the |an? )?voice (?:of|from)\b|\bwhat voice (?:is|are)\b|\bwhose voice\b|\b(?:do|are) you (?:use|using|made with|powered by|from) (?:eleven ?labs|(?:a )?(?:tts|text to speech|voice clone))\b|\bis (?:this|that|it) eleven ?labs\b/;
+const WHERE_FROM =
+  /\b(?:who|whose|which|what|where|how|is|are|do|made|makes?|from|company|provider|model|generated|cloned?|real|recorded)\b/;
+
 /** True when a text is made of these phrases and nothing else. */
 const isOnly = (text: string, phrases: RegExp) => text !== "" && text.replace(phrases, "").trim() === "";
 
@@ -114,6 +131,8 @@ function smallTalk(question: string, last?: Turn): Answer | undefined {
   if (NO.test(text)) return { ...reply("done", SAY.done), ends: true };
   if (isOnly(text, THANKS)) return reply("thanks", SAY.thanks);
   if (NICE_VOICE.test(text)) return reply("thanks", SAY.kind);
+  const aboutMe = MY_VOICE.test(text) && WHERE_FROM.test(text) && findNote("assistant");
+  if (aboutMe) return fromNote(aboutMe);
   if (isOnly(text, GOODBYE)) return { ...reply("goodbye", SAY.goodbye, CONTACT), ends: true };
   if (RULES.test(text)) return reply("rules", SAY.rules);
   if (PHONE.test(text)) return reply("private", SAY.noPhone, CONTACT);
