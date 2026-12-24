@@ -42,12 +42,16 @@ function visit(site) {
   return {
     socket,
     say: (message) => socket.send(JSON.stringify(message)),
-    // The first message that fits, whether or not it has come yet.
-    hears: (fits) =>
+    // The first message that fits, whether or not it has come yet. With `from`, only
+    // the ones after that many count.
+    get count() {
+      return heard.length;
+    },
+    hears: (fits, from = 0) =>
       new Promise((done, failed) => {
         const late = setTimeout(() => failed(new Error(`never heard ${fits}`)), 15_000);
         const look = () => {
-          const found = heard.find(fits);
+          const found = heard.slice(from).find(fits);
           if (!found) return;
           clearTimeout(late);
           waiting.delete(look);
@@ -64,10 +68,13 @@ after(async () => {
   await new Promise((done) => setTimeout(done, 600));
   await Promise.all(sites.flatMap((site) => site.late));
   const redis = new Redis(url);
-  const keys = await redis.keys(`orrery:${process.env.VERCEL_ENV}:*`);
-  if (keys.length) await redis.del(keys);
-  redis.disconnect();
-  setTimeout(() => process.exit(), 100); // the copies keep their own lines to the database
+  try {
+    const keys = await redis.keys(`orrery:${process.env.VERCEL_ENV}:*`);
+    if (keys.length) await redis.del(keys);
+  } finally {
+    redis.disconnect();
+    setTimeout(() => process.exit(), 100); // the copies keep their own lines to the database
+  }
 });
 
 test("without a database there is no live play", () => assert.equal(closed.status, 503));
@@ -111,8 +118,17 @@ test("a score sent by hand does nothing", async () => {
   await cheat.hears((m) => m.t === "joined");
   cheat.say({ t: "start", game: game.id, wide: true, start: -1 });
   cheat.say({ t: "over", game: game.id, score: 9999 });
+  // Faster than the comet can fly, so it isn't looked at yet.
   cheat.say({ t: "fly", game: game.id, from: 0, releases: [100, 200], step: 90_000 });
-  assert.match((await cheat.hears((m) => m.t === "void")).reason, /faster than the comet/);
-  const { top } = await cheat.hears((m) => m.t === "live" && m.top.some((p) => p.name === "Cheat"));
-  assert.equal(top.find((p) => p.name === "Cheat").score, 0);
+  assert.ok((await cheat.hears((m) => m.t === "wait")).ms > 600_000);
+  // Letting go before the start is no trip at all.
+  const from = cheat.count;
+  cheat.say({ t: "fly", game: game.id, from: 0, releases: [5, 4], step: 6 });
+  assert.match((await cheat.hears((m) => m.t === "void", from)).reason, /could not be checked/);
+  await cheat.hears((m) => m.t === "live" && m.top.some((p) => p.name === "Cheat")); // it has been written down
+  await new Promise((done) => setTimeout(done, 700)); // and so has the end of the trip
+  const later = visit(sites[1]); // what somebody who comes now is told
+  const { live, board } = await later.hears((m) => m.t === "welcome");
+  assert.equal(live.top.find((p) => p.name === "Cheat").score, 0);
+  assert.ok(!board.some((p) => p.name === "Cheat"));
 });
