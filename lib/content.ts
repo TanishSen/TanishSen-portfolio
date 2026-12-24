@@ -19,7 +19,7 @@ export interface Project {
   code?: string;
 }
 
-/** Newest first. */
+/** Newest first. The points say what the work was and how it was built, never a client's or a project's name. */
 export const jobs: Job[] = [
   {
     period: "JAN 2026 - PRESENT",
@@ -27,12 +27,15 @@ export const jobs: Job[] = [
     kind: "Full time",
     company: "Rezolve Ai",
     points: [
+      "Main contributor to the front end of a platform where teams build voice AI agents by describing them. Built its visual flow editor, live test calls, and the studios for voices, avatars and knowledge, with React, TypeScript, React Flow and LiveKit.",
+      "Worked on the same platform's agent runtime and APIs in Python, with LangGraph, Pipecat and FastAPI. Added checkout by voice on phone calls, live store catalogues, and saves that can't overwrite a newer edit.",
       "Built a deep research agent on my own with LangGraph, LangChain and Deep Agents. Parallel researchers read the sources, and each cited claim is checked against its source.",
-      "Main developer of the React app for a Luxottica eyewear demo (Vision Express, Ray-Ban), with booking by voice, live camera try-on and a stylist chat. Also joined its booking and stylist agents on one live call and tuned their prompts.",
-      "Main contributor to the front ends of a platform for building voice agents, with a visual flow editor, and of an audit console with a live 3D ledger in Three.js.",
-      "Built Next.js front ends for a virtual try-on app and a hotel voice concierge, with live voice over LiveKit.",
+      "Built the web app for a retailer's AI try-on that opens from a chat link. Shoppers use their own photo to see whole outfits on themselves, then pay and track the order. Made with Next.js, TypeScript, TanStack Query and Zustand, on a Django API.",
+      "Main front-end developer of a hotel's voice concierge in React. Guests talk to an avatar to pick rooms, food, cabs and trains, while cards and a cart update live. It runs on LiveKit, with LangGraph and Pipecat agents behind it.",
+      "Main developer of an eyewear shopping app with booking by voice, a stylist chat, and live camera try-on in Three.js and MediaPipe. Also built much of its FastAPI back end and joined its agents on one live call.",
+      "Main contributor to the front end of an audit console for agent activity, with a 3D ledger in Three.js.",
     ],
-    tags: ["LangGraph", "LangChain", "Deep Agents", "React", "Next.js", "FastAPI", "LiveKit", "Three.js"],
+    tags: ["LangGraph", "LangChain", "Deep Agents", "Pipecat", "LiveKit", "FastAPI", "React", "Next.js", "TypeScript", "Three.js"],
   },
   {
     period: "AUG 2025 - DEC 2025",

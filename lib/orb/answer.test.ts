@@ -76,7 +76,7 @@ const ANSWERED: [question: string, id: string][] = [
   ["what was carbon crunch", "carbon-crunch"],
   ["did you do any freelance work", "freelance"],
   ["has tanish worked on voice agents", "voice-work"],
-  ["tell me about the ray ban demo", "voice-work"],
+  ["tell me about the eyewear app", "voice-work"],
   // Site
   ["what does Tanish build", "agents"],
   ["what ai agents have you made", "agents"],

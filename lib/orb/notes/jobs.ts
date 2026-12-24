@@ -30,19 +30,19 @@ export const jobNotes: Note[] = [
   {
     id: "rezolve",
     question: "What does Tanish do at Rezolve AI?",
-    asks: ["rezolve", "job at rezolve", "how long has tanish been at rezolve", "tanish at rezolve", "when did tanish join rezolve", "rezolve projects", "audit console", "ledger", "3d ledger", "concierge", "hotel project", "hotel voice concierge", "virtual try on app", "what has tanish built at rezolve"],
+    asks: ["rezolve", "job at rezolve", "how long has tanish been at rezolve", "tanish at rezolve", "when did tanish join rezolve", "rezolve projects", "audit console", "ledger", "3d ledger", "concierge", "hotel project", "hotel voice concierge", "virtual try on app", "outfit try on", "what has tanish built at rezolve"],
     about: "rezolve",
-    text: "Tanish joined Rezolve AI in January 2026. They built its deep research agent alone, and they are a main contributor to the front ends of a platform for building voice agents and of an audit console with a live 3D ledger.",
+    text: "Tanish joined Rezolve AI in January 2026. They are a main contributor to the front end of a platform for building voice agents, and built a deep research agent alone. They also built apps for virtual try-on, eyewear shopping and a hotel's voice concierge.",
     source: EXPERIENCE,
     next: ["voice-work", "deep-research"],
   },
   {
     id: "voice-work",
     question: "Which voice agents has Tanish worked on?",
-    asks: ["voice agents", "voice ai", "voice work", "luxottica", "ray ban", "vision express", "eyewear", "eyewear demo", "glasses try on", "booking by voice", "stylist chat", "speech projects", "voice agent platform", "flow editor at rezolve"],
-    text: "At Rezolve AI, Tanish was the main developer of the React app for a Luxottica eyewear demo, with booking by voice, camera try-on and a stylist chat. In their own time they built BackPAC, a travel planner you talk to.",
+    asks: ["voice agents", "voice ai", "voice work", "eyewear", "eyewear app", "glasses try on", "booking by voice", "stylist chat", "speech projects", "voice agent platform", "flow editor at rezolve"],
+    text: "At Rezolve AI, Tanish works on a platform for building voice agents, from the flow editor to checkout by voice. They also built a hotel concierge guests talk to, and an eyewear app with booking by voice. The tools are LangGraph, Pipecat and LiveKit.",
     source: EXPERIENCE,
-    next: ["backpac", "skills-ai"],
+    next: ["rezolve", "skills-ai"],
   },
   {
     id: "scenecoding",
@@ -51,7 +51,7 @@ export const jobNotes: Note[] = [
     about: "scenecoding",
     text: "Tanish was a full stack developer at SceneCoding from August to December 2025. They built applications with React, Nest JS and Postgres, and worked directly with clients on what they needed.",
     source: EXPERIENCE,
-    next: ["celebal", "carsgoo"],
+    next: ["celebal", "experience"],
   },
   {
     id: "celebal",

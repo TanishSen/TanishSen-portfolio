@@ -1,8 +1,10 @@
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { jobs } from "@/lib/content";
 import { allProjects } from "@/lib/work/projects";
 import { answerLocally, GREETING, SUGGESTIONS } from "../answer";
 import { findNote, NOTES } from "./index";
+import { jobNotes } from "./jobs";
 import { keywords } from "./words";
 
 const homeSections = new Set([...readFileSync("app/page.tsx", "utf8").matchAll(/<section id="([\w-]+)"/g)].map((m) => m[1]));
@@ -65,6 +67,15 @@ describe("the notes", () => {
 
   it.each([...new Set(NOTES.map((n) => n.source.href))])("links to a page that exists: %s", (href) => {
     expect(pageExists(href)).toBe(true);
+  });
+});
+
+describe("the work experience", () => {
+  // The deep research agent is work, and its title only says what it is.
+  const names = allProjects.filter((p) => p.slug !== "deep-research").map((p) => p.title.toLowerCase());
+
+  it.each([...jobs.flatMap((j) => j.points), ...jobNotes.map((n) => n.text)])("names no project: %s", (text) => {
+    expect(names.filter((name) => text.toLowerCase().includes(name))).toEqual([]);
   });
 });
 
