@@ -37,7 +37,7 @@ Open http://localhost:3000.
 |---|---|
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript, no output |
-| `npm test` | Vitest, then the scoreboard tests, which need a Redis |
+| `npm test` | Vitest, then the live play tests, which need a Redis |
 | `npm run build` | Production build |
 
 CI runs lint, typecheck, tests and build on every pull request and on every push to `main` and `dev`.
@@ -69,24 +69,29 @@ Without any keys the orb answers from my notes, in the browser. With `ANTHROPIC_
 and answers from the same facts, and the notes take over when it fails. With an ElevenLabs key and voice it speaks with a
 recorded voice. [`docs/orb.md`](docs/orb.md) has both. Set a spending limit on each key.
 
-## Orrery and its top players
+## Orrery and live play
 
 [Orrery](https://github.com/TanishSen/orrery) is a small game served at `/orrery`. The version is pinned in
 `package.json` and copied into `public/orrery` before each build.
 
-Its scoreboard is `app/api/orrery/scores`. The game sends the moments the player let go, and the server flies
-the same game again to work out the score. Best scores are kept in an [Upstash Redis](https://upstash.com)
-database: connect one to the project in Vercel, under Storage, and redeploy. Until then the game keeps scores
-on each player's device.
+Players see each other and today's best scores as they happen. Browsers connect by WebSocket to
+`app/api/orrery/live`, which runs the game's own server in a Vercel function. Players and scores are kept in an
+[Upstash Redis](https://upstash.com) database: connect one to the project in Vercel, under Storage, in the same region
+as the functions, and redeploy. That sets `REDIS_URL` or `KV_URL`. Until then the game says it is offline and keeps
+scores on each player's device.
 
-`npm run test:orrery` checks all this against a Redis on port 6379, or on `REDIS_PORT`.
+- WebSockets need Fluid compute, which `vercel.json` turns on. A function runs for five minutes at most, so browsers
+  move to a new connection just before that, in the middle of a game if need be.
+- A connection counts towards the plan's memory hours for as long as it is open, even a quiet one. Browsers hang up
+  when the tab is hidden for 30 seconds or nobody touches it for ten minutes.
+- `next dev` can't open WebSockets. To work on live play, run `npm start` in the game's own repository.
 
-To take a name off the board for good, run these in the database's console, with the name in small letters:
+`npm run test:orrery` plays through the real function against a Redis on port 6379, or on `REDIS_PORT`.
+
+To take a name off the boards for good, so that nobody can use it again:
 
 ```
-HSET orrery:owners "the name" removed
-ZREM orrery:scores "the name"
-HDEL orrery:players "the name"
+REDIS_URL=... node node_modules/orrery/server/remove.js "the name"
 ```
 
 ## Spotify card (optional)
