@@ -6,6 +6,8 @@ const nextConfig = {
   poweredByHeader: false,
   // Takes only the parts of Radix a page uses. Without it every page loads all of them.
   experimental: { optimizePackageImports: ["radix-ui"] },
+  // Live play in Orrery uses these. They look for optional parts of their own at run time.
+  serverExternalPackages: ["ws", "ioredis"],
   images: {
     // Album covers from the Spotify "now playing" card.
     remotePatterns: [{ protocol: "https", hostname: "i.scdn.co" }],

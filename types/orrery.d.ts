@@ -1,10 +1,22 @@
-// The parts of the Orrery game (github.com/TanishSen/orrery) the scoreboard uses.
-declare module "orrery/src/replay.js" {
-  export function replay(run: unknown): { score: number; planets: number } | null;
+// The parts of the Orrery game (github.com/TanishSen/orrery) that live play uses.
+declare module "orrery/server/live.js" {
+  import type { WebSocket } from "ws";
+  import type { Store } from "orrery/server/redis.js";
+
+  export interface Live {
+    accept(socket: WebSocket, from: { address: string; keepAlive: (work: Promise<unknown>) => void }): void;
+    readonly size: number;
+    close(): Promise<void>;
+  }
+  export const LARGEST: number;
+  export function createLive(options: { store: Store; times?: { turn?: number } }): Live;
 }
 
-declare module "orrery/src/names.js" {
-  export function tidyName(name: unknown): string;
-  export function nameId(name: unknown): string;
-  export function nameProblem(name: unknown): string;
+declare module "orrery/server/redis.js" {
+  import type { Redis } from "ioredis";
+
+  export interface Store {
+    close(): Promise<void>;
+  }
+  export function createRedisStore(options: { redis: Redis; space: string }): Store;
 }

@@ -10,13 +10,13 @@ for (const name of ["index.html", "src", "css", "fonts", "assets"]) {
   cpSync(new URL(name, from), new URL(name, to), { recursive: true });
 }
 
-// The page is at /orrery with no slash after it, so its links need a base. It also
-// needs to know where the scoreboard is: app/api/orrery/scores.
+// The page is at /orrery with no slash after it, so its links need a base. With a
+// database it is also told where live play is: app/api/orrery/live. Without one it
+// says it is offline, and keeps scores on the player's device.
+const { REDIS_URL, KV_URL } = process.env;
+const live = REDIS_URL || KV_URL ? '\n    <meta name="live" content="/api/orrery/live" />' : "";
 const page = new URL("index.html", to);
 const html = readFileSync(page, "utf8");
-const ready = html.replace(
-  '<meta charset="utf-8" />',
-  '$&\n    <base href="/orrery/" />\n    <meta name="scores" content="/api/orrery/scores" />',
-);
+const ready = html.replace('<meta charset="utf-8" />', `$&\n    <base href="/orrery/" />${live}`);
 if (ready === html) throw new Error("Could not set up Orrery's page");
 writeFileSync(page, ready);
