@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
 import { STEP, createGame, release, shouldRelease, step } from "orrery/src/engine.js";
+import { replay } from "orrery/src/replay.js";
 import { startRedis } from "./redis.mjs";
 
 const redis = await startRedis();
@@ -43,6 +44,17 @@ test("players are ranked by their best score", async () => {
   assert.deepEqual(worse.body.you, { name: "Asha", score: higher.score, rank: 1 });
 });
 
+test("two scores sent at once keep the better one, with its own planets", async () => {
+  const [good, poor] = [fly(8, 12), fly(9, 3)];
+  for (const runs of [[good, poor], [poor, good]]) {
+    const name = `Twice ${runs[0].score}`;
+    await Promise.all(runs.map(({ run }) => save({ name, key: key("a"), run })));
+    const { body } = await readBoard();
+    const { score, planets } = body.players.find((p) => p.name === name);
+    assert.deepEqual([score, planets], [good.score, replay(good.run).planets]);
+  }
+});
+
 test("a name belongs to whoever used it first", async () => {
   const { status, body } = await save({ name: "asha", key: key("c"), run: fly(3, 20).run });
   assert.equal(status, 409);
@@ -75,7 +87,7 @@ test("only ten are shown, and a player outside them is told where they stand", a
   const { body } = await readBoard("123");
   assert.equal(body.players.length, 10);
   assert.equal(body.you.name, "123");
-  assert.equal(body.you.rank, 13);
+  assert.equal(body.you.rank, 15);
 });
 
 test("too many scores from one place have to wait", async () => {

@@ -12,15 +12,16 @@ export async function startRedis() {
     expire: () => 1,
     hsetnx: (key, field, value) => (map(key).has(field) ? 0 : (map(key).set(field, value), 1)),
     hget: (key, field) => map(key).get(field) ?? null,
-    hset: (key, field, value) => (map(key).set(field, value), 1),
     hmget: (key, ...fields) => fields.map((field) => map(key).get(field) ?? null),
     zscore: (key, member) => (map(key).has(member) ? String(map(key).get(member)) : null),
     zrevrank: (key, member) => (map(key).has(member) ? ranked(key).findIndex(([m]) => m === member) : null),
     zrange: (key, from, to) => ranked(key).slice(Number(from), Number(to) + 1).flatMap(([m, s]) => [m, String(s)]),
-    zadd: (key, _gt, score, member) => {
-      const best = map(key).get(member);
-      if (best === undefined || Number(score) > best) map(key).set(member, Number(score));
-      return best === undefined ? 1 : 0;
+    // The one script the scoreboard runs: keep a score only if it is better.
+    eval: (_script, _keys, scores, players, id, score, ranked, player) => {
+      if (Math.floor(map(scores).get(id) ?? -1) >= Number(score)) return 0;
+      map(scores).set(id, Number(ranked));
+      map(players).set(id, player);
+      return 1;
     },
   };
 

@@ -28,12 +28,21 @@ let redis: Redis | null | undefined;
 // Null until a database is connected. The game then keeps scores on the device.
 function database() {
   if (redis !== undefined) return redis;
-  const url = process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL;
-  const token = process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN;
+  const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
+  const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
   // Left to itself the client would turn a player called "123" into a number.
   redis = url && token ? new Redis({ url, token, automaticDeserialization: false }) : null;
   return redis;
 }
+
+// Keeps a score and the player's details in one step, and only when the score is
+// better, so two sent at once can't leave one run's score with another's planets.
+const KEEP_BEST = `
+local best = redis.call("ZSCORE", KEYS[1], ARGV[1])
+if best and math.floor(tonumber(best)) >= tonumber(ARGV[2]) then return 0 end
+redis.call("ZADD", KEYS[1], ARGV[3], ARGV[1])
+redis.call("HSET", KEYS[2], ARGV[1], ARGV[4])
+return 1`;
 
 const hash = (text: string) => createHash("sha256").update(text).digest("hex");
 const refuse = (status: number, error: string): Answer => ({ status, body: { error } });
@@ -94,10 +103,7 @@ export async function saveScore(sent: unknown, address: string): Promise<Answer>
   const [, held] = await db.pipeline().hsetnx(OWNERS, id, owner).hget(OWNERS, id).exec<[number, string]>();
   if (held !== owner) return refuse(409, "Somebody else has that name. Pick another.");
 
-  const best = await db.zscore(SCORES, id);
-  if (best === null || flight.score > Math.floor(Number(best))) {
-    const player = JSON.stringify({ name: tidyName(name), planets: flight.planets });
-    await db.pipeline().zadd(SCORES, { gt: true }, { score: ranked(flight.score), member: id }).hset(PLAYERS, { [id]: player }).exec();
-  }
+  const player = JSON.stringify({ name: tidyName(name), planets: flight.planets });
+  await db.eval(KEEP_BEST, [SCORES, PLAYERS], [id, flight.score, ranked(flight.score), player]);
   return readBoard(tidyName(name));
 }
