@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GREETING, SAY } from "@/lib/orb/answer";
 import { NOTES } from "@/lib/orb/notes";
-import { record, VoiceError } from "./elevenlabs";
+import { record, tuningFrom, VoiceError } from "./elevenlabs";
 import { createHandler, type Recorder } from "./handler";
 import { passFor } from "./pass";
 import { GET } from "./route";
@@ -112,6 +112,18 @@ describe("the recording", () => {
     expect(String(url)).not.toContain(SECRET);
     expect(init?.headers).toMatchObject({ "xi-api-key": SECRET });
     expect(JSON.parse(String(init?.body))).toEqual({ text: "Hello there.", model_id: "test-model" });
+  });
+
+  it("passes the tuning on, and only the numbers that are set", async () => {
+    const tuning = tuningFrom({
+      ELEVENLABS_SPEED: "1.1",
+      ELEVENLABS_STABILITY: "",
+      ELEVENLABS_STYLE: "loud",
+      ELEVENLABS_SIMILARITY_BOOST: "0",
+    });
+    answer({ audio_base64: "bXAz", alignment: null });
+    await record("Hello there.", { ...VOICE, tuning });
+    expect(JSON.parse(String(vi.mocked(fetch).mock.calls[0][1]?.body)).voice_settings).toEqual({ speed: 1.1, similarity_boost: 0 });
   });
 
   it("turns the times of letters into the times of words", async () => {

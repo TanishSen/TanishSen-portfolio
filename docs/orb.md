@@ -26,8 +26,9 @@ visitor says nothing, says goodbye, types, or presses the orb, and after two que
 ## Turn on the recorded voice
 
 Set `ELEVENLABS_API_KEY` and `ELEVENLABS_VOICE_ID`, then deploy again. `ELEVENLABS_MODEL` is optional and is
-`eleven_v3` when it is not set. Without the first two, `GET /api/voice` answers `{"line": null}` and the orb speaks
-with the browser's own voice, as it also does for a line that fails or takes longer than five seconds.
+`eleven_v3` when it is not set. `ELEVENLABS_SPEED`, `_STABILITY`, `_SIMILARITY_BOOST` and `_STYLE` tune the voice,
+and it keeps its own setting for each one that is empty. Without the first two, `GET /api/voice` answers `{"line": null}` and the orb speaks
+with the browser's own voice, as it also does for a line that fails or takes longer than eight seconds.
 
 - Keep both values out of git. In Vercel, add them as sensitive variables. Only the server reads them, and the
   route never sends or logs them.
@@ -35,7 +36,7 @@ with the browser's own voice, as it also does for a line that fails or takes lon
 - The route reads out the written lines in `lib/orb/lines.ts` and answers of the agent that carry a pass. It refuses
   any other text, so nobody can use it to make speech on your bill.
 - Each line is recorded the first time somebody hears it and then kept in Next's data cache, also after a new
-  deployment. A new text, voice or model makes a new recording. All lines together are about 12,000 characters.
+  deployment. A new text, voice, model or tuning makes a new recording. All lines together are about 12,000 characters.
 
 The recording comes with the time of every word, which is what the mouth and the caption follow.
 

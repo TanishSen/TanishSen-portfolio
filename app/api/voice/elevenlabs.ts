@@ -9,6 +9,24 @@ export interface Voice {
   key: string;
   id: string;
   model: string;
+  tuning?: Tuning;
+}
+
+/** How the voice speaks. What is left out keeps the voice's own setting. */
+export interface Tuning {
+  speed?: number;
+  stability?: number;
+  similarity_boost?: number;
+  style?: number;
+}
+
+/** Reads the tuning from the server settings. Anything that is not a number is left out. */
+export function tuningFrom(env: Record<string, string | undefined>): Tuning {
+  const read = (name: string) => {
+    const value = env[`ELEVENLABS_${name}`]?.trim();
+    return value && Number.isFinite(Number(value)) ? Number(value) : undefined;
+  };
+  return { speed: read("SPEED"), stability: read("STABILITY"), similarity_boost: read("SIMILARITY_BOOST"), style: read("STYLE") };
 }
 
 export class VoiceError extends Error {
@@ -33,12 +51,12 @@ const replySchema = z.object({
     .nullish(),
 });
 
-export async function record(text: string, { key, id, model }: Voice): Promise<Line> {
+export async function record(text: string, { key, id, model, tuning = {} }: Voice): Promise<Line> {
   const url = `https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(id)}/with-timestamps?output_format=mp3_44100_96`;
   const response = await fetch(url, {
     method: "POST",
     headers: { "xi-api-key": key, "Content-Type": "application/json" },
-    body: JSON.stringify({ text, model_id: model }),
+    body: JSON.stringify({ text, model_id: model, ...(Object.values(tuning).some((n) => n !== undefined) && { voice_settings: tuning }) }),
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
   if (!response.ok) throw new VoiceError(response.status);

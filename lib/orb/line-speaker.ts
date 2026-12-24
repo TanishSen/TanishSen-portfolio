@@ -2,8 +2,8 @@ import type { Line } from "./line";
 import { pauseAfter, wordTime } from "./mouth";
 import type { SpeechHandlers, Speaker } from "./speech";
 
-/** How long a visitor looks at a silent answer before the browser's own voice takes over. */
-const LONGEST_WAIT_MS = 5000;
+/** How long an answer may stay silent before the browser's own voice takes over. A line nobody has heard yet needs a few seconds. */
+const LONGEST_WAIT_MS = 8000;
 const SLOWEST = 2.5;
 const FASTEST = 0.4;
 
