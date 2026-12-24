@@ -120,6 +120,18 @@
     }
   }
 
+  /* The heart curve on a story page. */
+  @media (prefers-reduced-motion: no-preference) {
+    .trace {
+      stroke-dasharray: 1;
+      animation: trace 2600ms 500ms var(--ease-in-out) backwards;
+    }
+  }
+  @keyframes trace {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
   @keyframes rise {
     from {
       transform: translateY(105%);

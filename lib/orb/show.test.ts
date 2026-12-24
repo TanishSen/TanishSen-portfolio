@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
+import { stories } from "@/lib/stories";
 import { agentProjects } from "@/lib/work/agent-projects";
 import { allProjects } from "@/lib/work/projects";
 import { answerAtOnce, answerLocally, SAY } from "./answer";
-import { fits, IN_STUDIO, PROJECT_SLUGS } from "./show";
+import { fits, IN_STUDIO, PROJECT_SLUGS, STORY_SLUGS } from "./show";
 
 const opens = (question: string, page = "/", last?: string) =>
   answerAtOnce(question, last === undefined ? undefined : { question: last, answer: answerLocally(last).text }, [], page)?.show;
@@ -11,6 +12,7 @@ const flow = (slug: string) => ({ href: `/work/${slug}#flow`, play: slug });
 
 it("knows every project and which ones the studio holds", () => {
   expect([...PROJECT_SLUGS].sort()).toEqual(allProjects.map((p) => p.slug).sort());
+  expect([...STORY_SLUGS].sort()).toEqual(stories.map((s) => s.slug).sort());
   expect(IN_STUDIO).toEqual(agentProjects.map((p) => p.slug));
 });
 
@@ -32,6 +34,11 @@ describe("asking to see something opens it at once", () => {
     ["go to the contact section", { href: "/#contact" }],
     ["show me the projects", { href: "/#projects" }],
     ["show me this project", { href: "/work" }],
+    ["show me the hackathon stories", { href: "/stories" }],
+    ["show me everything about Tanish", { href: "/stories" }],
+    ["open the cardio gram story", { href: "/stories/cardiogram" }],
+    ["show me how Cardiogram works", { href: "/stories/cardiogram#how" }],
+    ["show me the hard part of Cardiogram", { href: "/stories/cardiogram#hard" }],
     ["go back to the home page", { href: "/" }],
     ["go back", { href: "back" }],
   ])("%s", (question, show) => expect(opens(question)).toEqual(show));

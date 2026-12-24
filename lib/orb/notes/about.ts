@@ -71,10 +71,10 @@ export const aboutNotes: Note[] = [
   {
     id: "hardware",
     question: "Has Tanish worked with hardware?",
-    asks: ["hardware", "iot", "electronics", "embedded", "arduino", "esp32", "bluetooth", "sensors", "wearable", "cardiogram", "ecg heart monitor", "camera recorder", "computer vision", "yolo", "object detection"],
+    asks: ["hardware", "iot", "electronics", "embedded", "arduino", "esp32", "bluetooth", "sensors", "wearable", "camera recorder", "computer vision", "yolo", "object detection"],
     text: "Yes, a few times. SafeNest reads Bluetooth bands, and Cardiogram is a wearable heart monitor. They also made a recorder for a small camera board, with a script that finds objects in the pictures.",
     source: { label: "GitHub", href: GITHUB_URL },
-    next: ["safenest", "achievements"],
+    next: ["cardiogram", "safenest"],
   },
   {
     id: "education",
@@ -87,10 +87,18 @@ export const aboutNotes: Note[] = [
   {
     id: "achievements",
     question: "What has Tanish won?",
-    asks: ["achievements", "awards", "hackathons", "prizes", "did tanish win anything", "technothon", "smart india hackathon", "grafest tech sprint", "competitions", "accomplishments", "most proud of"],
-    text: "Tanish won second place at Technothon 2025 with SafeNest, a newborn safety system. They were a finalist at Grafest Tech Sprint with a wearable heart monitor, and were selected at national level in Smart India Hackathon 2024.",
+    asks: ["achievements", "awards", "hackathons", "prizes", "did tanish win anything", "technothon", "smart india hackathon", "competitions", "accomplishments", "most proud of"],
+    text: "Tanish won second place at Technothon 2025 with SafeNest, a newborn safety system. Cardiogram, a wearable heart monitor, came sixth of more than eighty teams at TechSprint, and Seeed Studio shared it. In 2024 they were selected at national level in Smart India Hackathon.",
     source: EXPERIENCE,
-    next: ["safenest", "education"],
+    next: ["cardiogram", "stories"],
+  },
+  {
+    id: "stories",
+    question: "Can I see everything about Tanish?",
+    asks: ["stories", "hackathon stories", "hackathon photos", "all about tanish", "timeline", "what has tanish done so far"],
+    text: "Tanish came to code through design, then built apps, and now builds AI agents. One page on this site holds all of it: the jobs, the hackathons with their photos, and everything they make.",
+    source: { label: "Stories", href: "/stories" },
+    next: ["cardiogram", "experience"],
   },
   {
     id: "contact",

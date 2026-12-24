@@ -22,6 +22,8 @@ const orrery = page("orrery", "Orrery", "orrery");
 const dot = page("dot", ".doT", "dotbot");
 const safenest = page("safenest", "SafeNest", "safenest");
 
+const cardiogram = { about: "cardiogram", source: { label: "Cardiogram", href: "/stories/cardiogram" } } as const;
+
 export const projectNotes: Note[] = [
   {
     ...research,
@@ -300,5 +302,49 @@ export const projectNotes: Note[] = [
     asks: [...how("safenest"), ...hard("safenest"), ...stack("safenest"), "bluetooth band alert"],
     text: "It is a React app that works out beds and charts from one list of patients, so they always agree. A second version connects to a real Bluetooth band from the browser, and shows a red alert if the band disconnects.",
     next: ["achievements", "projects"],
+  },
+  {
+    ...cardiogram,
+    id: "cardiogram",
+    question: "What is Cardiogram?",
+    asks: [...what("cardiogram"), ...status("cardiogram"), "heart monitor", "ecg", "wearable heart monitor", "ecg device", "grafest", "tech sprint hackathon", "hackathon in dehradun", "train hackathon"],
+    text: "Cardiogram is a small heart monitor you wear on a strap. Tanish and three friends started it on a train to a hackathon in Dehradun and came sixth of more than eighty teams.",
+    next: ["cardiogram-seeed", "cardiogram-how"],
+  },
+  {
+    ...cardiogram,
+    id: "cardiogram-how",
+    question: "How does Cardiogram work?",
+    part: "how",
+    asks: [...how("cardiogram"), "how does the heart monitor work", "how does the ecg device work", "what is inside the heart monitor"],
+    text: "A sensor on the chest picks up the heart, and a small board sends the curve to a phone over Bluetooth. After thirty seconds there is a report, and a web dashboard shows it to a doctor.",
+    next: ["cardiogram-part", "cardiogram-hard"],
+  },
+  {
+    ...cardiogram,
+    id: "cardiogram-part",
+    question: "What did Tanish build in Cardiogram?",
+    part: "facts",
+    asks: [...stack("cardiogram"), "tanish part in cardiogram", "role in cardiogram", "cardiogram team", "cardiogram teammates", "who worked on cardiogram", "boolean bits"],
+    text: "Tanish and Protyasish built the web side together: the dashboard in React and the database behind it. Jaagrav made the device and its firmware, and Arpan designed and wrote the iPhone app.",
+    next: ["cardiogram-hard", "cardiogram-seeed"],
+  },
+  {
+    ...cardiogram,
+    id: "cardiogram-hard",
+    question: "What was hard about Cardiogram?",
+    part: "hard",
+    asks: [...hard("cardiogram"), "cardiogram noise", "is cardiogram a medical device", "is cardiogram accurate"],
+    text: "Noise. A heartbeat is a tiny signal, and the board's own power supply and radio disturb it. A filter made the curve cleaner, but not clean, so it is a prototype and not a medical device.",
+    next: ["cardiogram-seeed", "achievements"],
+  },
+  {
+    ...cardiogram,
+    id: "cardiogram-seeed",
+    question: "What did Seeed Studio say about Cardiogram?",
+    part: "posts",
+    asks: ["seeed studio", "seeed studio post", "upside down labs", "upside down labs post", "who shared cardiogram", "did a company notice cardiogram", "linkedin post about cardiogram", "biggest achievement"],
+    text: "Seeed Studio makes the board inside it. They shared Cardiogram on LinkedIn and wrote that it shows how far purpose and teamwork can go. Upside Down Labs, who make the sensor, wrote about it too.",
+    next: ["cardiogram-how", "achievements"],
   },
 ];

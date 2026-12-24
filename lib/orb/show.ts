@@ -21,6 +21,7 @@ export const SECTIONS = {
   skills: "/#skills",
   approach: "/#approach",
   contact: "/#contact",
+  stories: "/stories",
   work: "/work",
   studio: "/studio",
 } as const;
@@ -44,21 +45,42 @@ export type ProjectSlug = keyof typeof PROJECT_TOPICS;
 
 export const PROJECT_SLUGS = Object.keys(PROJECT_TOPICS) as ProjectSlug[];
 
+const STORY_TOPICS = { cardiogram: "cardiogram" } as const satisfies Record<string, Topic>;
+
+export type StorySlug = keyof typeof STORY_TOPICS;
+
+export const STORY_SLUGS = Object.keys(STORY_TOPICS) as StorySlug[];
+
+/** Everything with a page of its own. */
+export type PageSlug = ProjectSlug | StorySlug;
+
+const PAGE_TOPICS = { ...PROJECT_TOPICS, ...STORY_TOPICS };
+
+export const PAGE_SLUGS: PageSlug[] = [...PROJECT_SLUGS, ...STORY_SLUGS];
+
+const isStory = (slug: PageSlug): slug is StorySlug => slug in STORY_TOPICS;
+
+/** The address of a project or a story. */
+export const pageOf = (slug: PageSlug) => (isStory(slug) ? `/stories/${slug}` : `/work/${slug}`);
+
 /** The studio only holds the agent projects. */
 export const IN_STUDIO: readonly string[] = ["deep-research", "backpac", "groundwork"];
 
-const slugOf = (topic?: Topic) => PROJECT_SLUGS.find((slug) => PROJECT_TOPICS[slug] === topic);
+const slugOf = (topic?: Topic) => PAGE_SLUGS.find((slug) => PAGE_TOPICS[slug] === topic);
 
-export function showProject(slug: ProjectSlug, part: Part = "top"): Show {
+export function showPage(slug: PageSlug, part: Part = "top"): Show {
+  const page = pageOf(slug);
+  // A story has no graph. How the thing works is one of its chapters.
+  if (isStory(slug)) return { href: part === "top" || part === "studio" ? page : `${page}#${part === "flow" ? "how" : part}` };
   if (part === "studio" && IN_STUDIO.includes(slug)) return { href: `/studio?flow=${slug}` };
-  if (part === "flow" || part === "studio") return { href: `/work/${slug}#flow`, play: slug };
-  return { href: part === "top" ? `/work/${slug}` : `/work/${slug}#${part}` };
+  if (part === "flow" || part === "studio") return { href: `${page}#flow`, play: slug };
+  return { href: part === "top" || part === "posts" ? page : `${page}#${part}` };
 }
 
-/** The project a visitor is looking at, from the address of the page. */
-export function projectOn(page = ""): Topic | undefined {
-  const slug = /^\/work\/([a-z-]+)$/.exec(page)?.[1];
-  return slug && slug in PROJECT_TOPICS ? PROJECT_TOPICS[slug as ProjectSlug] : undefined;
+/** The project or story a visitor is looking at, from the address of the page. */
+export function topicOn(page = ""): Topic | undefined {
+  const slug = PAGE_SLUGS.find((one) => pageOf(one) === page);
+  return slug && PAGE_TOPICS[slug];
 }
 
 /** Asking to see something, not only to hear about it. */
@@ -85,6 +107,7 @@ const PART_WORDS: [Part, RegExp][] = [
 
 const SECTION_WORDS: [Section, RegExp][] = [
   ["studio", /\b(?:studio|editor|graph builder)\b/],
+  ["stories", /\b(?:storypage|story|hackathons?|photos?|pictures|timeline)\b/],
   ["agents", /\bagents?\b/],
   ["experience", /\b(?:experience|jobs?|career|companies|employers?|worked)\b/],
   ["skills", /\b(?:skills?|stack|techstack|technolog\w+)\b/],
@@ -106,7 +129,7 @@ const THIS_ONE = /\b(?:this|here)\b/;
 const GOING_ON = /\bwhat (?:is|are) (?:this|(?:all )?(?:going on|happening))\b/;
 
 export interface Wish {
-  to: { slug: ProjectSlug; part?: Part } | { section: Section } | "back";
+  to: { slug: PageSlug; part?: Part } | { section: Section } | "back";
   /** Nothing else was asked, so no thought is needed. */
   plain: boolean;
 }
@@ -118,7 +141,7 @@ export interface Wish {
 export function wishOf(question: string, { about, page }: { about?: Topic; page?: string } = {}): Wish | undefined {
   const text = fixNames(question);
   if (BACK.test(text)) return { to: "back", plain: true };
-  const here = projectOn(page);
+  const here = topicOn(page);
   const isAboutHere = here !== undefined && GOING_ON.test(text) && topicOf(question) === undefined;
   if (!asksToSee(question) && !isAboutHere) return undefined;
 
@@ -150,7 +173,7 @@ export function wishOf(question: string, { about, page }: { about?: Topic; page?
 /** Where a note about a project belongs on its page. The other notes only open something when somebody asks to see it. */
 export function showNote(note: Note): Show | undefined {
   const slug = slugOf(note.about);
-  return slug && showProject(slug, note.part);
+  return slug && showPage(slug, note.part);
 }
 
 /**

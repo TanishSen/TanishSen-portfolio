@@ -18,9 +18,10 @@ Header with the "tanish" wordmark and its four sound bars, then:
 4. Projects: "Digital Compositions", four sleeves in a crate and a list of the rest
 5. Agents: "Agents in Concert"
 6. Experience: "Experience Snapshot" and Achievements
-7. Skills: "Technical Symphony", with where I used each tool
-8. Approach: "From Rough Take to Record", one line drawn four times
-9. Contact: "Let's Compose Together", and the footer
+7. Stories: "Recorded Live", one story as its cover with a second photo lying on it, and what a company said about it
+8. Skills: "Technical Symphony", with where I used each tool
+9. Approach: "From Rough Take to Record", one line drawn four times
+10. Contact: "Let's Compose Together", and the footer
 
 These titles and the hero's words stay. A section earns its place by saying something the others do not.
 
@@ -58,6 +59,18 @@ couplet in Experience, My Philosophy and the last line. Nothing else is set in i
 | `.note` | Dates, labels, captions | 0.875rem, zinc-600 / zinc-400 |
 
 Small text is never under 12px. Text people need to read is 14px or more. Labels are in sentence case.
+
+## Stories
+
+`/stories` is everything about me on one page, and `/stories/<name>` tells one thing that happened. The words and photos of
+a story are in `lib/stories`, the files in `public/stories`.
+
+- To add one: `node scripts/story-photos.mjs <name> <photos>`, write `lib/stories/<name>.ts` like the others, list it in
+  `lib/stories/index.ts`. The home page, the sitemap, the search data and the page itself follow.
+- Photos are shown as they were taken. They are cropped and made smaller, never retouched. People in them agreed to it.
+  No strangers' faces.
+- A quote is word for word, with the name of who wrote it and a link to it. It is set in Geist: `font-voice` is only me.
+- The heart curve under the title of Cardiogram is the one drawing on a story page. Another story gets its own, or none.
 
 ## Space and shape
 

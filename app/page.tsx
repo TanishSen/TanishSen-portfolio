@@ -10,6 +10,7 @@ import { HeroSection } from "@/components/sections/hero";
 import { Phrases } from "@/components/sections/phrases";
 import { ProjectsSection } from "@/components/sections/projects";
 import { SkillsSection } from "@/components/sections/skills";
+import { StoriesSection } from "@/components/sections/stories";
 
 /** The order is in DESIGN.md. The orb links to these ids, and a test reads them from this file. */
 export default function Home() {
@@ -32,6 +33,9 @@ export default function Home() {
         </section>
         <section id="experience" className="section">
           <ExperienceSection />
+        </section>
+        <section id="stories" className="section">
+          <StoriesSection />
         </section>
         <section id="skills" className="section">
           <SkillsSection />

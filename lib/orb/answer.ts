@@ -1,7 +1,7 @@
 import { findNote, NOTES, type Note } from "./notes";
 import { findAnswer, topicOf } from "./notes/match";
 import { clean } from "./notes/words";
-import { projectOn, SECTIONS, showNote, showProject, wishOf, type Section, type Wish } from "./show";
+import { pageOf, SECTIONS, showNote, showPage, topicOn, wishOf, type Section, type Wish } from "./show";
 import type { Answer, Turn } from "./types";
 
 export const GREETING = "Hi, I'm Tanish's site assistant. Ask me about the agents, the projects or the work behind them.";
@@ -152,7 +152,7 @@ function followUp(question: string, last: Turn | undefined, heard: string[], pag
     const lastNote = noteOf(last);
     return lastNote && nextAfter(lastNote, heard);
   }
-  const here = projectOn(page);
+  const here = topicOn(page);
   const topic = THIS_PROJECT.test(clean(question)) ? (here ?? topicOfTalk(last)) : (topicOfTalk(last) ?? here);
   if (!topic || topicOf(question)) return undefined;
   const inContext = findAnswer(question, topic);
@@ -173,6 +173,7 @@ const SECTION_LINE: Record<Section, { note: string } | { line: string }> = {
   approach: { line: SAY.approach },
   contact: { note: "contact" },
   studio: { note: "studio" },
+  stories: { note: "stories" },
 };
 
 /** Says a note, and opens the place it is about when somebody asked to see something. */
@@ -196,8 +197,8 @@ function carryOut({ to }: Wish, heard: string[]): Answer {
     const note = "note" in line && findNote(line.note);
     return note ? said(note, show) : { ...reply("show", "line" in line ? line.line : SAY.shown), show };
   }
-  const show = showProject(to.slug, to.part);
-  const notes = NOTES.filter((note) => note.source.href === `/work/${to.slug}`);
+  const show = showPage(to.slug, to.part);
+  const notes = NOTES.filter((note) => note.source.href === pageOf(to.slug));
   const note = notes.find((other) => other.part === to.part) ?? notes[0];
   return show.href.startsWith("/studio") ? { ...fromNote(note), text: SAY.studio, show } : said(note, show);
 }

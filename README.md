@@ -16,6 +16,8 @@ voice orb can think with Claude. Hosted on Vercel.
 - **Home**: the landing page.
 - **`/work`**: a page for every project, with a graph you can play. It shows one request moving through the system,
   then the problem, how it works and what was hard.
+- **`/stories`**: everything about me on one page, and the stories behind the work with their photos, such as Cardiogram,
+  a heart monitor we started building on a train.
 - **`/studio`**: an editor for agent graphs. Start from one of my projects or from an empty canvas, change it, run a
   pretend request and copy the LangGraph code. Nothing you make is sent to a server.
 - **The orb** in the bottom right corner: ask it about my work by typing or by voice. It answers out loud, opens the
@@ -46,6 +48,7 @@ CI runs lint, typecheck, tests and build on every pull request and on every push
 |---|---|
 | Jobs, skills, achievements, how I work and which projects are the sleeves on the home page | [`lib/content.ts`](lib/content.ts) |
 | Project pages and their graphs | [`lib/work/agent-projects.ts`](lib/work/agent-projects.ts) and [`lib/work/other-projects.ts`](lib/work/other-projects.ts) |
+| Stories and their photos | [`lib/stories`](lib/stories) and [`public/stories`](public/stories) |
 | What the orb knows | [`lib/orb/notes`](lib/orb/notes) |
 | Links and the email address | [`lib/constants.ts`](lib/constants.ts) |
 | Project pictures, 1200x750 | `public/projects` |

@@ -4,7 +4,7 @@ import { z } from "zod";
 import { fromNote, SUGGESTIONS } from "@/lib/orb/answer";
 import { findNote } from "@/lib/orb/notes";
 import { PARTS } from "@/lib/orb/notes/note";
-import { IN_STUDIO, PROJECT_SLUGS, SECTIONS, showProject, type ProjectSlug, type Section, type Show } from "@/lib/orb/show";
+import { IN_STUDIO, PAGE_SLUGS, SECTIONS, showPage, type PageSlug, type Section, type Show } from "@/lib/orb/show";
 import type { Answer } from "@/lib/orb/types";
 import { FACT_SHEET, FACTS } from "./facts";
 import type { AskInput } from "./guard";
@@ -37,9 +37,9 @@ Choose one kind of "reply":
 - "general": something that isn't about Tanish, such as small talk, what a tool or a term means, or turning down a request that has nothing to do with this site. Don't write the name Tanish in it. Leave "ids" empty.
 - "unknown": the facts don't answer it and nothing in them comes close. Leave "ids" and "answer" empty.
 
-You can use this site while you talk, and the visitor sees it happen. "open" is what opens as you start to speak, and "part" is the place on a project's page.
+You can use this site while you talk, and the visitor sees it happen. "open" is what opens as you start to speak, and "part" is the place on a project's page. "stories" is the page with everything about Tanish.
 - Do it whenever they ask to see, open or go to something, and when your answer is about one project. Pick the part that shows what you are saying.
-- "flow" plays a request through the project's graph, step by step. It is the best way to show how something works. "studio" opens the graph in the editor, and only ${IN_STUDIO.join(", ")} have that.
+- "flow" plays a request through the project's graph, step by step. It is the best way to show how something works. "studio" opens the graph in the editor, and only ${IN_STUDIO.join(", ")} have that. "cardiogram" is a story with photos, so it has no graph, and only there "posts" shows what companies wrote about it.
 - "problem" is why it exists, "how" the written explanation, "hard" the difficult parts, "facts" the stack, the links and my part in it, "top" the start of the page.
 - "page" in the visitor's message is where they are now. "This project" or "here" is the one on that page.
 - Use "none" when nothing on the site fits, for small talk, and when they compare several projects without asking to see one. "part" is then "top".
@@ -61,15 +61,15 @@ const replySchema = z.object({
   reply: z.enum(["note", "facts", "general", "unknown"]),
   ids: z.array(z.string()),
   answer: z.string(),
-  open: z.enum(["none", ...(Object.keys(SECTIONS) as Section[]), ...PROJECT_SLUGS]),
+  open: z.enum(["none", ...(Object.keys(SECTIONS) as Section[]), ...PAGE_SLUGS]),
   part: z.enum(PARTS),
 });
 
-const isProject = (place: string): place is ProjectSlug => (PROJECT_SLUGS as string[]).includes(place);
+const hasPage = (place: string): place is PageSlug => (PAGE_SLUGS as string[]).includes(place);
 
 function toShow({ open, part }: z.infer<typeof replySchema>): Show | undefined {
   if (open === "none") return undefined;
-  return isProject(open) ? showProject(open, part) : { href: SECTIONS[open] };
+  return hasPage(open) ? showPage(open, part) : { href: SECTIONS[open] };
 }
 
 /** Links, addresses and long numbers are never in the facts, so a reply that has one did not come from them. */

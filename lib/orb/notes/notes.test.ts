@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { DRIBBBLE_URL, GITHUB_URL } from "@/lib/constants";
 import { jobs } from "@/lib/content";
+import { stories } from "@/lib/stories";
 import { allProjects } from "@/lib/work/projects";
 import { answerLocally, SUGGESTIONS } from "../answer";
 import { LINES } from "../lines";
@@ -10,12 +11,12 @@ import { jobNotes } from "./jobs";
 import { keywords } from "./words";
 
 const homeSections = new Set([...readFileSync("app/page.tsx", "utf8").matchAll(/<section id="([\w-]+)"/g)].map((m) => m[1]));
-const workPages = new Set(allProjects.map((p) => `/work/${p.slug}`));
+const workPages = new Set([...allProjects.map((p) => `/work/${p.slug}`), ...stories.map((s) => `/stories/${s.slug}`)]);
 
 function pageExists(href: string) {
   if (href.startsWith("http")) return [GITHUB_URL, DRIBBBLE_URL].includes(href);
   if (href.startsWith("/#")) return homeSections.has(href.slice(2));
-  if (href.startsWith("/work/")) return workPages.has(href);
+  if (/^\/(?:work|stories)\//.test(href)) return workPages.has(href);
   return existsSync(`app${href === "/" ? "" : href}/page.tsx`);
 }
 
@@ -26,7 +27,7 @@ describe("the notes", () => {
     expect(new Set(NOTES.map((n) => n.id)).size).toBe(NOTES.length);
   });
 
-  it("covers every project on the site", () => {
+  it("covers every project and story on the site", () => {
     const sources = new Set(NOTES.map((n) => n.source.href));
     for (const href of workPages) expect(sources).toContain(href);
   });

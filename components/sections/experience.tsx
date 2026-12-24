@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { achievements, jobs, type Job } from "@/lib/content";
 
 export function ExperienceSection() {
@@ -64,10 +65,15 @@ export function ExperienceSection() {
           Achievements
         </h2>
         <ul className="mt-8 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-          {achievements.map(({ title, detail }) => (
+          {achievements.map(({ title, detail, href }) => (
             <li key={title} data-in className="border-t-2 border-zinc-900 pt-5 dark:border-zinc-100">
               <h3 className="font-semibold text-balance text-zinc-900 dark:text-white">{title}</h3>
               <p className="mt-2 text-[0.9375rem] text-pretty text-zinc-700 dark:text-zinc-300">{detail}</p>
+              {href && (
+                <Link href={href} className="link mt-1 text-[0.9375rem]" aria-label={`The story of ${detail.split(":")[0]}`}>
+                  Read the story
+                </Link>
+              )}
             </li>
           ))}
         </ul>

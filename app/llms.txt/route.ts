@@ -1,5 +1,6 @@
 import { EMAIL, GITHUB_URL, LINKEDIN_URL, NAME, ROLE, WEBSITE_URL } from "@/lib/constants";
 import { achievements, jobs } from "@/lib/content";
+import { stories } from "@/lib/stories";
 import { allProjects } from "@/lib/work/projects";
 import type { Project } from "@/lib/work/types";
 
@@ -15,6 +16,7 @@ export function GET() {
 
 - [Home](${WEBSITE_URL}/): who I am, my experience, skills and contact
 - [Work](${WEBSITE_URL}/work): every project with its graph
+- [Stories](${WEBSITE_URL}/stories): everything about me on one page, with the stories behind the work
 - [Studio](${WEBSITE_URL}/studio): an editor where you can change an agent graph and see the code
 
 ## AI agents
@@ -22,6 +24,9 @@ ${list(allProjects.filter((p) => p.agents))}
 
 ## Other projects
 ${list(allProjects.filter((p) => !p.agents))}
+
+## Stories
+${stories.map((s) => `- [${s.title}](${WEBSITE_URL}/stories/${s.slug}): ${s.summary}`).join("\n")}
 
 ## Experience
 ${jobs.map((j) => `- ${j.company}, ${j.role}, ${j.period}`).join("\n")}

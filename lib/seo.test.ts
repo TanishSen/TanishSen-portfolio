@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import nextConfig from "../next.config.mjs";
 import sitemap from "@/app/sitemap";
 import { EMAIL } from "./constants";
-import { caseStudy, pageMetadata, profileGraph, projectTitle } from "./seo";
+import { aboutPage, caseStudy, pageMetadata, profileGraph, projectTitle, storyArticle } from "./seo";
+import { stories } from "./stories";
 import { allProjects } from "./work/projects";
 
 describe("page metadata", () => {
@@ -27,13 +28,14 @@ describe("page metadata", () => {
 });
 
 it("keeps the email address out of the structured data", () => {
-  expect(JSON.stringify([profileGraph(), ...allProjects.map(caseStudy)])).not.toContain(EMAIL);
+  expect(JSON.stringify([profileGraph(), aboutPage, ...allProjects.map(caseStudy), ...stories.map(storyArticle)])).not.toContain(EMAIL);
 });
 
 it("lists every address once in the sitemap, with a day and not the build time", () => {
   const pages = sitemap();
   expect(new Set(pages.map((p) => p.url)).size).toBe(pages.length);
   for (const p of allProjects) expect(pages.map((page) => page.url)).toContain(`https://www.tanishsen.com/work/${p.slug}`);
+  for (const s of stories) expect(pages.map((page) => page.url)).toContain(`https://www.tanishsen.com/stories/${s.slug}`);
   for (const p of pages) expect(p.lastModified).toMatch(/^\d{4}-\d{2}-\d{2}$/);
 });
 

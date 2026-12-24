@@ -2,7 +2,8 @@ import { achievements, approach, jobs, skills } from "@/lib/content";
 import { fromNote } from "@/lib/orb/answer";
 import { findNote, NOTES, type Note } from "@/lib/orb/notes";
 import type { Answer } from "@/lib/orb/types";
-import { alsoUsed, coursework, design, mobile, repositories } from "@/lib/profile";
+import { alsoUsed, coursework, crafts, design, milestones, mobile, repositories } from "@/lib/profile";
+import { stories } from "@/lib/stories";
 import { allProjects } from "@/lib/work/projects";
 
 /** Everything the model may say about me, by id: the notes, and the longer texts of the pages. All of it is public on this site. */
@@ -33,6 +34,24 @@ const pages: [string, Fact][] = [
       { text: text.filter(Boolean).join("\n"), leadsTo: leadsTo(NOTES.find((n) => n.source.href === `/work/${slug}`)) },
     ];
   }),
+  ...stories.map((story): [string, Fact] => {
+    const { slug, title, tagline, summary, when, where, team, part, posts, chapters } = story;
+    const text = [
+      `${title} (${when}, ${where}). ${tagline}. ${summary}`,
+      `The team: ${team.map(({ name, did }) => `${name}, ${did}`).join("; ")}.`,
+      `My part: ${part}`,
+      ...posts.map(({ by, who, quote }) => `${by} (${who.toLowerCase()}) wrote about it on LinkedIn: ${quote}`),
+      ...chapters.map((c) => `${c.title}: ${[...c.text, ...(c.parts?.list.map((p) => `${p.name}, ${p.text}.`) ?? [])].join(" ")}`),
+    ];
+    return [`page-${slug}`, { text: text.join("\n"), leadsTo: leadsTo(NOTES.find((n) => n.source.href === `/stories/${slug}`)) }];
+  }),
+  [
+    "page-stories",
+    {
+      text: [...crafts.map((c) => `${c.name}: ${c.text}`), ...milestones.map((m) => `${m.when}: ${m.what}.`)].join("\n"),
+      leadsTo: leadsTo(findNote("stories")),
+    },
+  ],
   [
     "page-experience",
     {

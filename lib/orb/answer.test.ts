@@ -142,6 +142,14 @@ const ANSWERED: [question: string, id: string][] = [
   ["what is .doT", "dot"],
   ["what is safe nest", "safenest"],
   ["how does the safenest dashboard work", "safenest-how"],
+  ["tell me about the heart monitor", "cardiogram"],
+  ["what is cardio gram", "cardiogram"],
+  ["who were the teammates in cardiogram", "cardiogram-part"],
+  ["what did seeed studio say", "cardiogram-seeed"],
+  ["did upside down labs write about it", "cardiogram-seeed"],
+  ["what was the hardest part of cardiogram", "cardiogram-hard"],
+  ["tell me everything about tanish", "stories"],
+  ["what are the hackathon stories", "stories"],
 ];
 
 /** Nothing in the notes answers these, so the orb has to say so. */

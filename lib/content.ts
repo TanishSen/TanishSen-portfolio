@@ -143,14 +143,22 @@ export const skills = {
   "Design & Tools": ["Figma", "Git", "Docker", "GitHub Actions", "Vitest", "Postman", "Vercel"],
 } satisfies Record<string, string[]>;
 
-export const achievements = [
+interface Achievement {
+  title: string;
+  detail: string;
+  /** The story behind it. */
+  href?: string;
+}
+
+export const achievements: Achievement[] = [
+  {
+    title: "Shared by Seeed Studio, 2025",
+    detail: "Cardiogram: a wearable ECG monitor, 6th of more than 80 teams at TechSprint. Upside Down Labs wrote about it too.",
+    href: "/stories/cardiogram",
+  },
   {
     title: "2nd place, Technothon 2025",
     detail: "SafeNest: an RFID and BLE newborn-safety system with a live hospital dashboard.",
-  },
-  {
-    title: "Finalist, Grafest Tech-Sprint",
-    detail: "Cardiogram: a wearable ECG monitor with real-time tracking and alerts.",
   },
   {
     title: "Smart India Hackathon 2024",

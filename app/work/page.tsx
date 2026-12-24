@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
+import { Breadcrumb } from "@/components/site/breadcrumb";
 import { JsonLd } from "@/components/site/json-ld";
 import { PageShell } from "@/components/site/page-shell";
-import { Breadcrumb } from "@/components/work/breadcrumb";
 import { ProjectCard } from "@/components/work/project-card";
 import { ProjectFeature } from "@/components/work/project-feature";
 import { breadcrumbs, pageMetadata } from "@/lib/seo";
@@ -22,7 +22,7 @@ export default function WorkPage() {
 
       <header className="grid gap-x-8 gap-y-6 lg:grid-cols-12 lg:items-end">
         <div className="appear lg:col-span-7">
-          <Breadcrumb />
+          <Breadcrumb page="Work" />
           <h1 className="section-heading mt-4">My Work on Record</h1>
         </div>
         <p className="appear lede lg:col-span-5">
