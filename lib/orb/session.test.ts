@@ -278,3 +278,76 @@ describe("the microphone", () => {
     expect(session.get().phase).toBe("speaking");
   });
 });
+
+describe("talking without pressing again", () => {
+  /** Asks by microphone and lets the voice finish its answer. */
+  async function talk(reply: Partial<Answer> = {}) {
+    const all = setUp();
+    all.session.open();
+    all.session.listen();
+    all.mic[0].onDone("what do you build");
+    await all.asked[0].reply({ ...answer("Agents."), ...reply });
+    all.voice.at(-1)?.handlers.onDone(false);
+    return all;
+  }
+
+  it("listens again after a spoken answer to a spoken question", async () => {
+    const { session, mic, asked } = await talk();
+    expect(session.get().phase).toBe("listening");
+    expect(session.get().entries.at(-1)).toMatchObject({ said: "Agents.".length });
+    mic[1].onDone("tell me more");
+    expect(asked[1].question).toBe("tell me more");
+    expect(asked[1].history).toEqual([{ question: "what do you build", answer: "Agents." }]);
+  });
+
+  it("goes on for more than one round", async () => {
+    const { session, mic, asked, voice } = await talk();
+    mic[1].onDone("tell me more");
+    await asked[1].reply(answer("More."));
+    voice.at(-1)?.handlers.onDone(false);
+    expect(session.get().phase).toBe("listening");
+    expect(mic).toHaveLength(3);
+  });
+
+  it.each(["silent", "blocked", "failed"] as const)("rests without a complaint when the next round is %s", async (problem) => {
+    const { session, mic } = await talk();
+    mic[1].onProblem(problem);
+    expect(session.get()).toMatchObject({ phase: "idle", problem: null, handsFree: false });
+  });
+
+  it("does not listen after a goodbye", async () => {
+    const { session, mic } = await talk({ ends: true });
+    expect(session.get().phase).toBe("idle");
+    expect(mic).toHaveLength(1);
+  });
+
+  it("does not listen after a typed question", async () => {
+    const { session, asked, voice, mic } = setUp();
+    session.open();
+    session.ask("typed");
+    await asked[0].reply(answer("Agents."));
+    voice.at(-1)?.handlers.onDone(false);
+    expect(session.get().phase).toBe("idle");
+    expect(mic).toHaveLength(0);
+  });
+
+  it("ends when the visitor presses stop, and a typed question then does not bring it back", async () => {
+    const { session, asked, voice, mic } = await talk();
+    session.stop();
+    session.ask("typed");
+    await asked[1].reply(answer("Typed answer."));
+    voice.at(-1)?.handlers.onDone(false);
+    expect(session.get().phase).toBe("idle");
+    expect(mic).toHaveLength(2);
+  });
+
+  it("does not listen when the answer was only written", async () => {
+    const { session, asked, mic } = setUp({ voice: false });
+    session.open();
+    session.listen();
+    mic[0].onDone("what do you build");
+    await asked[0].reply(answer("Agents."));
+    expect(session.get()).toMatchObject({ phase: "idle", handsFree: false });
+    expect(mic).toHaveLength(1);
+  });
+});

@@ -238,3 +238,18 @@ describe("the rate limit", () => {
     expect(allow("one more")).toBe(false);
   });
 });
+
+describe("the pass for the voice", () => {
+  it("comes with an answer the model wrote, and not with one of the written lines", async () => {
+    const sign = vi.fn(() => "a-pass");
+    const ask = async (question: string, model: MockLanguageModelV4) =>
+      (await createHandler(() => model, undefined, sign)(request({ question }))).json();
+
+    const written = await ask(QUESTION, modelThat(search("skills"), reply("Tanish knows Python and TypeScript.", ["skills"])));
+    expect(written.answer).toMatchObject({ id: "skills", pass: "a-pass" });
+    expect(sign).toHaveBeenCalledExactlyOnceWith("Tanish knows Python and TypeScript.");
+
+    const known = await ask("What is BackPAC?", modelThat());
+    expect(known.answer).not.toHaveProperty("pass");
+  });
+});

@@ -45,7 +45,7 @@ export const siteNotes: Note[] = [
     id: "assistant",
     question: "Are you a real person?",
     asks: ["are you real", "are you an ai", "are you a bot", "are you tanish", "am i talking to tanish", "who are you", "what are you", "how do you work", "what can you do", "what are you able to do", "what can i ask", "what can i ask you", "what do you know", "help", "is this an ai", "where do your answers come from", "answers", "are you chatgpt", "which model are you", "how does this orb work", "how does this assistant work", "what is your name", "orb", "can i trust you", "is this the real voice of tanish", "whose voice is this"],
-    text: "I'm a small program on Tanish's site, not a person and not Tanish, and the voice comes from your browser. I answer from written notes about their work, and I say so when something isn't in them.",
+    text: "I'm a small program on Tanish's site, not a person and not Tanish, and my voice is made by a computer. I answer from written notes about their work, and I say so when something isn't in them.",
     source: { label: "Home page", href: "/" },
     next: ["who", "site"],
   },

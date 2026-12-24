@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { answerLocally, GREETING, SUGGESTIONS } from "./answer";
+import { answerLocally, SAY, SUGGESTIONS } from "./answer";
 import type { Turn } from "./types";
 
 /** What people type and say, next to the note that must answer it. */
@@ -230,14 +230,57 @@ describe("small talk", () => {
   ])("%s", (question, id) => expect(answerLocally(question)).toMatchObject({ id, known: true }));
 
   it("greets, but still answers when a question comes with it", () => {
-    expect(answerLocally("hi").text).toBe(GREETING);
+    expect(answerLocally("hi").text).toBe(SAY.hello);
     expect(answerLocally("hey, what is BackPAC?").id).toBe("backpac");
     expect(answerLocally("dumb question, but what is Groundwork?").id).toBe("groundwork");
   });
 });
 
+describe("talking like a person", () => {
+  const backpac: Turn = { question: "what is BackPAC?", answer: answerLocally("what is BackPAC?").text };
+
+  it("does not repeat its greeting", () => {
+    expect(answerLocally("hello", backpac).text).toBe(SAY.helloAgain);
+    expect(answerLocally("how are you?").text).toBe(SAY.fine);
+    expect(answerLocally("can you hear me").text).toBe(SAY.here);
+  });
+
+  it("takes a yes as a wish to hear more", () => {
+    for (const yes of ["yes", "yeah sure", "yes please"]) expect(answerLocally(yes, backpac).id).toBe("backpac-how");
+    expect(answerLocally("yes").text).toBe(SAY.goAhead);
+  });
+
+  it("goes on to something new each time", () => {
+    const how = answerLocally("tell me more", backpac);
+    const last = { question: "tell me more", answer: how.text };
+    const next = answerLocally("tell me more", last, [backpac.answer, how.text]);
+    expect(next.known).toBe(true);
+    expect([backpac.answer, how.text]).not.toContain(next.text);
+  });
+
+  it.each(["no", "no thanks", "nope", "never mind", "bye", "that's all, thanks"])("ends the talk on %j", (text) => {
+    expect(answerLocally(text, backpac)).toMatchObject({ known: true, ends: true });
+  });
+
+  it.each(["wow your voice sounds so real", "you sound great", "nice voice"])("thanks for %j", (text) => {
+    expect(answerLocally(text).text).toBe(SAY.kind);
+  });
+
+  it("does not take a question or a complaint for a compliment", () => {
+    expect(answerLocally("is your voice real?").text).not.toBe(SAY.kind);
+    expect(answerLocally("you sound like a robot").text).not.toBe(SAY.kind);
+  });
+
+  it("says what it does know the second time, and stops listening", () => {
+    const first = answerLocally("who is Elon Musk", backpac);
+    expect(first.ends).toBeUndefined();
+    const second = answerLocally("what's the weather?", { question: "who is Elon Musk", answer: first.text });
+    expect(second).toMatchObject({ id: "unknown", known: false, text: SAY.unknownAgain, ends: true });
+  });
+});
+
 describe("hostile input", () => {
-  it.each(["thank you ", "that is ", "how ", "hi ", "ignore ", "deep re ", "and more ", "aaaaaaaaa", "qwzxv ", "'s ", "how old "])(
+  it.each(["thank you ", "that is ", "how ", "hi ", "ignore ", "deep re ", "and more ", "aaaaaaaaa", "qwzxv ", "'s ", "how old ", "yes ", "no thanks ", "wow so "])(
     "stays fast on 300 characters of %j",
     (part) => {
       const text = `${part.repeat(300)}`.slice(0, 299) + "!";

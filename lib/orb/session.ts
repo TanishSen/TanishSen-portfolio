@@ -31,6 +31,8 @@ export interface Session {
   heard: string;
   /** Answers are read out loud. */
   voice: boolean;
+  /** The visitor is talking, not typing. After each spoken answer the orb listens again by itself. */
+  handsFree: boolean;
   problem: MicProblem | null;
 }
 
@@ -49,7 +51,7 @@ export type SessionEvent =
   | { type: "voice"; on: boolean };
 
 export function newSession(voice: boolean): Session {
-  return { phase: "closed", turn: 0, entries: [], heard: "", voice, problem: null };
+  return { phase: "closed", turn: 0, entries: [], heard: "", voice, handsFree: false, problem: null };
 }
 
 /** Every change to the conversation goes through here. An event that does not apply returns the same object. */
@@ -62,14 +64,15 @@ export function reduce(session: Session, event: SessionEvent): Session {
         : withReply(halt(session), event.greeting);
 
     case "close":
-      return session.phase === "closed" ? session : { ...halt(session), phase: "closed", problem: null };
+      return session.phase === "closed" ? session : { ...halt(session), phase: "closed", handsFree: false, problem: null };
 
     case "ask": {
       const text = event.question.trim();
       if (session.phase === "closed" || !text || isLate(session, event.turn)) return session;
       const halted = halt(session);
       const question: Question = { id: halted.entries.length, from: "visitor", text };
-      return { ...halted, phase: "thinking", problem: null, entries: [...halted.entries, question] };
+      const handsFree = session.handsFree || session.phase === "listening";
+      return { ...halted, phase: "thinking", handsFree, problem: null, entries: [...halted.entries, question] };
     }
 
     case "answer":
@@ -82,15 +85,17 @@ export function reduce(session: Session, event: SessionEvent): Session {
 
     case "spoken": {
       if (session.phase !== "speaking" || isLate(session, event.turn)) return session;
-      const idle: Session = { ...session, phase: "idle" };
-      return event.failed
-        ? { ...editLastReply(idle, (reply) => ({ ...reply, silent: "broken" })), voice: false }
-        : editLastReply(idle, (reply) => ({ ...reply, said: reply.answer.text.length }));
+      if (event.failed) {
+        const mute: Session = { ...session, phase: "idle", voice: false, handsFree: false };
+        return editLastReply(mute, (reply) => ({ ...reply, silent: "broken" }));
+      }
+      const over: Session = session.handsFree ? { ...halt(session), phase: "listening" } : { ...session, phase: "idle" };
+      return editLastReply(over, (reply) => ({ ...reply, said: reply.answer.text.length }));
     }
 
     case "listen":
       if (session.phase === "closed" || session.phase === "listening") return session;
-      return { ...halt(session), phase: "listening", problem: null };
+      return { ...halt(session), phase: "listening", handsFree: false, problem: null };
 
     case "heard":
       if (session.phase !== "listening" || isLate(session, event.turn)) return session;
@@ -98,11 +103,12 @@ export function reduce(session: Session, event: SessionEvent): Session {
 
     case "unheard":
       if (session.phase !== "listening" || isLate(session, event.turn)) return session;
-      return { ...halt(session), phase: "idle", problem: event.problem };
+      // When the orb went on listening by itself, saying nothing is a way to end the talk and not a problem.
+      return { ...halt(session), phase: "idle", handsFree: false, problem: session.handsFree ? null : event.problem };
 
     case "stop":
       if (session.phase === "closed" || session.phase === "idle") return session;
-      return { ...halt(session), phase: "idle" };
+      return { ...halt(session), phase: "idle", handsFree: false };
 
     case "repeat": {
       const last = session.entries.at(-1);
@@ -113,7 +119,7 @@ export function reduce(session: Session, event: SessionEvent): Session {
     case "voice": {
       if (event.on === session.voice) return session;
       if (!event.on) {
-        const quiet: Session = { ...session, voice: false };
+        const quiet: Session = { ...session, voice: false, handsFree: false };
         if (session.phase !== "speaking") return quiet;
         return { ...editLastReply(halt(quiet), (reply) => ({ ...reply, silent: "off" })), phase: "idle" };
       }
@@ -153,7 +159,7 @@ export interface Parts {
   face: Pick<SpeechHandlers, "onWord"> & Pick<ListenHandlers, "onSound" | "onOpen"> & { onQuiet: () => void };
 }
 
-const FAILED: Answer = {
+export const FAILED: Answer = {
   id: "failed",
   text: "Something went wrong on my side. Please ask me again.",
   known: false,
@@ -248,7 +254,8 @@ function halt(session: Session): Session {
 
 function withReply(session: Session, answer: Answer): Session {
   const reply: Reply = { id: session.entries.length, from: "orb", answer, said: 0, silent: session.voice ? false : "off" };
-  return { ...session, phase: session.voice ? "speaking" : "idle", entries: [...session.entries, reply] };
+  const handsFree = session.handsFree && session.voice && !answer.ends;
+  return { ...session, phase: session.voice ? "speaking" : "idle", handsFree, entries: [...session.entries, reply] };
 }
 
 function readLastReply(session: Session, said: number): Session {

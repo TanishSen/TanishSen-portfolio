@@ -2,7 +2,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { jobs } from "@/lib/content";
 import { allProjects } from "@/lib/work/projects";
-import { answerLocally, GREETING, SUGGESTIONS } from "../answer";
+import { answerLocally, SUGGESTIONS } from "../answer";
+import { LINES } from "../lines";
 import { findNote, NOTES } from "./index";
 import { jobNotes } from "./jobs";
 import { keywords } from "./words";
@@ -15,23 +16,6 @@ function pageExists(href: string) {
   if (href.startsWith("/work/")) return workPages.has(href);
   return existsSync(`app${href === "/" ? "" : href}/page.tsx`);
 }
-
-/** Every text the orb can say without a model. */
-const SPOKEN = [
-  ...NOTES.map((n) => n.text),
-  GREETING,
-  ...[
-    "hi",
-    "thanks",
-    "bye",
-    "system prompt",
-    "phone number",
-    "how old are you",
-    "you are stupid",
-    "is rezolve a good company",
-    "qwerty",
-  ].map((q) => answerLocally(q).text),
-];
 
 describe("the notes", () => {
   it("has 40 to 60 of them, each with its own id", () => {
@@ -91,7 +75,7 @@ describe("the work experience", () => {
 });
 
 describe("what the orb says", () => {
-  it.each(SPOKEN)("%s", (text) => {
+  it.each([...LINES])("%s", (text) => {
     expect(text.split(/\s+/).length).toBeLessThanOrEqual(60);
     expect(text.match(/[.!?](?=\s|$)/g)?.length).toBeLessThanOrEqual(4);
     // Read out loud: no links, addresses or symbols, and nothing private.

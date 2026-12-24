@@ -8,6 +8,10 @@ export interface Answer {
   source?: { label: string; href: string };
   /** Up to three questions that lead on from here. */
   followUps: string[];
+  /** The visitor is done, so the orb does not go on listening. */
+  ends?: boolean;
+  /** Lets the voice route read this text out, for a reply that is not one of the written lines. */
+  pass?: string;
 }
 
 export interface Turn {
