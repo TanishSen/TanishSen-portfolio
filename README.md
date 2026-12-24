@@ -43,12 +43,14 @@ the same game again to work out the score. Best scores are kept in an [Upstash R
 database: connect one to the project in Vercel, under Storage, and redeploy. Until then the game keeps scores
 on each player's device.
 
+`npm test` checks all this against a Redis on port 6379, or on `REDIS_PORT`.
+
 To take a name off the board for good, run these in the database's console, with the name in small letters:
 
 ```
+HSET orrery:owners "the name" removed
 ZREM orrery:scores "the name"
 HDEL orrery:players "the name"
-HSET orrery:owners "the name" removed
 ```
 
 ## Spotify card (optional)

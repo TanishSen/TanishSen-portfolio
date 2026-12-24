@@ -6,6 +6,7 @@ import { startRedis } from "./redis.mjs";
 
 const redis = await startRedis();
 process.env.KV_REST_API_URL = redis.url;
+process.env.VERCEL_ENV = redis.space; // a board nobody has used yet
 process.env.KV_REST_API_TOKEN = "test";
 const { readBoard, saveScore } = await import("../lib/orrery/scores.ts");
 after(() => redis.stop());
@@ -61,6 +62,16 @@ test("a name belongs to whoever used it first", async () => {
   assert.match(body.error, /Somebody else/);
 });
 
+test("a name taken back by the site can't be used again, even by a score already on its way", async () => {
+  const sent = (goal) => save({ name: "Gone", key: key("a"), run: fly(12, goal).run });
+  const { score } = (await sent(4)).body.you;
+  const [, late] = await Promise.all([redis.send([["HSET", `orrery:${redis.space}:owners`, "gone", "removed"]]), sent(25)]);
+  assert.ok([200, 409].includes(late.status));
+  assert.equal((await sent(30)).status, 409);
+  const { you } = (await readBoard("Gone")).body;
+  assert.equal(you.score === score, late.status === 409);
+});
+
 test("a score that wasn't flown is turned away", async () => {
   const { run } = fly(4, 6);
   for (const sent of [
@@ -87,7 +98,7 @@ test("only ten are shown, and a player outside them is told where they stand", a
   const { body } = await readBoard("123");
   assert.equal(body.players.length, 10);
   assert.equal(body.you.name, "123");
-  assert.equal(body.you.rank, 15);
+  assert.equal(body.you.rank, 16);
 });
 
 test("too many scores from one place have to wait", async () => {
