@@ -74,7 +74,8 @@ recorded voice. [`docs/orb.md`](docs/orb.md) has both. Set a spending limit on e
 [Orrery](https://github.com/TanishSen/orrery) is a small game served at `/orrery`. The version is pinned in
 `package.json` and copied into `public/orrery` before each build.
 
-Players see each other and today's best scores as they happen. Browsers connect by WebSocket to
+The ten best players of all time are shared. Seeing who else is playing is switched off for now, because it used too
+many database commands (see `lib/orrery/live.ts`). Browsers connect by WebSocket to
 `app/api/orrery/live`, which runs the game's own server in a Vercel function. Players and scores are kept in an
 [Upstash Redis](https://upstash.com) database: connect one to the project in Vercel, under Storage, in the same region
 as the functions, and redeploy. That sets `REDIS_URL` or `KV_URL`. Until then the game says it is offline and keeps

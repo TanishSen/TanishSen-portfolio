@@ -12,9 +12,10 @@ for (const name of ["index.html", "src", "css", "fonts", "assets"]) {
 
 // The page is at /orrery with no slash after it, so its links need a base. With a
 // database it is also told where live play is: app/api/orrery/live. Without one it
-// says it is offline, and keeps scores on the player's device.
+// says it is offline, and keeps scores on the player's device. data-scores-only takes
+// away the panel that shows who is playing.
 const { REDIS_URL, KV_URL } = process.env;
-const live = REDIS_URL || KV_URL ? '\n    <meta name="live" content="/api/orrery/live" />' : "";
+const live = REDIS_URL || KV_URL ? '\n    <meta name="live" content="/api/orrery/live" data-scores-only />' : "";
 const page = new URL("index.html", to);
 const html = readFileSync(page, "utf8");
 const ready = html.replace('<meta charset="utf-8" />', `$&\n    <base href="/orrery/" />${live}`);

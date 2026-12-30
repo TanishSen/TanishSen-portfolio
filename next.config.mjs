@@ -8,6 +8,12 @@ const nextConfig = {
   experimental: { optimizePackageImports: ["radix-ui"] },
   // Live play in Orrery uses these. They look for optional parts of their own at run time.
   serverExternalPackages: ["ws", "ioredis"],
+  // The build cache takes a package for unchanged while its version is the same. Orrery is
+  // pinned by commit, so without this the server could go on running an older game.
+  webpack: (config) => {
+    config.snapshot = { ...config.snapshot, managedPaths: [/^(.+?[\\/]node_modules[\\/](?!orrery[\\/]))/] };
+    return config;
+  },
   images: {
     // Album covers from the Spotify "now playing" card.
     remotePatterns: [{ protocol: "https", hostname: "i.scdn.co" }],

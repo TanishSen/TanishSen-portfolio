@@ -87,28 +87,22 @@ test("only a page of this site may connect, and only for live play", async () =>
   assert.match(error.message, /403/);
 });
 
-test("players on two copies of the function see each other join, score and leave", async () => {
-  const [asha, ravi] = sites.map(visit);
-  for (const [player, name] of [[asha, "Asha"], [ravi, "Ravi"]]) {
-    const { game, demo } = await player.hears((m) => m.t === "welcome");
-    assert.ok(game.seed >= 0 && demo === false);
-    player.say({ t: "join", name });
-    assert.equal((await player.hears((m) => m.t === "joined")).me.name, name);
-  }
-  await asha.hears((m) => m.t === "live" && m.here === 2 && m.top.some((p) => p.name === "Ravi"));
-
-  // Somebody who really flies, on the other copy.
-  const socket = connect(sites[1]);
-  const vera = createPilot(socket, { name: "Vera" });
+test("a score flown on one copy of the function is on the board of the other", async () => {
+  const socket = connect(sites[0]);
+  const over = new Promise((done) => socket.on("message", (data) => {
+    const message = JSON.parse(data);
+    if (message.t === "over" && message.score > 0) done(message);
+  }));
+  const vera = createPilot(socket, { name: "Vera", goal: () => 3 });
   socket.on("open", () => vera.hello());
-  const { top, playing } = await asha.hears((m) => m.t === "live" && m.top[0]?.name === "Vera" && m.top[0].score > 0);
-  assert.equal(top[0].state, "playing");
-  assert.equal(playing, 1);
-
+  const { score, me } = await over;
   vera.stop();
-  ravi.socket.close();
-  await asha.hears((m) => m.t === "live" && m.here === 2 && m.top.some((p) => p.name === "Ravi" && p.state === "disconnected"));
-  assert.ok(sites[1].late.length > 0); // Vercel was asked to wait while that was written down
+  assert.equal(me.rank, 1);
+
+  const ravi = visit(sites[1]);
+  const { board, live } = await ravi.hears((m) => m.t === "welcome");
+  assert.ok(board.some((p) => p.name === "Vera" && p.score >= score));
+  assert.deepEqual(live.top, []); // nobody is told who is playing
 });
 
 test("a score sent by hand does nothing", async () => {
@@ -125,10 +119,7 @@ test("a score sent by hand does nothing", async () => {
   const from = cheat.count;
   cheat.say({ t: "fly", game: game.id, from: 0, releases: [5, 4], step: 6 });
   assert.match((await cheat.hears((m) => m.t === "void", from)).reason, /could not be checked/);
-  await cheat.hears((m) => m.t === "live" && m.top.some((p) => p.name === "Cheat")); // it has been written down
-  await new Promise((done) => setTimeout(done, 700)); // and so has the end of the trip
   const later = visit(sites[1]); // what somebody who comes now is told
-  const { live, board } = await later.hears((m) => m.t === "welcome");
-  assert.equal(live.top.find((p) => p.name === "Cheat").score, 0);
+  const { board } = await later.hears((m) => m.t === "welcome");
   assert.ok(!board.some((p) => p.name === "Cheat"));
 });

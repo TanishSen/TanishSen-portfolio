@@ -9,7 +9,7 @@ declare module "orrery/server/live.js" {
     close(): Promise<void>;
   }
   export const LARGEST: number;
-  export function createLive(options: { store: Store; times?: { turn?: number } }): Live;
+  export function createLive(options: { store: Store; together?: boolean; times?: { turn?: number } }): Live;
 }
 
 declare module "orrery/server/redis.js" {
@@ -19,4 +19,10 @@ declare module "orrery/server/redis.js" {
     close(): Promise<void>;
   }
   export function createRedisStore(options: { redis: Redis; space: string }): Store;
+}
+
+declare module "orrery/server/sparing.js" {
+  import type { Store } from "orrery/server/redis.js";
+
+  export function createSparingStore(store: Store): Store;
 }
