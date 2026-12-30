@@ -105,6 +105,23 @@ test("a score flown on one copy of the function is on the board of the other", a
   assert.deepEqual(live.top, []); // nobody is told who is playing
 });
 
+test("a name and a PIN let the same player in on the other copy, and a wrong PIN doesn't", async () => {
+  const first = visit(sites[0]);
+  await first.hears((m) => m.t === "welcome");
+  first.say({ t: "join", name: "Pinned" });
+  const { me } = await first.hears((m) => m.t === "joined");
+  first.say({ t: "pin", pin: "482915" });
+  assert.equal((await first.hears((m) => m.t === "pin")).me.pin, true);
+
+  const second = visit(sites[1]);
+  await second.hears((m) => m.t === "welcome");
+  second.say({ t: "signin", name: "Pinned", pin: "482916" });
+  assert.match((await second.hears((m) => m.t === "signin")).problem, /don't go together/);
+  const from = second.count;
+  second.say({ t: "signin", name: "Pinned", pin: "482915" });
+  assert.equal((await second.hears((m) => m.t === "signin", from)).me.id, me.id);
+});
+
 test("a score sent by hand does nothing", async () => {
   const cheat = visit(sites[0]);
   const { game } = await cheat.hears((m) => m.t === "welcome");
