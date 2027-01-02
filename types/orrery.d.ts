@@ -5,6 +5,7 @@ declare module "orrery/server/live.js" {
 
   export interface Live {
     accept(socket: WebSocket, from: { address: string; keepAlive: (work: Promise<unknown>) => void }): void;
+    board(): Promise<{ id: string; name: string; score: number; planets: number }[]>;
     readonly size: number;
     close(): Promise<void>;
   }
