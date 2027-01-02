@@ -18,6 +18,7 @@ const asking = (origin, headers = { upgrade: "websocket" }) =>
 // One copy of the function with no database, and two with, the way Vercel runs them.
 const none = await import("../lib/orrery/live.ts?none");
 const closed = await none.openLine(asking("http://site"));
+const noBoard = await none.readBoard();
 process.env.REDIS_URL = url;
 const copies = await Promise.all(["one", "two"].map((n) => import(`../lib/orrery/live.ts?${n}`)));
 const sites = await Promise.all(copies.map(({ openLine }) => startVercel(openLine)));
@@ -77,7 +78,9 @@ after(async () => {
   }
 });
 
-test("without a database there is no live play", () => assert.equal(closed.status, 503));
+test("without a database there is no live play, and no board", () => {
+  for (const answer of [closed, noBoard]) assert.deepEqual([answer.status, answer.headers.get("cache-control")], [503, "no-store"]);
+});
 
 test("only a page of this site may connect, and only for live play", async () => {
   const [{ openLine }] = copies;
@@ -103,6 +106,10 @@ test("a score flown on one copy of the function is on the board of the other", a
   const { board, live } = await ravi.hears((m) => m.t === "welcome");
   assert.ok(board.some((p) => p.name === "Vera" && p.score >= score));
   assert.deepEqual(live.top, []); // nobody is told who is playing
+
+  const answer = await copies[1].readBoard(); // the same without a connection
+  assert.match(answer.headers.get("cache-control"), /s-maxage=30/);
+  assert.deepEqual((await answer.json()).players, board);
 });
 
 test("a name and a PIN let the same player in on the other copy, and a wrong PIN doesn't", async () => {

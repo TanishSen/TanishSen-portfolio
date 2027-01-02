@@ -4,8 +4,8 @@
 //
 // Showing who else is playing is switched off for now, because it used up the free
 // database's 500,000 commands in three days. To bring it back, take out
-// `together: false` and createSparingStore here, and data-scores-only in
-// scripts/copy-orrery.mjs.
+// `together: false` and createSparingStore here, and data-scores-only and data-board-at in
+// scripts/copy-orrery.mjs. Until then pages only connect to begin and to hand in a trip.
 
 import { AsyncLocalStorage } from "node:async_hooks";
 import { upgradeWebSocket, waitUntil } from "@vercel/functions";
@@ -40,6 +40,21 @@ function fromHere(request: Request) {
 }
 
 const refuse = (status: number, error: string) => Response.json({ error }, { status, headers: { "cache-control": "no-store" } });
+
+// The ten best for a page that isn't connected. Vercel keeps the answer for half a minute, so
+// however many pages ask, the database hears of it twice a minute at most in each region.
+const KEEP = "public, max-age=0, s-maxage=30, stale-while-revalidate=60";
+
+export async function readBoard() {
+  const orrery = game();
+  if (!orrery) return refuse(503, "There is no database yet.");
+  try {
+    return Response.json({ players: await orrery.board() }, { headers: { "cache-control": KEEP } });
+  } catch (error) {
+    console.error("Orrery board:", error);
+    return refuse(503, "The board can't be read now.");
+  }
+}
 
 export async function openLine(request: Request) {
   if (request.headers.get("upgrade")?.toLowerCase() !== "websocket") return refuse(426, "This address is for live play.");
