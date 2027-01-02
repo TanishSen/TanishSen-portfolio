@@ -19,7 +19,10 @@ const nextConfig = {
     remotePatterns: [{ protocol: "https", hostname: "i.scdn.co" }],
   },
   // The Orrery game is a plain page in public/orrery. See scripts/copy-orrery.mjs.
-  rewrites: async () => [{ source: "/orrery", destination: "/orrery/index.html" }],
+  rewrites: async () => [
+    { source: "/orrery", destination: "/orrery/index.html" },
+    { source: "/orrery/:page(privacy|support|delete)", destination: "/orrery/:page.html" },
+  ],
   redirects: async () => [
     // backpac.tanishsen.com goes to the page about BackPAC. A project with its own web app
     // points its subdomain at that app instead, and never gets here. See docs/domains.md.

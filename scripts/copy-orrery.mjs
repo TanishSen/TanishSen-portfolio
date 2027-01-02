@@ -6,7 +6,7 @@ const from = new URL("../node_modules/orrery/", import.meta.url);
 const to = new URL("../public/orrery/", import.meta.url);
 
 rmSync(to, { recursive: true, force: true });
-for (const name of ["index.html", "src", "css", "fonts", "assets"]) {
+for (const name of ["index.html", "privacy.html", "support.html", "delete.html", "src", "css", "fonts", "assets"]) {
   cpSync(new URL(name, from), new URL(name, to), { recursive: true });
 }
 

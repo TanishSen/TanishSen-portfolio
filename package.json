@@ -27,7 +27,7 @@
     "motion": "^11.15.0",
     "next": "15.5.31",
     "next-themes": "^0.4.4",
-    "orrery": "github:TanishSen/orrery#e35e03b22bd8bd7662231822fb4892af02b815fe",
+    "orrery": "github:TanishSen/orrery#81b69f6815dacb1626f8aa2bca3a10915152471c",
     "radix-ui": "^1.9.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

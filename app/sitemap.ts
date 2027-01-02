@@ -22,5 +22,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...stories.map((s) => ({ url: `${WEBSITE_URL}/stories/${s.slug}`, lastModified: s.updated, images: [`${WEBSITE_URL}${s.cover.src}`] })),
     { url: `${WEBSITE_URL}/studio`, lastModified: STUDIO_UPDATED },
     { url: `${WEBSITE_URL}/orrery`, lastModified: findProject("orrery")?.updated },
+    ...["privacy", "support", "delete"].map((page) => ({ url: `${WEBSITE_URL}/orrery/${page}`, lastModified: "2027-01-02" })),
   ];
 }
